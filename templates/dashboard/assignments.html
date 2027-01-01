@@ -1,0 +1,474 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Intelligent Workload &amp; Capacity Balancer{% endblock %}
+
+{% block breadcrumbs %}
+    <span class="text-slate-600">/</span>
+    <span class="text-white font-medium">Workload &amp; Capacity</span>
+{% endblock %}
+
+{% block content %}
+    <div class="space-y-6 max-w-7xl mx-auto pb-12">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="heading-font text-3xl font-bold text-white flex items-center gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-400 text-base">
+                        <i class="fas fa-gauge-high"></i>
+                    </span>
+                    <span>Intelligent Workload &amp; Capacity Balancer</span>
+                </h1>
+                <p class="text-xs text-slate-400 mt-1">Multi-agent load scoring, live staff availability telemetry, concurrent capacity headroom, and allocation routing.</p>
+            </div>
+            <!-- Personal Quick Availability Switcher -->
+            <form method="post"
+                  class="surface-card p-1.5 rounded-2xl flex items-center gap-2 self-start sm:self-auto shadow-xl border-amber-400/30">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_availability">
+                <input type="hidden" name="employee_id" value="{{ profile.id }}">
+                <span class="text-[11px] font-bold text-amber-400 ps-2.5 uppercase tracking-wider">My State:</span>
+                <select name="availability_status"
+                        onchange="this.form.submit()"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold text-white cursor-pointer">
+                    {% for av in availability_statuses %}
+                        <option value="{{ av.0 }}" {% if profile.availability_status == av.0 %}selected{% endif %}>{{ av.1 }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        <!-- 6-Metric Aggregation Ribbon -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+            <!-- 1. Active Load -->
+            <div class="surface-card metric-card p-4 rounded-2xl space-y-1">
+                <span class="text-[10px] uppercase tracking-widest font-bold text-slate-400 block">Active Load</span>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                    <span class="text-2xl font-black text-white mono-font">{{ total_active_load }}</span>
+                    <span class="text-[10px] text-slate-400">cases</span>
+                </div>
+                <span class="text-[10px] text-slate-400 block">In-flight enquiries</span>
+            </div>
+            <!-- 2. Max Capacity -->
+            <div class="surface-card metric-card p-4 rounded-2xl space-y-1">
+                <span class="text-[10px] uppercase tracking-widest font-bold text-slate-400 block">Total Capacity</span>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                    <span class="text-2xl font-black text-amber-400 mono-font">{{ total_max_capacity }}</span>
+                    <span class="text-[10px] text-slate-400">slots</span>
+                </div>
+                <span class="text-[10px] text-slate-400 block">Staff max ceiling</span>
+            </div>
+            <!-- 3. Available Headroom -->
+            <div class="surface-card metric-card p-4 rounded-2xl space-y-1">
+                <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-400 block">Free Headroom</span>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                    <span class="text-2xl font-black text-emerald-300 mono-font">{{ available_headroom }}</span>
+                    <span class="text-[10px] text-slate-400">slots</span>
+                </div>
+                <span class="text-[10px] text-emerald-400/80 block">Ready for routing</span>
+            </div>
+            <!-- 4. Avg Utilization -->
+            <div class="surface-card metric-card p-4 rounded-2xl space-y-1">
+                <span class="text-[10px] uppercase tracking-widest font-bold text-slate-400 block">Utilization</span>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                    <span class="text-2xl font-black mono-font {% if avg_utilization >= 85 %}text-rose-400{% elif avg_utilization >= 60 %}text-amber-400{% else %}text-emerald-400{% endif %}">
+                        {{ avg_utilization }}%
+                    </span>
+                </div>
+                <span class="text-[10px] text-slate-400 block">Workload score</span>
+            </div>
+            <!-- 5. Overloaded Staff -->
+            <div class="surface-card metric-card p-4 rounded-2xl space-y-1">
+                <span class="text-[10px] uppercase tracking-widest font-bold {% if overloaded_count > 0 %}text-rose-400{% else %}text-slate-400{% endif %} block">Overloaded</span>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                    <span class="text-2xl font-black mono-font {% if overloaded_count > 0 %}text-rose-400{% else %}text-slate-300{% endif %}">{{ overloaded_count }}</span>
+                    <span class="text-[10px] text-slate-400">staff</span>
+                </div>
+                <span class="text-[10px] text-slate-400 block">&ge; 100% capacity</span>
+            </div>
+            <!-- 6. On Leave / Offline -->
+            <div class="surface-card metric-card p-4 rounded-2xl space-y-1">
+                <span class="text-[10px] uppercase tracking-widest font-bold text-indigo-400 block">On Leave / Off</span>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                    <span class="text-2xl font-black text-indigo-300 mono-font">{{ on_leave_count }}</span>
+                    <span class="text-[10px] text-slate-400">staff</span>
+                </div>
+                <span class="text-[10px] text-slate-400 block">Routing bypassed</span>
+            </div>
+        </div>
+
+        <!-- Personal Workload Banner -->
+        <div class="surface-card p-6 sm:p-7 rounded-3xl space-y-4 border-amber-400/25 shadow-2xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <span class="text-[10px] uppercase tracking-widest font-bold text-amber-400 flex items-center gap-2">
+                        <i class="fas fa-user-check"></i>
+                        <span>My Active Operational Load</span>
+                    </span>
+                    <h3 class="heading-font text-2xl font-bold text-white">
+                        {{ profile.user.get_full_name|default:profile.user.username }} &bull;
+                        <span class="text-slate-400 font-normal text-sm">{{ profile.job_title|default:profile.designation|default:"Aviation Specialist" }}</span>
+                    </h3>
+                </div>
+                <div class="flex flex-wrap items-center gap-3.5">
+                    <div class="text-right">
+                        <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">Queue Ratio</span>
+                        <strong class="text-sm text-white mono-font">{{ profile.get_active_assignments_count }} / {{ profile.max_capacity }}</strong>
+                    </div>
+                    <div class="w-36 bg-slate-950 border border-slate-700 rounded-full h-3.5 overflow-hidden p-0.5 shadow-inner">
+                            <div class="h-full rounded-full transition-all duration-500 {% if profile.get_workload_score >= 100 %}bg-rose-500{% elif profile.get_workload_score >= 75 %}bg-amber-400{% else %}bg-emerald-400{% endif %} workload-progress"
+                                data-width="{{ profile.get_workload_score }}"></div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider {{ profile.get_workload_badge_class }}">
+                        {{ profile.get_workload_score }}% Load
+                    </span>
+                </div>
+            </div>
+
+            {% if personal_active_enquiries %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-3 border-t border-slate-800/80">
+                    {% for enq in personal_active_enquiries %}
+                        <div class="p-3 rounded-2xl bg-slate-950/80 border border-slate-800/80 flex items-center justify-between gap-3">
+                            <div class="truncate">
+                                <a href="{% url 'dashboard_enquiry_detail' enq.id %}"
+                                   class="font-bold text-xs text-white hover:text-amber-400 transition-colors block truncate">
+                                    {{ enq.enquiry_number }} &bull; {{ enq.full_name }}
+                                </a>
+                                <span class="text-[10px] text-slate-400 block mt-0.5">{{ enq.get_enquiry_type_display }} &bull; {{ enq.created_at|timesince }} ago</span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider {{ enq.get_status_badge_class }} shrink-0">
+                                {{ enq.get_status_display }}
+                            </span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-xs text-slate-400 italic pt-3 border-t border-slate-800/80">No active enquiries currently pending in your personal queue.</p>
+            {% endif %}
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="surface-card p-4 rounded-2xl space-y-3">
+            <form method="get" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 items-center">
+                <div class="lg:col-span-2">
+                    <input type="text"
+                           name="q"
+                           value="{{ search_query }}"
+                           placeholder="Search specialist name, department, role, skills..."
+                           class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-500">
+                </div>
+                {% if profile.is_admin %}
+                    <div>
+                        <select name="department" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                            <option value="">All Departments</option>
+                            {% for d in departments %}
+                                <option value="{{ d.id }}" {% if current_department == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% endif %}
+                <div>
+                    <select name="availability_status" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        <option value="">All Availability States</option>
+                        {% for av in availability_statuses %}
+                            <option value="{{ av.0 }}" {% if current_status == av.0 %}selected{% endif %}>{{ av.1 }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="submit"
+                            class="btn-gold flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                        Filter
+                    </button>
+                    <a href="{% url 'dashboard_assignments' %}"
+                       class="btn-glass px-4 py-2.5 rounded-xl text-slate-300 hover:text-white text-xs font-bold"
+                       title="Reset Filters">
+                        <i class="fas fa-rotate-right"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Staff Workload & Availability Matrix Table -->
+        <div class="surface-card rounded-3xl overflow-hidden shadow-2xl">
+            <div class="p-5 border-b border-slate-800/80 flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Staff Telemetry</span>
+                    <h3 class="heading-font text-2xl font-bold text-white">Specialist Availability &amp; Workload Matrix</h3>
+                </div>
+                <span class="mono-font px-3 py-1 rounded-md text-xs font-bold bg-amber-400/10 text-amber-400 border border-amber-400/30">
+                    Live Dispatch Matrix
+                </span>
+            </div>
+
+            {% if staff_list %}
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr>
+                                <th>Specialist Profile</th>
+                                <th>Unit &amp; Role</th>
+                                <th>Availability State</th>
+                                <th>Workload / Ceiling</th>
+                                <th>Utilization</th>
+                                <th>Eligibility</th>
+                                <th class="text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60">
+                            {% for emp in staff_list %}
+                                <tr class="hover:bg-slate-900/40 transition-colors">
+                                    <!-- Staff Profile -->
+                                    <td>
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 font-bold text-slate-950 flex items-center justify-center text-xs shrink-0">
+                                                {{ emp.user.first_name|slice:":1"|default:emp.user.username|slice:":1"|upper }}
+                                            </div>
+                                            <div class="truncate max-w-[180px]">
+                                                <a href="{% url 'dashboard_employee_detail' emp.id %}"
+                                                   class="font-bold text-white hover:text-amber-400 transition-colors block truncate">
+                                                    {{ emp.user.get_full_name|default:emp.user.username }}
+                                                </a>
+                                                <span class="text-[10px] text-slate-400 mono-font block truncate">{{ emp.user.email }}</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <!-- Organization & Function -->
+                                    <td>
+                                        <strong class="text-slate-200 block">{{ emp.job_title|default:emp.designation|default:"Specialist" }}</strong>
+                                        <span class="text-[11px] text-slate-400 block">{{ emp.department.name|default:"General" }}{% if emp.team %} &bull; {{ emp.team.name }}{% endif %}</span>
+                                    </td>
+                                    <!-- Availability Status -->
+                                    <td>
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ emp.get_availability_badge_class }}">
+                                            {{ emp.get_availability_status_display }}
+                                        </span>
+                                    </td>
+                                    <!-- Active Load vs Capacity Bar -->
+                                    <td>
+                                        <div class="space-y-1 max-w-[160px]">
+                                            <div class="flex items-center justify-between text-[11px]">
+                                                <span class="font-bold text-white">{{ emp.computed_active }} <span class="text-slate-400 font-normal">active</span></span>
+                                                <span class="text-slate-400">Cap: <strong class="text-white">{{ emp.max_capacity }}</strong></span>
+                                            </div>
+                                            <div class="w-full bg-slate-950 border border-slate-700 rounded-full h-2 overflow-hidden shadow-inner">
+                                                   <div class="h-full rounded-full transition-all duration-500 {% if emp.computed_score >= 100 %}bg-rose-500{% elif emp.computed_score >= 75 %}bg-amber-400{% else %}bg-emerald-400{% endif %} workload-progress"
+                                                       data-width="{{ emp.computed_score }}"></div>
+                                            </div>
+                                            <span class="text-[10px] text-slate-400 block">
+                                                {{ emp.computed_available }} free slots &bull; {{ emp.computed_completed }} fulfilled
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <!-- Workload Score -->
+                                    <td>
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ emp.get_workload_badge_class }}">
+                                            {{ emp.computed_score }}%
+                                        </span>
+                                        {% if emp.computed_overloaded %}
+                                            <span class="block text-[9px] text-rose-400 font-bold tracking-widest mt-0.5">OVERLOADED</span>
+                                        {% endif %}
+                                    </td>
+                                    <!-- Assignment Eligibility -->
+                                    <td>
+                                        {% if emp.computed_assignable %}
+                                            <span class="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-400">
+                                                <i class="fas fa-circle-check"></i>
+                                                <span>Assignable</span>
+                                            </span>
+                                        {% else %}
+                                            <span class="inline-flex items-center gap-1.5 text-[10px] font-bold text-rose-400"
+                                                  title="{{ emp.computed_assign_reason }}">
+                                                <i class="fas fa-circle-xmark"></i>
+                                                <span>{{ emp.computed_assign_reason|truncatechars:26 }}</span>
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <!-- Actions Modal / Form -->
+                                    <td class="text-right whitespace-nowrap">
+                                        <button type="button"
+                                            data-employee-id="{{ emp.id }}"
+                                            data-staff-name="{{ emp.user.get_full_name|default:emp.user.username }}"
+                                            data-status="{{ emp.availability_status }}"
+                                            data-capacity="{{ emp.max_capacity }}"
+                                            onclick="openStaffWorkloadModalFromButton(this)"
+                                                class="btn-gold px-3.5 py-1.5 rounded-xl text-xs font-bold">
+                                            Adjust
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-16 text-slate-400">
+                    <i class="fas fa-gauge text-4xl mb-3 text-amber-400/40 block"></i>
+                    <h3 class="heading-font text-2xl font-bold text-white">No Specialists Located</h3>
+                    <p class="text-xs text-slate-400 mt-1">No staff records match your current filter parameters.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Recent Assignment Decision Logs Section -->
+        <div class="surface-card rounded-3xl p-6 sm:p-7 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Audit Audit</span>
+                    <h3 class="heading-font text-2xl font-bold text-white flex items-center gap-2.5">
+                        <i class="fas fa-clock-rotate-left text-amber-400"></i>
+                        <span>Recent Assignment Decision History</span>
+                    </h3>
+                </div>
+                <span class="mono-font text-xs text-slate-400">{{ recent_assignment_logs|length }} Allocations</span>
+            </div>
+
+            {% if recent_assignment_logs %}
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr>
+                                <th>Enquiry Number</th>
+                                <th>Assigned Specialist</th>
+                                <th>Dispatch Method</th>
+                                <th>Matched Unit</th>
+                                <th>Telemetry at Allocation</th>
+                                <th>Timestamp</th>
+                                <th class="text-right">Decision Ledger</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60">
+                            {% for log in recent_assignment_logs %}
+                                <tr class="hover:bg-slate-900/40 transition-colors">
+                                    <td class="font-bold text-white mono-font">
+                                        <a href="{% url 'dashboard_assignment_detail' log.id %}"
+                                           class="text-amber-400 hover:underline">
+                                            {{ log.enquiry.enquiry_number }}
+                                        </a>
+                                        <span class="text-[10px] text-slate-400 font-normal block">{{ log.enquiry.full_name }}</span>
+                                    </td>
+                                    <td>
+                                        {% if log.employee %}
+                                            <strong class="text-slate-200 block">{{ log.employee.user.get_full_name|default:log.employee.user.username }}</strong>
+                                            <span class="text-[10px] text-slate-400">{{ log.employee.get_role_display }}</span>
+                                        {% else %}
+                                            <span class="text-rose-400 font-bold">Unassigned / Escalated</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {% if log.assignment_method == 'automatic' %}bg-sky-950/80 text-sky-400 border border-sky-800{% elif log.assignment_method == 'override' %}bg-amber-950/80 text-amber-400 border border-amber-800{% else %}bg-slate-800 text-slate-300 border border-slate-700{% endif %}">
+                                            {{ log.get_assignment_method_display }}
+                                        </span>
+                                    </td>
+                                    <td class="text-slate-300">
+                                        {{ log.matched_sub_department.name|default:log.matched_department.name|default:"General Operations" }}
+                                    </td>
+                                    <td>
+                                        <span class="text-white mono-font">{{ log.employee_active_load_at_time }} / {{ log.employee_capacity_at_time }}</span>
+                                        <span class="text-[10px] text-slate-400">({{ log.employee_workload_score_at_time }}% load)</span>
+                                    </td>
+                                    <td class="mono-font text-slate-400 text-[11px]">{{ log.assigned_at|date:"M d, H:i" }} IST</td>
+                                    <td class="text-right whitespace-nowrap">
+                                        <a href="{% url 'dashboard_assignment_detail' log.id %}"
+                                           class="btn-gold px-3.5 py-1.5 rounded-xl text-xs font-bold">
+                                            View Decision
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-xs text-slate-500 italic py-6 text-center">No assignment decision events logged in repository.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Modal: Adjust Employee Workload & Availability Settings -->
+    <div id="staffWorkloadModal"
+         class="fixed inset-0 z-50 bg-black/85 hidden flex items-center justify-center p-4">
+        <div class="surface-card rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5 border-amber-400/30">
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                <h3 class="heading-font text-2xl font-bold text-white flex items-center gap-2.5">
+                    <i class="fas fa-sliders text-amber-400"></i>
+                    <span id="modalStaffName">Adjust Specialist Telemetry</span>
+                </h3>
+                <button onclick="document.getElementById('staffWorkloadModal').classList.add('hidden')"
+                        class="text-slate-400 hover:text-white p-1">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <!-- 1. Availability Status Form -->
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_availability">
+                <input type="hidden" name="employee_id" id="modalEmpIdStatus" value="">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Availability Status</label>
+                    <select name="availability_status"
+                            id="modalAvailSelect"
+                            class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        {% for av in availability_statuses %}
+                            <option value="{{ av.0 }}">{{ av.1 }}</option>
+                        {% endfor %}
+                    </select>
+                    <p class="text-[10px] text-slate-400 mt-1.5">Staff set to On Leave, Offline, Inactive or At Capacity are automatically excluded from routing.</p>
+                </div>
+                <button type="submit"
+                        class="btn-gold w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                    Commit Availability State
+                </button>
+            </form>
+
+            {% if profile.role in 'super_admin admin department_manager' %}
+                <!-- 2. Capacity Limit Form -->
+                <form method="post" class="space-y-4 pt-4 border-t border-slate-800/80">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_capacity">
+                    <input type="hidden" name="employee_id" id="modalEmpIdCap" value="">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Maximum Concurrent Capacity Limit</label>
+                        <input type="number"
+                               name="capacity"
+                               id="modalCapInput"
+                               min="1"
+                               max="100"
+                               required
+                               class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        <p class="text-[10px] text-slate-400 mt-1.5">Hard threshold of concurrent active cases before overloading alert fires.</p>
+                    </div>
+                    <button type="submit"
+                            class="btn-glass w-full py-2.5 rounded-xl text-xs font-bold text-amber-300 border-amber-400/30 hover:text-white uppercase tracking-wider">
+                        Update Capacity Limit
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+    document.querySelectorAll('.workload-progress').forEach(function (bar) {
+        bar.style.width = bar.dataset.width + '%';
+    });
+
+    function openStaffWorkloadModalFromButton(button) {
+        openStaffWorkloadModal(
+            button.dataset.employeeId,
+            button.dataset.staffName,
+            button.dataset.status,
+            button.dataset.capacity
+        );
+    }
+
+    function openStaffWorkloadModal(empId, staffName, currentStatus, currentCapacity) {
+        document.getElementById('modalStaffName').textContent = 'Adjust: ' + staffName;
+        document.getElementById('modalEmpIdStatus').value = empId;
+        const capId = document.getElementById('modalEmpIdCap');
+        if (capId) capId.value = empId;
+        document.getElementById('modalAvailSelect').value = currentStatus;
+        const capInput = document.getElementById('modalCapInput');
+        if (capInput) capInput.value = currentCapacity;
+        document.getElementById('staffWorkloadModal').classList.remove('hidden');
+    }
+    </script>
+{% endblock %}

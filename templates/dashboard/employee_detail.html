@@ -1,0 +1,506 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}{{ employee.user.get_full_name|default:employee.user.username }} | Specialist Dossier{% endblock %}
+
+{% block breadcrumbs %}
+    <span class="text-slate-600">/</span>
+    <a href="{% url 'dashboard_employees' %}" class="hover:text-amber-400 text-slate-400">Employees</a>
+    <span class="text-slate-600">/</span>
+    <span class="text-white font-bold">{{ employee.user.get_full_name|default:employee.user.username }}</span>
+{% endblock %}
+
+{% block content %}
+    <div class="space-y-6 max-w-7xl mx-auto pb-12">
+        <!-- Header Profile Banner -->
+        <div class="surface-card p-6 sm:p-8 rounded-3xl border-amber-400/25 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-2xl">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 font-black text-slate-950 flex items-center justify-center text-2xl shadow-xl shrink-0 border border-amber-300/40">
+                    {% if employee.user.first_name %}
+                        {{ employee.user.first_name|slice:":1" }}{{ employee.user.last_name|slice:":1" }}
+                    {% else %}
+                        {{ employee.user.username|slice:":2"|upper }}
+                    {% endif %}
+                </div>
+                <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h1 class="heading-font text-3xl font-bold text-white">{{ employee.user.get_full_name|default:employee.user.username }}</h1>
+                        {% if employee.employee_id %}
+                            <span class="mono-font px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-400/10 text-amber-400 border border-amber-400/30">
+                                {{ employee.employee_id }}
+                            </span>
+                        {% endif %}
+                    </div>
+                    <p class="text-xs text-slate-300 font-medium">
+                        {{ employee.job_title|default:employee.designation|default:"Specialist" }} &bull;
+                        <span class="text-amber-400">{{ employee.department.name|default:"General Division" }}</span>
+                    </p>
+                    <!-- Badges Row -->
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider {{ employee.get_role_badge_class }}">
+                            {{ employee.get_role_display }}
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider {{ employee.get_employment_badge_class }}">
+                            {{ employee.get_employment_status_display }}
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider {{ employee.get_availability_badge_class }}">
+                            {{ employee.get_availability_status_display }}
+                        </span>
+                        {% if employee.is_active %}
+                            <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-950/80 border border-emerald-800 text-emerald-400">Account Active</span>
+                        {% else %}
+                            <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-rose-950/80 border border-rose-800 text-rose-400">Account Inactive</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                {% if can_manage %}
+                    <button onclick="document.getElementById('editProfileModal').classList.remove('hidden')"
+                            class="btn-glass px-4 py-2.5 rounded-xl text-xs font-bold text-slate-200">
+                        <i class="fas fa-pen-to-square text-amber-400 me-1.5"></i>
+                        <span>Edit Profile</span>
+                    </button>
+                {% endif %}
+                {% if profile.role in 'super_admin admin' or profile.user.is_superuser %}
+                    <button onclick="document.getElementById('resetPasswordModal').classList.remove('hidden')"
+                            class="btn-glass px-4 py-2.5 rounded-xl text-xs font-bold text-slate-200">
+                        <i class="fas fa-key text-amber-400 me-1.5"></i>
+                        <span>Reset Password</span>
+                    </button>
+                {% endif %}
+                {% if profile.role in 'super_admin admin department_manager' and profile.id != employee.id %}
+                    <form method="post" class="inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="toggle_status">
+                        <button type="submit"
+                                onclick="return confirm('Change active status for this employee?')"
+                                class="btn-glass px-4 py-2.5 rounded-xl text-xs font-bold transition-all {% if employee.is_active %}text-rose-400 hover:border-rose-800{% else %}text-emerald-400 hover:border-emerald-800{% endif %}">
+                            {% if employee.is_active %}<i class="fas fa-user-xmark me-1.5"></i>Deactivate{% else %}<i class="fas fa-user-check me-1.5"></i>Activate{% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+                {% if profile.role in 'super_admin' or profile.user.is_superuser %}
+                    {% if profile.id != employee.id %}
+                        <button onclick="document.getElementById('deleteEmployeeModal').classList.remove('hidden')"
+                                class="btn-glass px-4 py-2.5 rounded-xl text-xs font-bold text-rose-400 hover:border-rose-800">
+                            <i class="fas fa-trash-can"></i>
+                            <span>Delete Account</span>
+                        </button>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Status Changer Toolbar -->
+        {% if can_manage %}
+            <div class="surface-card p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <span class="text-slate-300 flex items-center gap-2">
+                    <i class="fas fa-clock text-amber-400"></i>
+                    <span>Workload Availability: <strong class="text-amber-400">{{ employee.get_availability_status_display }}</strong> &bull; Capacity Ceiling: <strong class="text-white mono-font">{{ employee.capacity }}</strong></span>
+                </span>
+                <form method="post" class="flex items-center gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="change_availability">
+                    <select name="availability_status" class="px-3 py-1.5 rounded-xl text-xs text-white">
+                        {% for av in availability_statuses %}
+                            <option value="{{ av.0 }}" {% if employee.availability_status == av.0 %}selected{% endif %}>{{ av.1 }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn-gold px-4 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                        Update
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+
+        <!-- 3-Column Info Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- 1. Organization & Hierarchy -->
+            <div class="surface-card p-6 sm:p-7 rounded-3xl space-y-4 shadow-xl">
+                <h2 class="text-xs font-bold uppercase text-amber-400 tracking-widest flex items-center gap-2 border-b border-slate-800/80 pb-4">
+                    <i class="fas fa-sitemap"></i>
+                    <span>1. Organization &amp; Unit Mapping</span>
+                </h2>
+                <div class="space-y-3.5 text-xs">
+                    <div>
+                        <span class="text-slate-400 uppercase font-bold text-[9px] tracking-wider block">Department Division</span>
+                        <strong class="text-white text-sm mt-1 block">
+                            {% if employee.department %}
+                                <a href="{% url 'dashboard_department_detail' employee.department.id %}" class="text-amber-400 hover:underline">{{ employee.department.name }}</a>
+                            {% else %}Unassigned{% endif %}
+                        </strong>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800/80">
+                        <span class="text-slate-400 uppercase font-bold text-[9px] tracking-wider block">Sub-Department Unit</span>
+                        <strong class="text-white text-sm mt-1 block">
+                            {% if employee.sub_department %}
+                                <a href="{% url 'dashboard_sub_department_detail' employee.sub_department.id %}" class="text-amber-400 hover:underline">{{ employee.sub_department.name }}</a>
+                            {% else %}General Division{% endif %}
+                        </strong>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800/80">
+                        <span class="text-slate-400 uppercase font-bold text-[9px] tracking-wider block">Operational Pod</span>
+                        <strong class="text-white text-sm mt-1 block">
+                            {% if employee.team %}
+                                <a href="{% url 'dashboard_team_detail' employee.team.id %}" class="text-amber-400 hover:underline">{{ employee.team.name }}</a>
+                            {% else %}No Team Assigned{% endif %}
+                        </strong>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800/80">
+                        <span class="text-slate-400 uppercase font-bold text-[9px] tracking-wider block">Direct Supervisor</span>
+                        <strong class="text-slate-300 text-sm mt-1 block">
+                            {% if employee.supervisor %}
+                                {{ employee.supervisor.get_full_name|default:employee.supervisor.username }} ({{ employee.supervisor.email }})
+                            {% else %}Unassigned{% endif %}
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Position, Role & Functional Scope -->
+            <div class="surface-card p-6 sm:p-7 rounded-3xl space-y-4 shadow-xl">
+                <h2 class="text-xs font-bold uppercase text-amber-400 tracking-widest flex items-center gap-2 border-b border-slate-800/80 pb-4">
+                    <i class="fas fa-briefcase"></i>
+                    <span>2. Position &amp; Operational Remit</span>
+                </h2>
+                <div class="space-y-3.5 text-xs">
+                    <div>
+                        <span class="text-slate-400 uppercase font-bold text-[9px] tracking-wider block">Job Title (Position)</span>
+                        <strong class="text-white text-sm mt-1 block">{{ employee.job_title|default:employee.designation|default:"Specialist" }}</strong>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800/80">
+                        <span class="text-slate-400 uppercase font-bold text-[9px] tracking-wider block">Job Function (Desk)</span>
+                        <strong class="text-amber-400 text-sm mt-1 block">{{ employee.job_function|default:"General Operations" }}</strong>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800/80">
+                        <span class="text-slate-400 uppercase font-bold text-[9px] tracking-wider block mb-1">System Role (Permissions)</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider {{ employee.get_role_badge_class }}">
+                            {{ employee.get_role_display }}
+                        </span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800/80">
+                        <span class="text-slate-400 uppercase font-bold text-[9px] tracking-wider block mb-1.5">Skills &amp; Certifications</span>
+                        {% if employee.get_skills_list %}
+                            <div class="flex flex-wrap gap-1.5">
+                                {% for sk in employee.get_skills_list %}
+                                    <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-950 text-slate-200 border border-slate-800">
+                                        {{ sk }}
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-slate-500 text-[11px] italic">No skill tags recorded.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Account & Personal Contact -->
+            <div class="surface-card p-6 sm:p-7 rounded-3xl space-y-4 shadow-xl">
+                <h2 class="text-xs font-bold uppercase text-amber-400 tracking-widest flex items-center gap-2 border-b border-slate-800/80 pb-4">
+                    <i class="fas fa-id-card"></i>
+                    <span>3. Account &amp; Credentials</span>
+                </h2>
+                <div class="space-y-3.5 text-xs">
+                    <div>
+                        <span class="text-slate-400 uppercase font-bold text-[9px] tracking-wider block">Corporate Email</span>
+                        <span class="mono-font text-amber-400/90 text-xs mt-1 block">{{ employee.user.email }}</span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800/80">
+                        <span class="text-slate-400 uppercase font-bold text-[9px] tracking-wider block">Phone / Mobile</span>
+                        <span class="mono-font text-slate-200 text-xs mt-1 block">{{ employee.phone|default:"Not Provided" }}</span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800/80">
+                        <span class="text-slate-400 uppercase font-bold text-[9px] tracking-wider block">Joining Date</span>
+                        <span class="text-slate-300 text-xs mt-1 block">{{ employee.joining_date|date:"F d, Y"|default:"Not specified" }}</span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800/80">
+                        <span class="text-slate-400 uppercase font-bold text-[9px] tracking-wider block mb-1">Executive Summary</span>
+                        <p class="text-slate-300 text-xs leading-relaxed">{{ employee.bio|default:"No biographical profile recorded." }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Employee Profile -->
+    {% if can_manage %}
+        <div id="editProfileModal"
+             class="fixed inset-0 z-50 bg-black/85 hidden flex items-center justify-center p-4 overflow-y-auto">
+            <div class="surface-card rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-5 my-8 border-amber-400/30">
+                <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                    <h3 class="heading-font text-2xl font-bold text-white flex items-center gap-2.5">
+                        <i class="fas fa-user-pen text-amber-400"></i>
+                        <span>Edit Profile: {{ employee.user.get_full_name|default:employee.user.username }}</span>
+                    </h3>
+                    <button onclick="document.getElementById('editProfileModal').classList.add('hidden')"
+                            class="text-slate-400 hover:text-white p-1">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update">
+                    <!-- Section 1: Names & Contact -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">First Name *</label>
+                            <input type="text"
+                                   name="first_name"
+                                   value="{{ employee.user.first_name }}"
+                                   required
+                                   class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Last Name</label>
+                            <input type="text"
+                                   name="last_name"
+                                   value="{{ employee.user.last_name }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Corporate Email *</label>
+                            <input type="email"
+                                   name="email"
+                                   value="{{ employee.user.email }}"
+                                   required
+                                   class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Phone</label>
+                            <input type="text"
+                                   name="phone"
+                                   value="{{ employee.phone }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        </div>
+                    </div>
+                    <!-- Section 2: Roles & Positions -->
+                    <div class="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">System Role (Permissions)</label>
+                            {% if can_change_role_or_dept %}
+                                <select name="role" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                                    {% for r in roles %}
+                                        <option value="{{ r.0 }}" {% if employee.role == r.0 %}selected{% endif %}>{{ r.1 }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% else %}
+                                <span class="block px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-400">{{ employee.get_role_display }}</span>
+                                <input type="hidden" name="role" value="{{ employee.role }}">
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Job Title</label>
+                            <input type="text"
+                                   name="job_title"
+                                   value="{{ employee.job_title|default:employee.designation }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Job Function (Desk)</label>
+                            <input type="text"
+                                   name="job_function"
+                                   value="{{ employee.job_function }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Department</label>
+                            {% if can_change_role_or_dept %}
+                                <select name="department"
+                                        id="editDeptSelect"
+                                        onchange="filterEditSubDepts()"
+                                        class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                                    <option value="">-- Unassigned --</option>
+                                    {% for d in all_departments %}
+                                        <option value="{{ d.id }}" {% if employee.department_id == d.id %}selected{% endif %}>{{ d.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% else %}
+                                <span class="block px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-400">{{ employee.department.name|default:"Unassigned" }}</span>
+                                <input type="hidden" name="department" value="{{ employee.department_id|default:'' }}">
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Sub-Department</label>
+                            <select name="sub_department" id="editSubSelect" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                                <option value="">-- None --</option>
+                                {% for d in all_departments %}
+                                    {% for sub in d.sub_departments.all %}
+                                        <option value="{{ sub.id }}" data-dept="{{ d.id }}" {% if employee.sub_department_id == sub.id %}selected{% endif %}>{{ sub.name }}</option>
+                                    {% endfor %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Supervisor</label>
+                            <select name="supervisor" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                                <option value="">-- Unassigned --</option>
+                                {% for sup in all_supervisors %}
+                                    <option value="{{ sup.id }}" {% if employee.supervisor_id == sup.id %}selected{% endif %}>{{ sup.get_full_name|default:sup.username }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Section 3: Skills & Status -->
+                    <div class="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Skills &amp; Certifications</label>
+                            <input type="text"
+                                   name="skills"
+                                   value="{{ employee.skills }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Employment Status</label>
+                            <select name="employment_status" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                                {% for st in employment_statuses %}
+                                    <option value="{{ st.0 }}" {% if employee.employment_status == st.0 %}selected{% endif %}>{{ st.1 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Availability State</label>
+                            <select name="availability_status" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                                {% for av in availability_statuses %}
+                                    <option value="{{ av.0 }}" {% if employee.availability_status == av.0 %}selected{% endif %}>{{ av.1 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Capacity Limit</label>
+                            <input type="number"
+                                   name="capacity"
+                                   value="{{ employee.capacity }}"
+                                   min="1"
+                                   max="100"
+                                   class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Profile Summary / Bio</label>
+                            <textarea name="bio"
+                                      rows="2"
+                                      class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">{{ employee.bio }}</textarea>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800/80">
+                        <button type="button"
+                                onclick="document.getElementById('editProfileModal').classList.add('hidden')"
+                                class="btn-glass px-4 py-2 rounded-xl text-xs font-semibold text-slate-300">Cancel</button>
+                        <button type="submit"
+                                class="btn-gold px-6 py-2 rounded-xl text-xs font-bold uppercase tracking-wider">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
+        function filterEditSubDepts() {
+            const deptSelect = document.getElementById('editDeptSelect');
+            if (!deptSelect) return;
+            const deptId = deptSelect.value;
+            const subSelect = document.getElementById('editSubSelect');
+            const options = subSelect.querySelectorAll('option');
+            options.forEach(opt => {
+                if (!opt.value) return;
+                const optDept = opt.getAttribute('data-dept');
+                if (!deptId || optDept === deptId) {
+                    opt.style.display = '';
+                } else {
+                    opt.style.display = 'none';
+                }
+            });
+        }
+        </script>
+    {% endif %}
+
+    <!-- Modal: Admin Reset Password -->
+    {% if profile.role in 'super_admin admin' or profile.user.is_superuser %}
+        <div id="resetPasswordModal"
+             class="fixed inset-0 z-50 bg-black/85 hidden flex items-center justify-center p-4">
+            <div class="surface-card rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5 border-amber-400/30">
+                <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                    <h3 class="heading-font text-2xl font-bold text-white flex items-center gap-2.5">
+                        <i class="fas fa-key text-amber-400"></i>
+                        <span>Reset Password</span>
+                    </h3>
+                    <button onclick="document.getElementById('resetPasswordModal').classList.add('hidden')"
+                            class="text-slate-400 hover:text-white p-1">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+                <form method="post" action="{% url 'dashboard_employee_detail' employee.id %}" class="space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reset_password">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">New Temporary Password *</label>
+                        <input type="password"
+                               name="new_password"
+                               required
+                               minlength="6"
+                               placeholder="••••••••"
+                               class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-500">
+                        <span class="text-[10px] text-slate-400 mt-1 block">Minimum 6 characters</span>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Confirm Password *</label>
+                        <input type="password"
+                               name="confirm_password"
+                               required
+                               minlength="6"
+                               placeholder="••••••••"
+                               class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-500">
+                    </div>
+                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800/80">
+                        <button type="button"
+                                onclick="document.getElementById('resetPasswordModal').classList.add('hidden')"
+                                class="btn-glass px-4 py-2 rounded-xl text-xs font-semibold text-slate-300">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                                class="btn-gold px-6 py-2 rounded-xl text-xs font-bold uppercase tracking-wider">
+                            Reset Password
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Modal: Delete Employee Account -->
+    {% if profile.role in 'super_admin' or profile.user.is_superuser %}
+        {% if profile.id != employee.id %}
+            <div id="deleteEmployeeModal"
+                 class="fixed inset-0 z-50 bg-black/85 hidden flex items-center justify-center p-4">
+                <div class="surface-card border border-rose-900/60 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl space-y-4">
+                    <div class="flex items-center gap-3 text-rose-400">
+                        <div class="w-11 h-11 rounded-2xl bg-rose-950/70 border border-rose-800 flex items-center justify-center text-xl shrink-0">
+                            <i class="fas fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <h3 class="heading-font text-2xl font-bold text-white">Delete Specialist Account</h3>
+                            <p class="text-xs text-slate-400">Permanently remove credentials &amp; profile.</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Are you sure you want to permanently delete the account for <strong class="text-white">{{ employee.user.get_full_name|default:employee.user.username }}</strong>?
+                    </p>
+                    <form method="post" action="{% url 'dashboard_employee_detail' employee.id %}" class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800/80">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete_employee">
+                        <button type="button"
+                                onclick="document.getElementById('deleteEmployeeModal').classList.add('hidden')"
+                                class="btn-glass px-4 py-2 rounded-xl text-xs font-semibold text-slate-300">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                                class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase shadow-lg shadow-rose-600/25">
+                            Delete Account
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+    {% endif %}
+{% endblock %}

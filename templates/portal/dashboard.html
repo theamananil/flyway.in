@@ -1,0 +1,1133 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Enquiry #{{ enquiry.enquiry_number }} | Flyway Customer Portal{% endblock %}
+{% block meta_description %}Manage and track your Flyway India luxury travel request, view assigned specialist progress, and exchange messages in real-time.{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* =========================================================
+       FLYWAY INDIA - CUSTOMER PORTAL DASHBOARD STYLES
+       Quiet-Luxury Navy & Aurelia Gold aesthetic matching Home/Services
+       ========================================================= */
+
+    :root {
+        --flyway-navy: #1a2b4a;
+        --flyway-navy-dark: #0f1a2e;
+        --flyway-navy-deep: #0a1120;
+        --flyway-gold: #c9a227;
+        --flyway-gold-light: #e5c158;
+        --flyway-gold-glow: rgba(201, 162, 39, 0.25);
+        --flyway-bg-light: #f4f6fa;
+        --flyway-text-main: #2c3e50;
+        --flyway-text-muted: #6c757d;
+    }
+
+    /* ==============================
+       DASHBOARD HERO SECTION
+       ============================== */
+    .dashboard-hero {
+        position: relative;
+        min-height: 480px;
+        background: var(--flyway-navy-deep);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        padding-top: 100px;
+        padding-bottom: 50px;
+    }
+
+    .dashboard-hero .hs-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url("{% static 'images/portal/hero-1.1.png' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        transform: scale(1.06);
+        transition: transform 8s ease-out;
+        z-index: 0;
+    }
+
+    .dashboard-hero.hero-loaded .hs-bg {
+        transform: scale(1);
+    }
+
+    .dashboard-hero .hs-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg,
+                rgba(10, 17, 32, 0.97) 0%,
+                rgba(15, 26, 46, 0.92) 55%,
+                rgba(15, 26, 46, 0.75) 100%) !important;
+        z-index: 1;
+    }
+
+    .dashboard-hero .hs-overlay::before {
+        content: '';
+        position: absolute;
+        top: -80px;
+        right: -60px;
+        width: 400px;
+        height: 400px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.12);
+        animation: floatDashRing 14s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    @keyframes floatDashRing {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(5deg); }
+    }
+
+    .dashboard-hero .hs-content {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+    }
+
+    /* Top Navigation & Action Bar */
+    .portal-nav-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 28px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .portal-breadcrumbs {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.65);
+    }
+
+    .portal-breadcrumbs a {
+        color: var(--flyway-gold-light);
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .portal-breadcrumbs a:hover {
+        color: #ffffff;
+    }
+
+    .portal-breadcrumbs span {
+        color: rgba(255, 255, 255, 0.4);
+    }
+
+    .portal-nav-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .portal-btn-sm {
+        padding: 8px 18px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        border-radius: 2px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.3s ease;
+    }
+
+    .portal-btn-gold-sm {
+        background: var(--flyway-gold);
+        color: #0a1120 !important;
+        border: 1px solid var(--flyway-gold);
+    }
+
+    .portal-btn-gold-sm:hover {
+        background: #e5bd38;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(201, 162, 39, 0.3);
+    }
+
+    .portal-btn-outline-sm {
+        background: transparent;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .portal-btn-outline-sm:hover {
+        border-color: var(--flyway-gold);
+        color: var(--flyway-gold) !important;
+    }
+
+    /* Hero Case Header Grid */
+    .case-header-grid {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 30px;
+        align-items: center;
+    }
+
+    .case-badges-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .portal-ref-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(201, 162, 39, 0.15);
+        border: 1px solid rgba(201, 162, 39, 0.45);
+        color: var(--flyway-gold-light);
+        padding: 6px 14px;
+        border-radius: 4px;
+        font-family: 'Consolas', 'Courier New', monospace;
+        font-weight: 700;
+        font-size: 0.88rem;
+        letter-spacing: 1px;
+    }
+
+    .case-status-badge {
+        padding: 6px 14px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .status-badge-new { background: #3b82f6; color: #ffffff; }
+    .status-badge-assigned { background: #f59e0b; color: #0a1120; }
+    .status-badge-in_progress { background: #8b5cf6; color: #ffffff; }
+    .status-badge-quotation { background: #ec4899; color: #ffffff; }
+    .status-badge-completed { background: #10b981; color: #ffffff; }
+    .status-badge-closed { background: #6b7280; color: #ffffff; }
+
+    .case-main-title {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: clamp(2rem, 4vw, 2.8rem);
+        color: #ffffff;
+        font-weight: 700;
+        line-height: 1.2;
+        margin-bottom: 8px;
+    }
+
+    .case-client-info {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.92rem;
+        margin: 0;
+    }
+
+    /* Handling Specialist Box (Hero Card Right) */
+    .specialist-hero-card {
+        background: rgba(15, 26, 46, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        border-radius: 6px;
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 280px;
+    }
+
+    .specialist-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #c9a227, #e5c158);
+        color: #0a1120;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        font-weight: 700;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        flex-shrink: 0;
+    }
+
+    .specialist-info-tag {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: rgba(255, 255, 255, 0.5);
+        display: block;
+        margin-bottom: 2px;
+    }
+
+    .specialist-name {
+        color: #ffffff;
+        font-size: 1rem;
+        font-weight: 700;
+        display: block;
+        line-height: 1.2;
+    }
+
+    .specialist-dept {
+        color: var(--flyway-gold-light);
+        font-size: 0.78rem;
+        margin-top: 2px;
+        display: block;
+    }
+
+    /* ==============================
+       STATUS PROGRESSION STEPPER
+       ============================== */
+    .stepper-section {
+        background: #070d18;
+        border-top: 1px solid rgba(201, 162, 39, 0.2);
+        border-bottom: 1px solid rgba(201, 162, 39, 0.2);
+        padding: 24px 0;
+    }
+
+    .stepper-track {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+    }
+
+    .stepper-track::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 30px;
+        right: 30px;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.1);
+        z-index: 1;
+    }
+
+    .stepper-step {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+        flex: 1;
+    }
+
+    .stepper-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        font-weight: 700;
+        transition: all 0.3s ease;
+    }
+
+    .stepper-icon.completed {
+        background: #10b981;
+        color: #ffffff;
+        border: 2px solid #10b981;
+    }
+
+    .stepper-icon.active {
+        background: var(--flyway-gold);
+        color: #0a1120;
+        border: 2px solid var(--flyway-gold-light);
+        box-shadow: 0 0 16px rgba(201, 162, 39, 0.5);
+        animation: pulseStep 2s infinite;
+    }
+
+    .stepper-icon.pending {
+        background: rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.4);
+        border: 2px solid rgba(255, 255, 255, 0.15);
+    }
+
+    @keyframes pulseStep {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.08); }
+    }
+
+    .stepper-label {
+        font-size: 0.76rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .stepper-label.completed { color: #10b981; }
+    .stepper-label.active { color: var(--flyway-gold-light); }
+    .stepper-label.pending { color: rgba(255, 255, 255, 0.4); }
+
+    /* ==============================
+       MAIN CONTENT CARDS
+       ============================== */
+    .portal-dashboard-main {
+        background: var(--flyway-bg-light);
+        padding: 70px 0 90px;
+    }
+
+    .portal-surface-card {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 6px;
+        padding: 32px 28px;
+        margin-bottom: 28px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        position: relative;
+    }
+
+    .portal-surface-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        border-radius: 6px 6px 0 0;
+    }
+
+    .card-header-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 22px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #edf2f7;
+    }
+
+    .card-header-title {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+    }
+
+    .card-header-title i {
+        color: var(--flyway-gold);
+        font-size: 1.1rem;
+    }
+
+    /* Specifications Grid */
+    .specs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .spec-box {
+        background: #f8f9fc;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .spec-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(201, 162, 39, 0.12);
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold);
+        font-size: 0.95rem;
+        flex-shrink: 0;
+    }
+
+    .spec-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--flyway-text-muted);
+        display: block;
+        margin-bottom: 2px;
+    }
+
+    .spec-val {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        display: block;
+    }
+
+    /* Client Requirement Quote Bubble */
+    .requirement-bubble {
+        background: #fbfbfd;
+        border-left: 3px solid var(--flyway-gold);
+        border-radius: 0 4px 4px 0;
+        padding: 18px 20px;
+        margin-top: 10px;
+    }
+
+    .requirement-bubble strong {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--flyway-navy);
+        display: block;
+        margin-bottom: 6px;
+    }
+
+    .requirement-bubble p {
+        color: var(--flyway-text-main);
+        font-size: 0.92rem;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    /* Timeline Section */
+    .timeline-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .timeline-item {
+        border-radius: 4px;
+        padding: 18px 20px;
+        position: relative;
+    }
+
+    .timeline-specialist {
+        background: #fffcf2;
+        border-left: 3px solid var(--flyway-gold);
+        border-top: 1px solid rgba(201, 162, 39, 0.2);
+        border-right: 1px solid rgba(201, 162, 39, 0.2);
+        border-bottom: 1px solid rgba(201, 162, 39, 0.2);
+    }
+
+    .timeline-customer {
+        background: #f8f9fc;
+        border-left: 3px solid var(--flyway-navy);
+        border-top: 1px solid #e2e8f0;
+        border-right: 1px solid #e2e8f0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .timeline-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        font-size: 0.78rem;
+        color: var(--flyway-text-muted);
+    }
+
+    .timeline-author {
+        font-weight: 700;
+        color: var(--flyway-navy);
+    }
+
+    .timeline-text {
+        font-size: 0.92rem;
+        color: var(--flyway-text-main);
+        line-height: 1.65;
+        margin: 0;
+        white-space: pre-line;
+    }
+
+    /* Form Controls */
+    .portal-textarea {
+        width: 100%;
+        background: #f8f9fc;
+        border: 1.5px solid #dbe2ea;
+        border-radius: 4px;
+        padding: 14px 16px;
+        font-size: 0.92rem;
+        color: var(--flyway-navy);
+        outline: none;
+        transition: all 0.3s ease;
+        resize: vertical;
+        font-family: inherit;
+    }
+
+    .portal-textarea:focus {
+        background: #ffffff;
+        border-color: var(--flyway-gold);
+        box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.2);
+    }
+
+    .portal-submit-btn {
+        width: 100%;
+        background: linear-gradient(135deg, #c9a227 0%, #d4a82a 50%, #b8912a 100%);
+        color: #0a1120;
+        border: none;
+        padding: 13px 24px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        border-radius: 3px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.35s ease;
+        box-shadow: 0 6px 18px rgba(201, 162, 39, 0.2);
+    }
+
+    .portal-submit-btn:hover {
+        background: linear-gradient(135deg, #e5bd38 0%, #dfb743 50%, #c9a227 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(201, 162, 39, 0.35);
+        color: #0a1120;
+    }
+
+    /* Support Desk Box */
+    .support-contact-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .support-contact-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--flyway-navy);
+        font-size: 0.92rem;
+    }
+
+    .support-contact-item i {
+        color: var(--flyway-gold);
+        font-size: 1rem;
+        width: 24px;
+    }
+
+    .support-contact-item a {
+        color: var(--flyway-navy);
+        font-weight: 700;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .support-contact-item a:hover {
+        color: var(--flyway-gold);
+    }
+
+    /* Bottom Services Showcase */
+    .dashboard-services-section {
+        background: #ffffff;
+        padding: 80px 0;
+        border-top: 1px solid #edf2f7;
+    }
+
+    .dash-service-card {
+        border-radius: 6px;
+        overflow: hidden;
+        border: 1px solid rgba(201, 162, 39, 0.2);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        transition: all 0.35s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .dash-service-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 16px 40px rgba(26, 43, 74, 0.12);
+        border-color: var(--flyway-gold);
+    }
+
+    .dash-service-img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .dash-service-body {
+        padding: 22px 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .dash-service-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 8px;
+    }
+
+    .dash-service-desc {
+        color: var(--flyway-text-muted);
+        font-size: 0.85rem;
+        line-height: 1.6;
+        margin-bottom: 16px;
+        flex-grow: 1;
+    }
+
+    .dash-service-link {
+        color: var(--flyway-gold);
+        font-weight: 700;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .dash-service-link:hover {
+        color: var(--flyway-navy);
+    }
+
+    @media (max-width: 991.98px) {
+        .case-header-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stepper-track {
+            flex-direction: column;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .stepper-track::before {
+            display: none;
+        }
+
+        .stepper-step {
+            flex-direction: row;
+            gap: 14px;
+            text-align: left;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- =========================================================================
+     1. DASHBOARD HERO — Case Overview & Specialist Card
+     ========================================================================= -->
+<section class="dashboard-hero" id="dashHero">
+    <div class="hs-bg"></div>
+    <div class="hs-overlay"></div>
+
+    <div class="hs-content">
+        <div class="container">
+
+            <!-- Breadcrumbs & Nav Action Bar -->
+            <div class="portal-nav-bar" data-aos="fade-down">
+                <div class="portal-breadcrumbs">
+                    <a href="{% url 'home' %}"><i class="fas fa-home me-1"></i> Home</a>
+                    <span>/</span>
+                    <a href="{% url 'portal_root' %}">Customer Portal</a>
+                    <span>/</span>
+                    <span class="text-white fw-bold font-monospace">{{ enquiry.enquiry_number }}</span>
+                </div>
+                <div class="portal-nav-actions">
+                    <a href="{% url 'contact' %}" class="portal-btn-sm portal-btn-gold-sm">
+                        <i class="fas fa-plus"></i> New Booking Request
+                    </a>
+                    <a href="{% url 'portal_root' %}" class="portal-btn-sm portal-btn-outline-sm">
+                        <i class="fas fa-arrow-right-from-bracket"></i> Switch Reference
+                    </a>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% if messages %}
+            <div class="mb-4">
+                {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %} d-flex align-items-center gap-2">
+                    <i class="fas {% if message.tags == 'error' %}fa-circle-exclamation{% elif message.tags == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %}"></i>
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Case Overview Header -->
+            <div class="case-header-grid" data-aos="fade-up">
+                <div>
+                    <div class="case-badges-row">
+                        <span class="portal-ref-pill">
+                            <i class="fas fa-hashtag"></i> {{ enquiry.enquiry_number }}
+                        </span>
+                        <span class="case-status-badge {% if enquiry.status == 'new' %}status-badge-new{% elif enquiry.status == 'assigned' %}status-badge-assigned{% elif enquiry.status == 'in_progress' %}status-badge-in_progress{% elif enquiry.status == 'waiting' or enquiry.status == 'follow_up' %}status-badge-quotation{% elif enquiry.status == 'completed' %}status-badge-completed{% else %}status-badge-closed{% endif %}">
+                            {{ enquiry.get_status_display }}
+                        </span>
+                        <span class="text-white-50 small">
+                            <i class="far fa-clock me-1"></i> Submitted {{ enquiry.created_at|date:"M d, Y" }}
+                        </span>
+                    </div>
+
+                    <h1 class="case-main-title">
+                        {{ enquiry.subject|default:enquiry.get_enquiry_type_display }}
+                    </h1>
+
+                    <p class="case-client-info">
+                        Client: <strong class="text-white">{{ enquiry.full_name }}</strong>
+                        {% if enquiry.company_name %} &bull; <span>{{ enquiry.company_name }}</span>{% endif %}
+                        &bull; <span>{{ enquiry.email }}</span>
+                    </p>
+                </div>
+
+                <!-- Assigned Specialist Card -->
+                <div>
+                    <div class="specialist-hero-card">
+                        <div class="specialist-avatar">
+                            {% if enquiry.assigned_employee %}
+                            {{ enquiry.assigned_employee.user.first_name|first|default:"A" }}
+                            {% else %}
+                            <i class="fas fa-headset"></i>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <span class="specialist-info-tag">Assigned Specialist</span>
+                            <strong class="specialist-name">
+                                {% if enquiry.assigned_employee %}
+                                {{ enquiry.assigned_employee.user.get_full_name|default:enquiry.assigned_employee.user.username }}
+                                {% else %}
+                                Central Operations Desk
+                                {% endif %}
+                            </strong>
+                            <span class="specialist-dept">
+                                {% if enquiry.assigned_employee %}
+                                {{ enquiry.assigned_employee.job_title|default:enquiry.assigned_employee.get_role_display }}
+                                {% elif enquiry.target_department %}
+                                {{ enquiry.target_department.name }}
+                                {% else %}
+                                Priority Dispatch
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- =========================================================================
+     2. STATUS PROGRESSION STEPPER — 5 Interactive Milestones
+     ========================================================================= -->
+<section class="stepper-section">
+    <div class="container">
+        <div class="stepper-track">
+            <!-- Step 1 -->
+            <div class="stepper-step">
+                <div class="stepper-icon completed">
+                    <i class="fas fa-check"></i>
+                </div>
+                <span class="stepper-label completed">1. Received</span>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="stepper-step">
+                <div class="stepper-icon {% if enquiry.status != 'new' %}completed{% else %}pending{% endif %}">
+                    {% if enquiry.status != 'new' %}<i class="fas fa-check"></i>{% else %}2{% endif %}
+                </div>
+                <span class="stepper-label {% if enquiry.status != 'new' %}completed{% else %}pending{% endif %}">2. Assigned</span>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="stepper-step">
+                <div class="stepper-icon {% if enquiry.status in 'in_progress,waiting,follow_up,completed,closed' %}active{% else %}pending{% endif %}">
+                    {% if enquiry.status in 'completed,closed' %}<i class="fas fa-check"></i>{% else %}3{% endif %}
+                </div>
+                <span class="stepper-label {% if enquiry.status in 'in_progress,waiting,follow_up,completed,closed' %}active{% else %}pending{% endif %}">3. In Progress</span>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="stepper-step">
+                <div class="stepper-icon {% if enquiry.status in 'waiting,follow_up,completed,closed' %}active{% else %}pending{% endif %}">
+                    {% if enquiry.status in 'completed,closed' %}<i class="fas fa-check"></i>{% else %}4{% endif %}
+                </div>
+                <span class="stepper-label {% if enquiry.status in 'waiting,follow_up,completed,closed' %}active{% else %}pending{% endif %}">4. Quotation</span>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="stepper-step">
+                <div class="stepper-icon {% if enquiry.status in 'completed,closed' %}completed{% else %}pending{% endif %}">
+                    {% if enquiry.status in 'completed,closed' %}<i class="fas fa-check"></i>{% else %}5{% endif %}
+                </div>
+                <span class="stepper-label {% if enquiry.status in 'completed,closed' %}completed{% else %}pending{% endif %}">5. Completed</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- =========================================================================
+     3. MAIN DASHBOARD CONTENT — Specs, Timeline, & Follow-Up
+     ========================================================================= -->
+<section class="portal-dashboard-main">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- Left Column: Specs & Timeline -->
+            <div class="col-lg-7">
+
+                <!-- Travel & Service Specifications Card -->
+                <div class="portal-surface-card" data-aos="fade-up">
+                    <div class="card-header-bar">
+                        <h2 class="card-header-title">
+                            <i class="fas fa-plane-departure"></i> Travel &amp; Service Specifications
+                        </h2>
+                    </div>
+
+                    <div class="specs-grid">
+                        <div class="spec-box">
+                            <div class="spec-icon"><i class="fas fa-layer-group"></i></div>
+                            <div>
+                                <span class="spec-label">Service Category</span>
+                                <span class="spec-val">{{ enquiry.get_enquiry_type_display }}</span>
+                            </div>
+                        </div>
+
+                        <div class="spec-box">
+                            <div class="spec-icon"><i class="fas fa-map-pin"></i></div>
+                            <div>
+                                <span class="spec-label">Sector / Route</span>
+                                <span class="spec-val">{{ enquiry.destination|default:"Global / Open" }}</span>
+                            </div>
+                        </div>
+
+                        <div class="spec-box">
+                            <div class="spec-icon"><i class="far fa-calendar-alt"></i></div>
+                            <div>
+                                <span class="spec-label">Target Date</span>
+                                <span class="spec-val">{{ enquiry.travel_date|date:"M d, Y"|default:"Flexible" }}</span>
+                            </div>
+                        </div>
+
+                        <div class="spec-box">
+                            <div class="spec-icon"><i class="fas fa-users"></i></div>
+                            <div>
+                                <span class="spec-label">Passengers</span>
+                                <span class="spec-val">{{ enquiry.num_travelers|default:"On Request" }}</span>
+                            </div>
+                        </div>
+
+                        <div class="spec-box">
+                            <div class="spec-icon"><i class="fas fa-couch"></i></div>
+                            <div>
+                                <span class="spec-label">Cabin / Class</span>
+                                <span class="spec-val">{{ enquiry.room_or_cabin_type|default:"Executive / First" }}</span>
+                            </div>
+                        </div>
+
+                        <div class="spec-box">
+                            <div class="spec-icon"><i class="fas fa-bolt"></i></div>
+                            <div>
+                                <span class="spec-label">Priority Desk</span>
+                                <span class="spec-val text-warning">{{ enquiry.get_priority_display }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if enquiry.message %}
+                    <div class="requirement-bubble">
+                        <strong>Client Initial Requirements:</strong>
+                        <p>{{ enquiry.message }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Communication & Quotation Timeline -->
+                <div class="portal-surface-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card-header-bar">
+                        <h2 class="card-header-title">
+                            <i class="fas fa-comments"></i> Communication &amp; Quotation History
+                        </h2>
+                    </div>
+
+                    {% if notes %}
+                    <div class="timeline-list">
+                        {% for n in notes %}
+                        <div class="timeline-item {% if n.author %}timeline-specialist{% else %}timeline-customer{% endif %}">
+                            <div class="timeline-meta">
+                                <span class="timeline-author">
+                                    <i class="fas {% if n.author %}fa-user-tie text-warning{% else %}fa-user text-primary{% endif %} me-1"></i>
+                                    {% if n.author %}{{ n.author.get_full_name|default:n.author.username }} (Flyway Specialist){% else %}{{ enquiry.full_name }} (Client){% endif %}
+                                </span>
+                                <span>{{ n.created_at|date:"M d, Y · H:i" }}</span>
+                            </div>
+                            <p class="timeline-text">{{ n.note }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4 text-muted small">
+                        <i class="far fa-clock fa-2x mb-2 text-warning d-block opacity-75"></i>
+                        No direct timeline notes posted yet. Your assigned specialist will update status and quotation details here.
+                    </div>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- Right Column: Add Update & Support Details -->
+            <div class="col-lg-5">
+
+                <!-- Send Message / Update Requirements Form -->
+                <div class="portal-surface-card" data-aos="fade-up">
+                    <div class="card-header-bar">
+                        <h2 class="card-header-title">
+                            <i class="fas fa-paper-plane"></i> Send Update / Message
+                        </h2>
+                    </div>
+                    <p class="text-muted small mb-3">
+                        Have date updates, passenger changes, or specific questions? Send a direct note to your assigned concierge specialist.
+                    </p>
+
+                    <form method="POST" action="{% url 'portal_add_note' enquiry.enquiry_number %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="token" value="{{ enquiry.tracking_token }}">
+
+                        <div class="mb-3">
+                            <label class="spec-label mb-1">Your Message / Requirement Update <span class="text-danger">*</span></label>
+                            <textarea name="follow_up_text" required rows="4"
+                                placeholder="Type your question or itinerary update here..."
+                                class="portal-textarea"></textarea>
+                        </div>
+
+                        <button type="submit" class="portal-submit-btn">
+                            <i class="fas fa-paper-plane"></i> Post Message to Specialist
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Priority Concierge Assistance Box -->
+                <div class="portal-surface-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card-header-bar">
+                        <h2 class="card-header-title">
+                            <i class="fas fa-headset"></i> Direct Concierge Desk
+                        </h2>
+                    </div>
+                    <p class="text-muted small mb-3">
+                        Our executive travel specialists are available 24/7 for urgent itinerary updates or flight modifications.
+                    </p>
+                    <div class="support-contact-list">
+                        <div class="support-contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <a href="mailto:info@flyway.in">info@flyway.in</a>
+                        </div>
+                        <div class="support-contact-item">
+                            <i class="fas fa-phone"></i>
+                            <a href="tel:+918040005000">+91 80 4000 5000</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Other Enquiries (if any) -->
+                {% if other_enquiries %}
+                <div class="portal-surface-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="card-header-bar">
+                        <h2 class="card-header-title">
+                            <i class="fas fa-folder-open"></i> Other Bookings
+                        </h2>
+                    </div>
+                    <div class="d-flex flex-column gap-2">
+                        {% for other in other_enquiries %}
+                        <a href="{% url 'portal_root' %}?ref={{ other.enquiry_number }}&token={{ other.tracking_token }}"
+                            class="spec-box text-decoration-none d-block">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-bold font-monospace text-warning">{{ other.enquiry_number }}</span>
+                                <span class="badge bg-secondary">{{ other.get_status_display }}</span>
+                            </div>
+                            <p class="text-dark small mb-0 text-truncate">{{ other.subject|default:other.get_enquiry_type_display }}</p>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- =========================================================================
+     4. BOTTOM SERVICES SHOWCASE — Explore Other Verticals
+     ========================================================================= -->
+<section class="dashboard-services-section">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="text-uppercase fw-bold" style="color: var(--flyway-gold); font-size: 0.78rem; letter-spacing: 2.5px;">Flyway Verticals</span>
+            <h2 class="section-title mt-2">Elevate Your Next Journey</h2>
+            <div class="title-underline"></div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Service 1: Flight Booking -->
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="dash-service-card">
+                    <img src="{% static 'images/services/flight-booking/hero-1.1.png' %}" alt="Commercial Flight Booking" class="dash-service-img">
+                    <div class="dash-service-body">
+                        <h3 class="dash-service-title">Commercial &amp; First Class</h3>
+                        <p class="dash-service-desc">Global network routing with Star Alliance, SkyTeam, and oneworld carriers with priority blockings.</p>
+                        <a href="{% url 'flight_booking' %}" class="dash-service-link">View Flight Services &rarr;</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service 2: Luxury Holidays -->
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="dash-service-card">
+                    <img src="{% static 'images/services/charter-services/hero-1.1.png' %}" alt="VIP Private Jet Charters" class="dash-service-img">
+                    <div class="dash-service-body">
+                        <h3 class="dash-service-title">Private Jet &amp; Helicopter Charter</h3>
+                        <p class="dash-service-desc">On-demand luxury charters with zero airport queuing, bespoke catering, and confidential manifests.</p>
+                        <a href="{% url 'charter_services' %}" class="dash-service-link">Explore Charter Fleet &rarr;</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service 3: Holiday Packages -->
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="dash-service-card">
+                    <img src="{% static 'images/home/about.png' %}" alt="Curated Luxury Holiday Packages" class="dash-service-img">
+                    <div class="dash-service-body">
+                        <h3 class="dash-service-title">Curated Holiday Packages</h3>
+                        <p class="dash-service-desc">Handcrafted itineraries to the Swiss Alps, Maldives villas, and European capitals with 5-star inclusions.</p>
+                        <a href="{% url 'holiday_packages' %}" class="dash-service-link">Discover Packages &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Hero entrance trigger
+        const hero = document.getElementById('dashHero');
+        if (hero) {
+            setTimeout(function () {
+                hero.classList.add('hero-loaded');
+            }, 100);
+        }
+    });
+</script>
+{% endblock %}

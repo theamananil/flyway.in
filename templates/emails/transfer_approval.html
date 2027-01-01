@@ -1,0 +1,24 @@
+{% extends 'emails/base_email.html' %}
+{% block email_title %}Department Transfer Approved{% endblock %}
+{% block email_content %}
+    <div class="badge badge-success">Transfer Approved</div>
+    <h1 class="email-title">Your Department Transfer is Approved</h1>
+    <p>Dear {{ employee_profile.user.get_full_name|default:employee_profile.user.username }},</p>
+    <p>We are pleased to notify you that your transfer request to the <strong>{{ target_department.name }}</strong> department has been formally approved by <strong>{{ approved_by.get_full_name|default:approved_by.username }}</strong>.</p>
+    <div class="info-box">
+        <div class="info-row">
+            <span class="info-label">New Department</span>
+            <span class="info-value" style="color: #34d399; font-weight: 700;">{{ target_department.name }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Approving Officer</span>
+            <span class="info-value">{{ approved_by.get_full_name|default:approved_by.username }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Effective Date</span>
+            <span class="info-value">Immediate</span>
+        </div>
+    </div>
+    <p>Your workspace credentials, department inbox, and operational assignments have been transitioned. Welcome to your new team!</p>
+    <a href="{{ action_url }}" class="cta-button">View Updated Profile</a>
+{% endblock %}

@@ -1,0 +1,988 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Executive Overview{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .hero-banner-sheen {
+            background: radial-gradient(circle at 100% 0%, rgba(201, 162, 39, 0.22) 0%, transparent 35%),
+                        radial-gradient(circle at 0% 100%, rgba(30, 58, 138, 0.2) 0%, transparent 40%),
+                        linear-gradient(135deg, rgba(14, 24, 44, 0.95) 0%, rgba(8, 14, 26, 0.98) 100%);
+            border: 1px solid rgba(201, 162, 39, 0.25);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+        .hero-banner-sheen::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #f3ca59, transparent);
+        }
+        .kpi-spark-ring {
+            background: conic-gradient(#f3ca59 var(--progress, 75%), rgba(255, 255, 255, 0.08) 0deg);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="space-y-8 max-w-7xl mx-auto">
+        
+        <!-- Top Executive Welcome & KPI Ribbon -->
+        <section class="hero-banner-sheen relative overflow-hidden rounded-3xl p-6 lg:p-8">
+            <div class="relative z-10 grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-center">
+                <!-- Left: Greeting & Mission -->
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="mono-font px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-amber-400/10 text-amber-400 border border-amber-400/30">
+                            Flyway Command Deck
+                        </span>
+                        <span class="rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider {{ profile.get_role_badge_class }}">
+                            {{ profile.get_role_display }}
+                        </span>
+                        {% if profile.department %}
+                            <span class="text-xs text-slate-400 font-medium">
+                                <i class="fas fa-building text-amber-400 me-1"></i>{{ profile.department.name }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="space-y-2">
+                        <h1 class="heading-font text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight">
+                            Welcome back, <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-500">{{ profile.user.first_name|default:profile.user.username }}</span>
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+                            {% if profile.role == 'intern' %}
+                                Operational trainee console: access assigned supervised cases, execution tasks, mentor guidance, and system broadcasts.
+                            {% elif profile.role == 'employee' %}
+                                Case management command: execute travel bookings, manage customer journeys, monitor personal workload, and coordinate with desk peers.
+                            {% elif profile.role == 'team_leader' %}
+                                Team leadership cockpit: supervise duty rosters, balance agent capacities, review intra-team transfer requests, and guarantee SLA metrics.
+                            {% elif profile.role == 'department_manager' %}
+                                Divisional governance suite: manage cross-team workloads, authorize transfer escalations, and track departmental revenue KPIs.
+                            {% elif profile.role == 'admin' %}
+                                Central administration center: oversee organizational hierarchies, manage user roles, and monitor enterprise enquiry pipelines.
+                            {% else %}
+                                Supreme executive overview: full aviation fleet oversight, RBAC governance, audit trails, and multi-department performance analytics.
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <!-- Quick Metrics Micro-Cards -->
+                    <div class="grid grid-cols-3 gap-3 pt-2">
+                        <div class="surface-card metric-card p-3.5 rounded-2xl">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Active Queue</span>
+                            <div class="mt-1 flex items-baseline gap-1.5">
+                                <span class="text-2xl font-black text-amber-400 mono-font">{{ org_stats.active_enquiries }}</span>
+                                <span class="text-[10px] text-slate-400 font-medium">cases</span>
+                            </div>
+                        </div>
+                        <div class="surface-card metric-card p-3.5 rounded-2xl">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Open Tasks</span>
+                            <div class="mt-1 flex items-baseline gap-1.5">
+                                <span class="text-2xl font-black text-emerald-400 mono-font">{{ org_stats.open_tasks }}</span>
+                                <span class="text-[10px] text-slate-400 font-medium">duties</span>
+                            </div>
+                        </div>
+                        <div class="surface-card metric-card p-3.5 rounded-2xl">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Active Staff</span>
+                            <div class="mt-1 flex items-baseline gap-1.5">
+                                <span class="text-2xl font-black text-sky-400 mono-font">{{ org_stats.total_employees }}</span>
+                                <span class="text-[10px] text-slate-400 font-medium">nodes</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Doughnut Workload Snapshot -->
+                <div class="surface-card p-5 rounded-2xl border border-amber-400/20 shadow-xl flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Operational Pulse</span>
+                            <h3 class="heading-font text-xl font-bold text-white">Workload Distribution</h3>
+                        </div>
+                        <span class="flex items-center gap-1.5 text-[10px] font-bold text-emerald-400 uppercase tracking-widest bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-800/60">
+                            <span class="pulse-live"></span> Live Feed
+                        </span>
+                    </div>
+                    <div class="h-48 relative">
+                        <canvas id="overviewMixChart"
+                                data-active-enquiries="{{ org_stats.active_enquiries|default:1 }}"
+                                data-open-tasks="{{ org_stats.open_tasks|default:1 }}"
+                                data-pending-transfers="{{ org_stats.pending_transfers|default:0 }}"
+                                data-unread-notifications="{{ unread_notifications_count|default:0 }}">
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Predictive SLA Risk & CSAT Intelligence Bar -->
+        <section class="surface-card p-5 rounded-3xl border border-amber-400/20 shadow-xl bg-gradient-to-r from-slate-900/90 via-slate-900/60 to-slate-950/90">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-800/80">
+                <div class="space-y-1">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-stopwatch text-amber-400"></i> SLA Compliance
+                    </span>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-2xl font-black {% if sla_forecast.compliance_rate >= 90 %}text-emerald-400{% elif sla_forecast.compliance_rate >= 75 %}text-amber-400{% else %}text-rose-400{% endif %} mono-font">
+                            {{ sla_forecast.compliance_rate }}%
+                        </span>
+                        <span class="text-[10px] text-slate-400">on-time</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1 pt-3 sm:pt-0 sm:pl-4">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-400"></i> At-Risk Cases
+                    </span>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-2xl font-black {% if sla_forecast.at_risk_count > 0 %}text-amber-400 animate-pulse{% else %}text-slate-300{% endif %} mono-font">
+                            {{ sla_forecast.at_risk_count }}
+                        </span>
+                        <span class="text-[10px] text-slate-400">&lt;25% SLA left</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1 pt-3 sm:pt-0 sm:pl-4">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-clock-rotate-left text-sky-400"></i> Avg Resolution
+                    </span>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-2xl font-black text-sky-400 mono-font">
+                            {{ speed_and_csat.avg_resolution_display }}
+                        </span>
+                        <span class="text-[10px] text-slate-400">speed</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1 pt-3 sm:pt-0 sm:pl-4">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-star text-amber-400"></i> Customer CSAT
+                    </span>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-2xl font-black text-amber-400 mono-font">
+                            {{ speed_and_csat.csat_display }}
+                        </span>
+                        <span class="text-[10px] text-emerald-400 font-semibold">Satisfaction</span>
+                    </div>
+                </div>
+            </div>
+
+            {% if sla_forecast.risk_list %}
+            <div class="mt-4 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-2 text-amber-300 font-medium">
+                    <i class="fa-solid fa-bell text-amber-400 animate-bounce"></i>
+                    <span><strong>{{ sla_forecast.risk_list|length }}</strong> case(s) require urgent desk attention to prevent SLA breaches.</span>
+                </div>
+                <a href="{% url 'dashboard_reports' %}" class="text-xs font-bold text-amber-400 hover:text-amber-300 transition flex items-center gap-1">
+                    View SLA Forecast & Leaderboards &rarr;
+                </a>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- Operational Tempo Chart Section -->
+        <section class="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+            <!-- Dynamic Bar/Line Combo Chart -->
+            <div class="surface-card p-6 rounded-3xl space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Workload Performance</span>
+                        <h2 class="heading-font text-2xl font-bold text-white">Operational Momentum Analysis</h2>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs">
+                        <span class="flex items-center gap-1.5 text-slate-300 font-medium">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Enquiries
+                        </span>
+                        <span class="flex items-center gap-1.5 text-slate-300 font-medium">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Tasks
+                        </span>
+                        <span class="flex items-center gap-1.5 text-slate-300 font-medium">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Staff
+                        </span>
+                    </div>
+                </div>
+                <div class="h-64 relative">
+                    <canvas id="overviewPerformanceChart"
+                            data-my-enquiries="{{ my_enquiries|length }}"
+                            data-team-enquiries="{{ team_stats.active_cases|default:0 }}"
+                            data-department-enquiries="{{ dept_stats.active_cases|default:0 }}"
+                            data-enterprise-enquiries="{{ org_stats.active_enquiries|default:0 }}"
+                            data-my-tasks="{{ my_tasks|length }}"
+                            data-team-tasks="{{ team_stats.open_tasks|default:0 }}"
+                            data-enterprise-tasks="{{ org_stats.open_tasks|default:0 }}"
+                            data-my-notifications="{{ my_notifications|length }}"
+                            data-team-members="{{ team_stats.total_members|default:0 }}"
+                            data-department-staff="{{ dept_stats.staff_count|default:0 }}"
+                            data-enterprise-staff="{{ org_stats.total_employees|default:0 }}">
+                    </canvas>
+                </div>
+            </div>
+
+            <!-- Priority Command Progress Bars -->
+            <div class="surface-card p-6 rounded-3xl space-y-5 flex flex-col justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">My Active Focus</span>
+                    <h2 class="heading-font text-2xl font-bold text-white">Execution Capacity</h2>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-300 flex items-center gap-2">
+                                <i class="fas fa-inbox text-amber-400"></i> Assigned Enquiries
+                            </span>
+                            <span class="mono-font font-bold text-amber-400">{{ my_enquiries|length }} Cases</span>
+                        </div>
+                        <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+                            <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-500 transition-all duration-500" data-progress-width="{% widthratio my_enquiries|length 8 100 %}" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-300 flex items-center gap-2">
+                                <i class="fas fa-list-check text-sky-400"></i> Action Duties
+                            </span>
+                            <span class="mono-font font-bold text-sky-400">{{ my_tasks|length }} Open</span>
+                        </div>
+                        <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+                            <div class="h-full rounded-full bg-gradient-to-r from-sky-400 to-blue-500 transition-all duration-500" data-progress-width="{% widthratio my_tasks|length 8 100 %}" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-300 flex items-center gap-2">
+                                <i class="fas fa-bell text-emerald-400"></i> Unread Alerts
+                            </span>
+                            <span class="mono-font font-bold text-emerald-400">{{ unread_notifications_count|default:0 }} Items</span>
+                        </div>
+                        <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+                            <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-500" data-progress-width="{% widthratio unread_notifications_count|default:0 6 100 %}" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-2">
+                    <a href="{% url 'dashboard_tasks' %}" class="btn-gold flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                        <i class="fas fa-plus text-xs"></i> New Task
+                    </a>
+                    <a href="{% url 'dashboard_enquiries' %}" class="btn-glass flex-1 py-2.5 rounded-xl text-xs font-bold text-amber-300">
+                        <i class="fas fa-inbox text-xs"></i> View Inbox
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- 1. EXECUTIVE & ADMIN VIEW (Super Admin & Admin) -->
+        <!-- ========================================================================= -->
+        {% if profile.role == 'super_admin' or profile.role == 'admin' or profile.user.is_superuser %}
+            <div class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Organizational Governance</span>
+                        <h2 class="heading-font text-2xl font-bold text-white">Enterprise Infrastructure Status</h2>
+                    </div>
+                    <a href="{% url 'dashboard_departments' %}" class="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1.5">
+                        <span>Manage Organization</span>
+                        <i class="fas fa-arrow-right text-[10px]"></i>
+                    </a>
+                </div>
+
+                <!-- 4-Stat Metric Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <div class="flex items-center justify-between text-xs text-slate-400 uppercase font-bold">
+                            <span>Total Staff</span>
+                            <div class="w-8 h-8 rounded-lg bg-sky-950 border border-sky-800 flex items-center justify-center text-sky-400">
+                                <i class="fas fa-users text-xs"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span class="text-3xl font-black text-white mono-font">{{ org_stats.total_employees }}</span>
+                            <span class="text-xs text-sky-400 font-medium">active members</span>
+                        </div>
+                    </div>
+
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <div class="flex items-center justify-between text-xs text-slate-400 uppercase font-bold">
+                            <span>In-Flight Cases</span>
+                            <div class="w-8 h-8 rounded-lg bg-amber-950 border border-amber-800 flex items-center justify-center text-amber-400">
+                                <i class="fas fa-plane-departure text-xs"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span class="text-3xl font-black text-amber-400 mono-font">{{ org_stats.active_enquiries }}</span>
+                            <span class="text-xs text-slate-400">/ {{ org_stats.total_enquiries }} total</span>
+                        </div>
+                    </div>
+
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <div class="flex items-center justify-between text-xs text-slate-400 uppercase font-bold">
+                            <span>Pending Transfers</span>
+                            <div class="w-8 h-8 rounded-lg bg-purple-950 border border-purple-800 flex items-center justify-center text-purple-400">
+                                <i class="fas fa-check-double text-xs"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span class="text-3xl font-black text-purple-400 mono-font">{{ org_stats.pending_transfers }}</span>
+                            <span class="text-xs text-purple-300">approvals queued</span>
+                        </div>
+                    </div>
+
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <div class="flex items-center justify-between text-xs text-slate-400 uppercase font-bold">
+                            <span>Open Tasks</span>
+                            <div class="w-8 h-8 rounded-lg bg-emerald-950 border border-emerald-800 flex items-center justify-center text-emerald-400">
+                                <i class="fas fa-list-check text-xs"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span class="text-3xl font-black text-emerald-400 mono-font">{{ org_stats.open_tasks }}</span>
+                            <span class="text-xs text-emerald-400">active duties</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2-Column Executive Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Organization Hierarchy Overview -->
+                    <div class="surface-card lg:col-span-2 p-6 rounded-3xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                            <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                                <i class="fas fa-sitemap text-amber-400"></i>
+                                <span>Corporate Organizational Structure</span>
+                            </h3>
+                            <a href="{% url 'dashboard_departments' %}" class="text-xs text-amber-400 hover:underline">Manage All &rarr;</a>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2 hover:border-amber-400/40 transition">
+                                <div class="flex items-center justify-between text-xs font-bold">
+                                    <span class="text-white">Travel &amp; Operations</span>
+                                    <span class="mono-font px-2 py-0.5 rounded bg-amber-400/10 text-amber-400 border border-amber-400/30">TRV-OPS</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 leading-relaxed">Commercial flights, luxury private charters, curated holiday packages &amp; visa advisory.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2 hover:border-sky-400/40 transition">
+                                <div class="flex items-center justify-between text-xs font-bold">
+                                    <span class="text-white">Marketing &amp; Business</span>
+                                    <span class="mono-font px-2 py-0.5 rounded bg-sky-400/10 text-sky-400 border border-sky-400/30">MKT-BUS</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 leading-relaxed">Brand marketing, corporate partnerships, client acquisitions &amp; express cargo logistics.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2 hover:border-purple-400/40 transition">
+                                <div class="flex items-center justify-between text-xs font-bold">
+                                    <span class="text-white">Finance &amp; HR</span>
+                                    <span class="mono-font px-2 py-0.5 rounded bg-purple-400/10 text-purple-400 border border-purple-400/30">FIN-HR</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 leading-relaxed">Corporate accounts, billing, payroll, personnel management &amp; recruitment.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2 hover:border-emerald-400/40 transition">
+                                <div class="flex items-center justify-between text-xs font-bold">
+                                    <span class="text-white">Administration &amp; IT</span>
+                                    <span class="mono-font px-2 py-0.5 rounded bg-emerald-400/10 text-emerald-400 border border-emerald-400/30">ADM-GEN</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 leading-relaxed">Corporate compliance, enterprise cybersecurity, infrastructure &amp; system administration.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Security & Audit Logs -->
+                    <div class="surface-card p-6 rounded-3xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                            <h3 class="text-xs font-bold uppercase text-white tracking-wider flex items-center gap-2">
+                                <i class="fas fa-shield-halved text-amber-400"></i>
+                                <span>Security Audit Trail</span>
+                            </h3>
+                            <a href="{% url 'dashboard_audit_logs' %}" class="text-[11px] text-amber-400 hover:underline">View All &rarr;</a>
+                        </div>
+                        <div class="space-y-2.5 text-xs">
+                            {% for log in recent_logs %}
+                                <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 space-y-1">
+                                    <div class="flex items-center justify-between text-[11px] text-slate-400">
+                                        <span class="font-bold text-white">{{ log.user.username|default:"System" }}</span>
+                                        <span class="text-slate-500 mono-font text-[10px]">{{ log.created_at|timesince }} ago</span>
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] line-clamp-2">{{ log.description }}</p>
+                                </div>
+                            {% empty %}
+                                <p class="text-xs text-slate-500 italic py-6 text-center">No audit records logged yet.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- ========================================================================= -->
+        <!-- 2. DEPARTMENT MANAGER VIEW -->
+        <!-- ========================================================================= -->
+        {% if profile.role == 'department_manager' and not profile.user.is_superuser %}
+            <div class="space-y-6">
+                <!-- Department Metric Strip -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Department Staff</span>
+                        <span class="text-2xl font-bold text-white mt-1 block mono-font">{{ dept_stats.staff_count }} Members</span>
+                        <span class="text-[10px] text-slate-400">Across {{ dept_stats.teams_count }} operational teams</span>
+                    </div>
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Active Cases</span>
+                        <span class="text-2xl font-bold text-amber-400 mt-1 block mono-font">{{ dept_stats.active_cases }} Enquiries</span>
+                        <span class="text-[10px] text-amber-400/80">In-progress in department</span>
+                    </div>
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Transfer Requests</span>
+                        <span class="text-2xl font-bold text-purple-400 mt-1 block mono-font">{{ dept_stats.pending_transfers }} Pending</span>
+                        <span class="text-[10px] text-slate-400">Awaiting your authorization</span>
+                    </div>
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Sub-Departments</span>
+                        <span class="text-2xl font-bold text-emerald-400 mt-1 block mono-font">{{ dept_stats.sub_departments_count }} Desks</span>
+                        <span class="text-[10px] text-slate-400">Specialized operational units</span>
+                    </div>
+                </div>
+
+                <!-- 2-Column Department Workspace -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Left: Department Case Queue -->
+                    <div class="surface-card lg:col-span-2 p-6 rounded-3xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                            <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                                <i class="fas fa-inbox text-amber-400"></i>
+                                <span>Department In-Flight Enquiries</span>
+                            </h3>
+                            <a href="{% url 'dashboard_enquiries' %}" class="text-xs text-amber-400 hover:underline">View All &rarr;</a>
+                        </div>
+                        <div class="space-y-2.5">
+                            {% for enq in dept_enquiries %}
+                                <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex items-center justify-between gap-4">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-bold text-amber-400 mono-font">{{ enq.enquiry_number }}</span>
+                                            <span class="text-xs text-white font-bold truncate">{{ enq.full_name }}</span>
+                                            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold {{ enq.get_priority_badge_class }}">{{ enq.get_priority_display }}</span>
+                                        </div>
+                                        <p class="text-[11px] text-slate-400 truncate mt-1">
+                                            Assigned to: <strong class="text-slate-200">{{ enq.assigned_employee.user.get_full_name|default:enq.assigned_employee.user.username|default:"Unassigned" }}</strong> &bull; Desk: {{ enq.sub_department.name|default:"General" }}
+                                        </p>
+                                    </div>
+                                    <a href="{% url 'dashboard_enquiry_detail' enq.id %}"
+                                       class="btn-glass px-3.5 py-1.5 rounded-xl text-xs font-bold text-amber-300 shrink-0">Review</a>
+                                </div>
+                            {% empty %}
+                                <p class="text-xs text-slate-500 italic py-6 text-center">No active enquiries in this department.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Right: Department Pending Transfers -->
+                    <div class="surface-card p-6 rounded-3xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                            <h3 class="text-xs font-bold uppercase text-purple-400 tracking-wider flex items-center gap-2">
+                                <i class="fas fa-check-double"></i>
+                                <span>Transfer Desk</span>
+                            </h3>
+                            <a href="{% url 'dashboard_approvals' %}" class="text-[11px] text-amber-400 hover:underline">Approvals &rarr;</a>
+                        </div>
+                        <div class="space-y-2.5">
+                            {% for req in pending_dept_transfers %}
+                                <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2">
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="font-bold text-amber-400 mono-font">{{ req.enquiry.enquiry_number }}</span>
+                                        <span class="text-[10px] text-slate-500 mono-font">{{ req.created_at|timesince }} ago</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-300">From: {{ req.current_employee.user.username }} &rarr; To: {{ req.target_employee.user.username|default:"Engine Route" }}</p>
+                                    <a href="{% url 'dashboard_approvals' %}"
+                                       class="block text-center py-1.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 text-amber-400 text-xs font-bold transition">Action Request</a>
+                                </div>
+                            {% empty %}
+                                <p class="text-xs text-slate-500 italic py-6 text-center">No pending transfers awaiting review.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- ========================================================================= -->
+        <!-- 3. TEAM LEADER VIEW -->
+        <!-- ========================================================================= -->
+        {% if profile.role == 'team_leader' and not profile.user.is_superuser %}
+            <div class="space-y-6">
+                <!-- Team Stats Ribbon -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Team Members</span>
+                        <span class="text-2xl font-bold text-white mt-1 block mono-font">{{ team_stats.total_members }} Staff</span>
+                        <span class="text-[10px] text-slate-400">{{ profile.team.name }}</span>
+                    </div>
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Team Active Cases</span>
+                        <span class="text-2xl font-bold text-amber-400 mt-1 block mono-font">{{ team_stats.active_cases }} Cases</span>
+                        <span class="text-[10px] text-amber-400/80">Active in team queue</span>
+                    </div>
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Team Open Tasks</span>
+                        <span class="text-2xl font-bold text-emerald-400 mt-1 block mono-font">{{ team_stats.open_tasks }} Tasks</span>
+                        <span class="text-[10px] text-slate-400">In-flight team duties</span>
+                    </div>
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Pending Approvals</span>
+                        <span class="text-2xl font-bold text-purple-400 mt-1 block mono-font">{{ team_stats.pending_approvals }} Requests</span>
+                        <span class="text-[10px] text-slate-400">Intra-team transfers</span>
+                    </div>
+                </div>
+
+                <!-- 2-Column Team Leader Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="surface-card lg:col-span-2 p-6 rounded-3xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                            <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                                <i class="fas fa-people-group text-amber-400"></i>
+                                <span>Team Roster &amp; Workload Headroom</span>
+                            </h3>
+                            <a href="{% url 'dashboard_assignments' %}" class="text-xs text-amber-400 hover:underline">Workload Matrix &rarr;</a>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            {% for m in team_members %}
+                                <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex items-center justify-between">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-bold text-white">{{ m.user.get_full_name|default:m.user.username }}</span>
+                                            <span class="text-[9px] px-2 py-0.5 rounded-full font-bold uppercase {{ m.get_availability_badge_class }}">{{ m.get_availability_status_display }}</span>
+                                        </div>
+                                        <p class="text-[11px] text-slate-400 mt-0.5">{{ m.job_title|default:m.get_role_display }}</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-xs font-bold mono-font {% if m.is_overloaded %}text-rose-400{% else %}text-emerald-400{% endif %}">
+                                            {{ m.get_active_assignments_count }}/{{ m.capacity }}
+                                        </span>
+                                        <span class="text-[9px] text-slate-500 block uppercase font-bold">load</span>
+                                    </div>
+                                </div>
+                            {% empty %}
+                                <p class="text-xs text-slate-500 italic py-6 text-center col-span-2">No team members assigned.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="surface-card p-6 rounded-3xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                            <h3 class="text-xs font-bold uppercase text-purple-400 tracking-wider flex items-center gap-2">
+                                <i class="fas fa-check-double"></i>
+                                <span>Team Approvals</span>
+                            </h3>
+                            <a href="{% url 'dashboard_approvals' %}" class="text-[11px] text-amber-400 hover:underline">Review &rarr;</a>
+                        </div>
+                        <div class="space-y-2.5">
+                            {% for tr in pending_team_transfers %}
+                                <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-1.5">
+                                    <span class="font-bold text-amber-400 mono-font text-xs">{{ tr.enquiry.enquiry_number }}</span>
+                                    <p class="text-[11px] text-slate-300">From {{ tr.current_employee.user.username }} &bull; {{ tr.reason|truncatewords:6 }}</p>
+                                    <a href="{% url 'dashboard_approvals' %}"
+                                       class="block text-center py-1.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 text-amber-400 text-xs font-bold">Review Transfer</a>
+                                </div>
+                            {% empty %}
+                                <p class="text-xs text-slate-500 italic py-6 text-center">No pending team transfer requests.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- ========================================================================= -->
+        <!-- 4. EMPLOYEE VIEW -->
+        <!-- ========================================================================= -->
+        {% if profile.role == 'employee' and not profile.user.is_superuser %}
+            <div class="space-y-6">
+                <!-- Personal Workload & Capacity Ribbon -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Personal Capacity</span>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span class="text-2xl font-bold text-white mono-font">{{ profile.get_active_assignments_count }}</span>
+                            <span class="text-xs text-slate-400">/ {{ profile.capacity }} max</span>
+                        </div>
+                        <span class="text-[10px] {% if profile.get_available_headroom > 0 %}text-emerald-400{% else %}text-rose-400{% endif %} font-bold mt-1 block">
+                            {{ profile.get_available_headroom }} case slots free
+                        </span>
+                    </div>
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Availability State</span>
+                        <span class="text-lg font-bold text-white mt-1 block">{{ profile.get_availability_status_display }}</span>
+                        <span class="text-[10px] text-amber-400 font-bold">Active on duty</span>
+                    </div>
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">My Open Tasks</span>
+                        <span class="text-2xl font-bold text-emerald-400 mt-1 block mono-font">{{ my_tasks|length }} Duties</span>
+                        <span class="text-[10px] text-slate-400">Action items to execute</span>
+                    </div>
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Active Case Queue</span>
+                        <span class="text-2xl font-bold text-amber-400 mt-1 block mono-font">{{ my_enquiries|length }} Cases</span>
+                        <span class="text-[10px] text-slate-400">Currently assigned to you</span>
+                    </div>
+                </div>
+
+                <!-- 2-Column Employee Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Left: My Active Enquiries -->
+                    <div class="surface-card lg:col-span-2 p-6 rounded-3xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                            <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                                <i class="fas fa-inbox text-amber-400"></i>
+                                <span>My Assigned Work Queue</span>
+                            </h3>
+                            <a href="{% url 'dashboard_enquiries' %}" class="text-xs text-amber-400 hover:underline">Full Inbox &rarr;</a>
+                        </div>
+                        <div class="space-y-2.5">
+                            {% for enq in my_enquiries %}
+                                <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex items-center justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-bold text-amber-400 mono-font">{{ enq.enquiry_number }}</span>
+                                            <span class="text-xs text-white font-bold truncate">{{ enq.full_name }}</span>
+                                            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold {{ enq.get_priority_badge_class }}">{{ enq.get_priority_display }}</span>
+                                        </div>
+                                        <p class="text-[11px] text-slate-400 truncate mt-1">{{ enq.subject|default:enq.get_enquiry_type_display }} &bull; {{ enq.phone }}</p>
+                                    </div>
+                                    <a href="{% url 'dashboard_enquiry_detail' enq.id %}"
+                                       class="btn-gold px-4 py-1.5 rounded-xl text-xs font-bold shrink-0">Open Case</a>
+                                </div>
+                            {% empty %}
+                                <div class="text-center py-10 text-slate-500">
+                                    <i class="fas fa-circle-check text-3xl mb-2 text-emerald-400"></i>
+                                    <p class="text-xs font-bold text-slate-300">Your work queue is completely clear!</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Right: My Tasks & Team Peers -->
+                    <div class="space-y-6">
+                        <div class="surface-card p-6 rounded-3xl space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                                <h3 class="text-xs font-bold uppercase text-white tracking-wider flex items-center gap-2">
+                                    <i class="fas fa-list-check text-emerald-400"></i>
+                                    <span>My Action Items</span>
+                                </h3>
+                                <a href="{% url 'dashboard_tasks' %}" class="text-[11px] text-amber-400 hover:underline">All Tasks &rarr;</a>
+                            </div>
+                            <div class="space-y-2">
+                                {% for t in my_tasks %}
+                                    <a href="{% url 'dashboard_task_detail' t.id %}"
+                                       class="block p-3 rounded-2xl bg-slate-950/70 border border-slate-800/80 hover:border-amber-400/40 transition">
+                                        <div class="flex items-center justify-between text-xs font-bold text-white">
+                                            <span class="truncate">{{ t.title }}</span>
+                                            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold {{ t.get_status_badge_class }}">{{ t.get_status_display }}</span>
+                                        </div>
+                                        {% if t.due_date %}
+                                            <span class="text-[10px] text-slate-400 block mt-1.5">
+                                                <i class="far fa-calendar text-amber-400 me-1"></i>Due: {{ t.due_date|date:"M d, Y" }}
+                                            </span>
+                                        {% endif %}
+                                    </a>
+                                {% empty %}
+                                    <p class="text-xs text-slate-500 italic py-4 text-center">No pending tasks.</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="surface-card p-6 rounded-3xl space-y-3">
+                            <h3 class="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-2 border-b border-slate-800/80 pb-3">
+                                <i class="fas fa-users text-amber-400"></i>
+                                <span>Team Desk Peers</span>
+                            </h3>
+                            <div class="space-y-2">
+                                {% for peer in team_peers %}
+                                    <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/60 last:border-none">
+                                        <span class="text-slate-200 font-medium">{{ peer.user.get_full_name|default:peer.user.username }}</span>
+                                        <span class="text-[9px] px-2 py-0.5 rounded-full font-bold uppercase {{ peer.get_availability_badge_class }}">{{ peer.get_availability_status_display }}</span>
+                                    </div>
+                                {% empty %}
+                                    <p class="text-xs text-slate-500 italic py-3">No other peers assigned to desk.</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- ========================================================================= -->
+        <!-- 5. INTERN VIEW -->
+        <!-- ========================================================================= -->
+        {% if profile.role == 'intern' and not profile.user.is_superuser %}
+            <div class="space-y-6">
+                <!-- Intern Status Ribbon -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Assigned Supervised Work</span>
+                        <span class="text-2xl font-bold text-amber-400 mt-1 block mono-font">{{ my_enquiries|length }} Cases</span>
+                        <span class="text-[10px] text-slate-400">Under active supervisor review</span>
+                    </div>
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Assigned Tasks</span>
+                        <span class="text-2xl font-bold text-emerald-400 mt-1 block mono-font">{{ my_tasks|length }} Tasks</span>
+                        <span class="text-[10px] text-slate-400">Learning checklist items</span>
+                    </div>
+                    <div class="surface-card metric-card p-5 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Direct Supervisor</span>
+                        <span class="text-lg font-bold text-white mt-1 block">
+                            {% if supervisor_profile %}{{ supervisor_profile.user.get_full_name|default:supervisor_profile.user.username }}{% elif profile.supervisor %}{{ profile.supervisor.username }}{% else %}Assigned Team Lead{% endif %}
+                        </span>
+                        <span class="text-[10px] text-amber-400 font-bold">{{ supervisor_profile.job_title|default:"Senior Supervisor" }}</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="surface-card lg:col-span-2 p-6 rounded-3xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                            <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                                <i class="fas fa-inbox text-amber-400"></i>
+                                <span>My Supervised Enquiries</span>
+                            </h3>
+                            <a href="{% url 'dashboard_enquiries' %}" class="text-xs text-amber-400 hover:underline">View All &rarr;</a>
+                        </div>
+                        <div class="space-y-2.5">
+                            {% for enq in my_enquiries %}
+                                <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex items-center justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <span class="text-xs font-bold text-amber-400 mono-font">{{ enq.enquiry_number }}</span>
+                                        <span class="text-xs text-white font-bold block truncate mt-0.5">{{ enq.full_name }} &bull; {{ enq.get_enquiry_type_display }}</span>
+                                    </div>
+                                    <a href="{% url 'dashboard_enquiry_detail' enq.id %}"
+                                       class="btn-gold px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0">Open Case</a>
+                                </div>
+                            {% empty %}
+                                <p class="text-xs text-slate-500 italic py-6 text-center">No assigned enquiries. Please contact your supervisor for assignment.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="surface-card p-6 rounded-3xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                            <h3 class="text-xs font-bold uppercase text-white tracking-wider flex items-center gap-2">
+                                <i class="fas fa-list-check text-emerald-400"></i>
+                                <span>Learning Tasks</span>
+                            </h3>
+                            <a href="{% url 'dashboard_tasks' %}" class="text-[11px] text-amber-400 hover:underline">All &rarr;</a>
+                        </div>
+                        <div class="space-y-2">
+                            {% for t in my_tasks %}
+                                <a href="{% url 'dashboard_task_detail' t.id %}"
+                                   class="block p-3 rounded-2xl bg-slate-950/70 border border-slate-800/80 hover:border-amber-400/40 text-xs font-bold text-white transition">
+                                    {{ t.title }}
+                                </a>
+                            {% empty %}
+                                <p class="text-xs text-slate-500 italic py-4 text-center">No pending tasks.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- ========================================================================= -->
+        <!-- 6. UNIVERSAL QUICK LAUNCHPAD -->
+        <!-- ========================================================================= -->
+        <div class="surface-card p-6 lg:p-8 rounded-3xl space-y-4">
+            <h3 class="text-xs font-bold text-amber-400 uppercase tracking-widest flex items-center gap-2">
+                <i class="fas fa-compass"></i>
+                <span>Executive Command Launchpad</span>
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 text-xs">
+                <a href="{% url 'dashboard_tasks' %}"
+                   class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 hover:border-amber-400/50 hover:bg-slate-900 text-slate-300 hover:text-white transition-all flex flex-col items-center justify-center gap-2 text-center group">
+                    <i class="fas fa-list-check text-amber-400 text-xl group-hover:scale-110 transition-transform"></i>
+                    <span class="font-bold">Tasks</span>
+                </a>
+                <a href="{% url 'dashboard_enquiries' %}"
+                   class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 hover:border-sky-400/50 hover:bg-slate-900 text-slate-300 hover:text-white transition-all flex flex-col items-center justify-center gap-2 text-center group">
+                    <i class="fas fa-inbox text-sky-400 text-xl group-hover:scale-110 transition-transform"></i>
+                    <span class="font-bold">Enquiries</span>
+                </a>
+                {% if profile.role != 'intern' %}
+                    <a href="{% url 'dashboard_assignments' %}"
+                       class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 hover:border-emerald-400/50 hover:bg-slate-900 text-slate-300 hover:text-white transition-all flex flex-col items-center justify-center gap-2 text-center group">
+                        <i class="fas fa-user-tag text-emerald-400 text-xl group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold">Assignments</span>
+                    </a>
+                {% endif %}
+                {% if profile.role == 'super_admin' or profile.role == 'admin' or profile.role == 'department_manager' or profile.role == 'team_leader' or profile.user.is_superuser %}
+                    <a href="{% url 'dashboard_approvals' %}"
+                       class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 hover:border-purple-400/50 hover:bg-slate-900 text-slate-300 hover:text-white transition-all flex flex-col items-center justify-center gap-2 text-center group">
+                        <i class="fas fa-check-double text-purple-400 text-xl group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold">Approvals</span>
+                    </a>
+                {% endif %}
+                {% if profile.role != 'intern' %}
+                    <a href="{% url 'dashboard_employees' %}"
+                       class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 hover:border-cyan-400/50 hover:bg-slate-900 text-slate-300 hover:text-white transition-all flex flex-col items-center justify-center gap-2 text-center group">
+                        <i class="fas fa-users-gear text-cyan-400 text-xl group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold">Staff Roster</span>
+                    </a>
+                    <a href="{% url 'dashboard_teams' %}"
+                       class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 hover:border-teal-400/50 hover:bg-slate-900 text-slate-300 hover:text-white transition-all flex flex-col items-center justify-center gap-2 text-center group">
+                        <i class="fas fa-people-group text-teal-400 text-xl group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold">Teams</span>
+                    </a>
+                {% endif %}
+                <a href="{% url 'dashboard_notifications' %}"
+                   class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 hover:border-amber-400/50 hover:bg-slate-900 text-slate-300 hover:text-white transition-all flex flex-col items-center justify-center gap-2 text-center group">
+                    <i class="fas fa-bell text-amber-400 text-xl group-hover:scale-110 transition-transform"></i>
+                    <span class="font-bold">Notifications</span>
+                </a>
+                <a href="{% url 'dashboard_profile' %}"
+                   class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 hover:border-slate-500/50 hover:bg-slate-900 text-slate-300 hover:text-white transition-all flex flex-col items-center justify-center gap-2 text-center group">
+                    <i class="fas fa-id-card text-slate-400 text-xl group-hover:scale-110 transition-transform"></i>
+                    <span class="font-bold">My Profile</span>
+                </a>
+            </div>
+        </div>
+
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof Chart === 'undefined') return;
+
+            const chartValue = (element, attributeName, fallback = 0) => {
+                const value = Number(element.dataset[attributeName]);
+                return Number.isFinite(value) ? value : fallback;
+            };
+
+            // Doughnut Mix Chart
+            const mixChartCanvas = document.getElementById('overviewMixChart');
+            if (mixChartCanvas) {
+                new Chart(mixChartCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Active Enquiries', 'Open Tasks', 'Pending Approvals', 'Notifications'],
+                        datasets: [{
+                            data: [
+                                chartValue(mixChartCanvas, 'activeEnquiries', 1),
+                                chartValue(mixChartCanvas, 'openTasks', 1),
+                                chartValue(mixChartCanvas, 'pendingTransfers'),
+                                chartValue(mixChartCanvas, 'unreadNotifications')
+                            ],
+                            backgroundColor: ['#f3ca59', '#38bdf8', '#c084fc', '#10b981'],
+                            borderColor: '#0a1120',
+                            borderWidth: 3,
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#94a3b8',
+                                    font: { size: 10, weight: '600' },
+                                    usePointStyle: true,
+                                    pointStyle: 'circle',
+                                    padding: 12
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Performance Tempo Chart
+            const performanceCanvas = document.getElementById('overviewPerformanceChart');
+            if (performanceCanvas) {
+                new Chart(performanceCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Personal', 'Team', 'Department', 'Enterprise'],
+                        datasets: [
+                            {
+                                type: 'bar',
+                                label: 'Enquiries',
+                                data: [
+                                    chartValue(performanceCanvas, 'myEnquiries'),
+                                    chartValue(performanceCanvas, 'teamEnquiries'),
+                                    chartValue(performanceCanvas, 'departmentEnquiries'),
+                                    chartValue(performanceCanvas, 'enterpriseEnquiries')
+                                ],
+                                backgroundColor: 'rgba(243, 202, 89, 0.8)',
+                                borderColor: '#f3ca59',
+                                borderWidth: 1,
+                                borderRadius: 8,
+                                maxBarThickness: 32
+                            },
+                            {
+                                type: 'bar',
+                                label: 'Tasks',
+                                data: [
+                                    chartValue(performanceCanvas, 'myTasks'),
+                                    chartValue(performanceCanvas, 'teamTasks'),
+                                    0,
+                                    chartValue(performanceCanvas, 'enterpriseTasks')
+                                ],
+                                backgroundColor: 'rgba(56, 189, 248, 0.75)',
+                                borderColor: '#38bdf8',
+                                borderWidth: 1,
+                                borderRadius: 8,
+                                maxBarThickness: 32
+                            },
+                            {
+                                type: 'line',
+                                label: 'Coverage Node',
+                                data: [
+                                    chartValue(performanceCanvas, 'myNotifications'),
+                                    chartValue(performanceCanvas, 'teamMembers'),
+                                    chartValue(performanceCanvas, 'departmentStaff'),
+                                    chartValue(performanceCanvas, 'enterpriseStaff')
+                                ],
+                                borderColor: '#10b981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                                fill: true,
+                                tension: 0.4,
+                                pointBackgroundColor: '#10b981',
+                                pointBorderColor: '#ffffff',
+                                pointRadius: 4,
+                                pointHoverRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: { color: '#94a3b8', font: { size: 11, weight: '600' } },
+                                grid: { display: false }
+                            },
+                            y: {
+                                ticks: { color: '#94a3b8', font: { size: 11 } },
+                                grid: { color: 'rgba(255, 255, 255, 0.06)' }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+{% endblock %}

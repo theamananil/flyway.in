@@ -1,0 +1,844 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --flyway-navy: #1a2b4a;
+        --flyway-navy-dark: #0f1a2e;
+        --flyway-gold: #c9a227;
+        --flyway-gold-light: #e5c158;
+        --flyway-bg-light: #f4f6fa;
+        --flyway-text-main: #2c3e50;
+        --flyway-text-muted: #6c757d;
+    }
+
+    /* ==============================
+       SERVICE HERO — Split Left/Right
+       ============================== */
+    /* ==============================
+       SERVICE HERO — Split Left/Right
+       ============================== */
+    .service-hero {
+        position: relative;
+        min-height: 90vh;
+        min-height: 90dvh;
+        overflow: hidden;
+        background: var(--flyway-navy-dark);
+        display: flex;
+        align-items: center;
+    }
+
+    .service-hero .hs-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url("{% static 'images/legal/hero-1.png' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        transform: scale(1.08);
+        transition: transform 8s ease-out;
+        z-index: 0;
+    }
+
+    .service-hero.hero-loaded .hs-bg {
+        transform: scale(1);
+    }
+
+    .service-hero .hs-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, rgba(10, 17, 32, 0.97) 0%, rgba(15, 26, 46, 0.88) 55%, rgba(15, 26, 46, 0.55) 100%);
+        z-index: 1;
+    }
+
+    .service-hero .hs-overlay::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -80px;
+        width: 450px;
+        height: 450px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.12);
+        animation: floatRing 14s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .service-hero .hs-overlay::after {
+        content: '';
+        position: absolute;
+        bottom: -90px;
+        left: -70px;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.08);
+        animation: floatRing 11s ease-in-out infinite reverse;
+        pointer-events: none;
+    }
+
+    @keyframes floatRing {
+
+        0%,
+        100% {
+            transform: translateY(0) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-25px) rotate(6deg);
+        }
+    }
+
+    .service-hero .hs-content {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        padding-top: 100px;
+        padding-bottom: 50px;
+    }
+
+    .service-hero-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+        align-items: center;
+    }
+
+    .service-hero-text>* {
+        opacity: 0;
+        transform: translateY(22px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .service-hero.hero-loaded .service-hero-text>*:nth-child(1) {
+        transition-delay: 0.15s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .service-hero.hero-loaded .service-hero-text>*:nth-child(2) {
+        transition-delay: 0.30s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .service-hero.hero-loaded .service-hero-text>*:nth-child(3) {
+        transition-delay: 0.45s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .service-hero.hero-loaded .service-hero-text>*:nth-child(4) {
+        transition-delay: 0.60s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .service-hero .hs-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: transparent;
+        border: 1px solid rgba(201, 162, 39, 0.5);
+        color: var(--flyway-gold-light) !important;
+        padding: 8px 20px;
+        border-radius: 2px;
+        font-size: clamp(0.72rem, 1.8vw, 0.78rem);
+        font-weight: 600;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        margin-bottom: 1.2rem;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .service-hero h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2.2rem, 5vw, 3.8rem);
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.15;
+        letter-spacing: -0.5px;
+        margin-bottom: 1.2rem;
+    }
+
+    .service-hero h1 span {
+        background: linear-gradient(135deg, var(--flyway-gold-light) 0%, var(--flyway-gold) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .service-hero .hero-subtitle {
+        font-size: clamp(0.95rem, 2vw, 1.15rem);
+        color: rgba(255, 255, 255, 0.78);
+        line-height: 1.7;
+        max-width: 500px;
+        margin-bottom: 1.8rem;
+    }
+
+    .service-hero .breadcrumb-nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.45);
+        margin-top: 1.5rem;
+        letter-spacing: 0.5px;
+    }
+
+    .service-hero .breadcrumb-nav a {
+        color: var(--flyway-gold-light);
+        text-decoration: none;
+    }
+
+    .service-hero-visual {
+        position: relative;
+        opacity: 0;
+        transform: translateX(30px);
+        transition: opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s;
+    }
+
+    .service-hero.hero-loaded .service-hero-visual {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .service-hero-img-wrap {
+        position: relative;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(201, 162, 39, 0.2);
+    }
+
+    .service-hero-img-wrap img {
+        width: 100%;
+        height: 440px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .service-hero-img-wrap::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        z-index: 2;
+    }
+
+    .service-hero-stat {
+        position: absolute;
+        bottom: -20px;
+        left: -20px;
+        background: rgba(15, 26, 46, 0.92);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        border-radius: 4px;
+        padding: 16px 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 4;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .service-hero-stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold-light);
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .service-hero-stat-text span {
+        display: block;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--flyway-gold-light);
+        line-height: 1;
+    }
+
+    .service-hero-stat-text p {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin: 3px 0 0;
+    }
+
+    @media (max-width: 991.98px) {
+        .service-hero {
+            min-height: auto;
+            height: auto;
+            padding: 40px 0 50px;
+        }
+
+        .service-hero .hs-content {
+            padding-top: 40px;
+            padding-bottom: 30px;
+        }
+
+        .service-hero-grid {
+            grid-template-columns: 1fr;
+            gap: 36px;
+        }
+
+        .service-hero-visual {
+            order: 2;
+        }
+
+        .service-hero-text {
+            order: 1;
+        }
+
+        .service-hero-img-wrap img {
+            height: 300px;
+        }
+
+        .service-hero-stat {
+            bottom: -16px;
+            left: 10px;
+            padding: 12px 16px;
+        }
+
+        .policy-section {
+            padding: 28px 20px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .service-hero {
+            padding: 20px 0 35px;
+        }
+
+        .service-hero-img-wrap img {
+            height: 240px;
+        }
+
+        .policy-section {
+            padding: 20px 16px;
+        }
+    }
+
+    /* ==============================
+       STANDARD PAGE ELEMENTS
+       ============================== */
+    .section-padding {
+        padding: 90px 0;
+    }
+
+
+    /* ==============================
+       POLICY SIDEBAR
+       ============================== */
+    .policy-sidebar {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        padding: 30px;
+        position: sticky;
+        top: 100px;
+    }
+
+    .toc-label {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        display: block;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid var(--flyway-bg-light);
+    }
+
+    .policy-sidebar ul,
+    .other-policies {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 20px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .policy-sidebar ul li a,
+    .other-policies a {
+        color: var(--flyway-text-muted);
+        text-decoration: none;
+        font-size: 0.92rem;
+        transition: all 0.3s ease;
+        display: block;
+        padding: 6px 0;
+        border-left: 2px solid transparent;
+        padding-left: 12px;
+    }
+
+    .policy-sidebar ul li a:hover,
+    .other-policies a:hover {
+        color: var(--flyway-gold);
+        border-left-color: var(--flyway-gold);
+        padding-left: 16px;
+    }
+
+    /* ==============================
+       POLICY CONTENT
+       ============================== */
+    .last-updated {
+        font-size: 0.85rem;
+        color: var(--flyway-text-muted);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .policy-section {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        padding: 40px;
+        margin-bottom: 24px;
+    }
+
+    .policy-section h2 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 8px;
+    }
+
+    .gold-line {
+        width: 60px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        margin: 0 0 20px 0;
+        border-radius: 2px;
+    }
+
+    .policy-section h3 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--flyway-navy);
+        margin-bottom: 12px;
+        margin-top: 24px;
+    }
+
+    .policy-section p {
+        color: var(--flyway-text-main);
+        margin-bottom: 16px;
+        line-height: 1.8;
+    }
+
+    .policy-section ul,
+    .policy-section ol {
+        color: var(--flyway-text-main);
+        padding-left: 20px;
+        margin-bottom: 16px;
+    }
+
+    .policy-section li {
+        margin-bottom: 8px;
+    }
+
+    .policy-section a {
+        color: var(--flyway-gold);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .policy-section a:hover {
+        text-decoration: underline;
+    }
+
+    .highlight-box {
+        background: rgba(201, 162, 39, 0.05);
+        border-left: 3px solid var(--flyway-gold);
+        border-radius: 2px;
+        padding: 20px;
+        margin: 20px 0;
+    }
+
+    .highlight-box p {
+        margin: 0;
+    }
+
+    .refund-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        overflow: hidden;
+    }
+
+    .refund-table th {
+        background: var(--flyway-navy-dark);
+        color: var(--flyway-gold-light);
+        padding: 14px 16px;
+        text-align: left;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .refund-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid rgba(26, 43, 74, 0.06);
+        font-size: 0.92rem;
+        color: var(--flyway-text-main);
+    }
+
+    .refund-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .tag-refund {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 2px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .tag-partial {
+        background: rgba(201, 162, 39, 0.1);
+        color: var(--flyway-gold);
+    }
+
+    .tag-nil {
+        background: rgba(231, 76, 60, 0.1);
+        color: #e74c3c;
+    }
+
+
+    @media (max-width: 768px) {
+        .policy-sidebar {
+            position: relative;
+            top: 0;
+            margin-bottom: 30px;
+        }
+
+        .policy-section {
+            padding: 24px 20px;
+        }
+    }
+</style>
+{% endblock extra_css %}
+
+{% block title %}Cancellation &amp; Refund Policy | Flyway India Pvt Ltd{% endblock %}
+{% block content %}
+<!-- Page Hero -->
+<section class="service-hero" id="serviceHero">
+    <div class="hs-bg"></div>
+    <div class="hs-overlay"></div>
+    <div class="hs-content">
+        <div class="container">
+            <div class="service-hero-grid">
+                <!-- LEFT: Text -->
+                <div class="service-hero-text">
+                    <div class="hs-tag"><i class="fas fa-undo-alt"></i> Transparent &amp; Fair</div>
+                    <h1>Cancellation &amp; <span>Refund Policy</span></h1>
+                    <p class="hero-subtitle">
+                        Clear, fair, and transparent policies so you always know what to expect when plans change.
+                    </p>
+                    <div class="breadcrumb-nav">
+                        <a href="{% url 'home' %}">Home</a>
+                        <span class="bc-sep"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i></span>
+                        <a href="{% url 'legal' %}">Legal</a>
+                        <span class="bc-sep"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i></span>
+                        <span
+                            style="color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 1px; font-size: 0.72rem; font-weight: 600;">Cancellation
+                            &amp; Refund</span>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Visual -->
+                <div class="service-hero-visual">
+                    <div class="service-hero-img-wrap">
+                        <img src="{% static 'images/legal/hero-1.1.png' %}"
+                            alt="Cancellation Policy">
+                    </div>
+                    <div class="service-hero-stat">
+                        <div class="service-hero-stat-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="service-hero-stat-text">
+                            <span>Transparent</span>
+                            <p>Fair Refund Policies</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Policy Content -->
+<section class="section-padding" style="background: var(--flyway-bg-light);">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-3 d-none d-lg-block">
+                <div class="policy-sidebar">
+                    <span class="toc-label"><i class="fas fa-list-ul me-2"></i>Contents</span>
+                    <ul>
+                        <li><a href="#overview">1. Overview</a></li>
+                        <li><a href="#flights">2. Flight Bookings</a></li>
+                        <li><a href="#hotels">3. Hotel Reservations</a></li>
+                        <li><a href="#packages">4. Holiday Packages</a></li>
+                        <li><a href="#visa-c">5. Visa Services</a></li>
+                        <li><a href="#charter">6. Charter Services</a></li>
+                        <li><a href="#how-cancel">7. How to Cancel</a></li>
+                        <li><a href="#processing">8. Refund Processing</a></li>
+                        <li><a href="#non-refund">9. Non-Refundable Items</a></li>
+                    </ul>
+                    <div class="other-policies">
+                        <span class="toc-label"><i class="fas fa-balance-scale me-2"></i>Other Policies</span>
+                        <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+                        <a href="{% url 'terms_conditions' %}">Terms &amp; Conditions</a>
+                        <a href="{% url 'cancellation_refund' %}">Cancellation &amp; Refund</a>
+                        <a href="{% url 'disclaimer' %}">Disclaimer</a>
+                        <a href="{% url 'cookie_policy' %}">Cookie Policy</a>
+                        <a href="{% url 'legal' %}">Legal Information</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-9">
+                <div class="last-updated"><i class="fas fa-clock me-1"></i> <strong>Last Updated:</strong> February 21,
+                    2026</div>
+
+                <div class="policy-section" id="overview" data-aos="fade-up">
+                    <h2>1. Overview</h2>
+                    <div class="gold-line"></div>
+                    <p>At Flyway India Pvt Ltd, we understand that travel plans can change unexpectedly. This
+                        Cancellation &amp; Refund Policy outlines the conditions under which cancellations are accepted
+                        and refunds are processed for the various services we offer.</p>
+                    <p>As a travel intermediary, our cancellation and refund terms are largely governed by the policies
+                        of the respective airlines, hotels, tour operators, and other service providers. Flyway India's
+                        own service fees are generally non-refundable except where explicitly stated.</p>
+                    <div class="highlight-box">
+                        <p><i class="fas fa-info-circle me-2"></i><strong>Important:</strong> All cancellation requests
+                            must be submitted in writing via email to <a
+                                href="mailto:cancellations@flywayindia.com">cancellations@flywayindia.com</a> or through
+                            our office. Verbal cancellations are not accepted.</p>
+                    </div>
+                </div>
+
+                <div class="policy-section" id="flights" data-aos="fade-up">
+                    <h2>2. Flight Bookings</h2>
+                    <div class="gold-line"></div>
+                    <p>Cancellation charges for flight bookings vary significantly by airline, fare class, route, and
+                        time of cancellation. The following table provides a general guide:</p>
+                    <table class="refund-table">
+                        <thead>
+                            <tr>
+                                <th>Time Before Departure</th>
+                                <th>Typical Refund Status</th>
+                                <th>Flyway Service Fee</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>More than 72 hours</td>
+                                <td><span class="tag-refund tag-partial">Partial Refund</span></td>
+                                <td>₹500 – ₹1,500 per person</td>
+                            </tr>
+                            <tr>
+                                <td>24 – 72 hours</td>
+                                <td><span class="tag-refund tag-partial">Partial Refund</span></td>
+                                <td>₹500 – ₹1,500 per person</td>
+                            </tr>
+                            <tr>
+                                <td>Less than 24 hours</td>
+                                <td><span class="tag-refund tag-nil">Non-refundable</span></td>
+                                <td>₹500 – ₹1,500 per person</td>
+                            </tr>
+                            <tr>
+                                <td>No-show</td>
+                                <td><span class="tag-refund tag-nil">No Refund</span></td>
+                                <td>₹500 – ₹1,500 per person</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p>Specific refund amounts depend on the airline's fare rules applicable to your ticket. Flyway
+                        India will communicate the exact deductions at the time of cancellation request.</p>
+                    <h3>Airline-Initiated Cancellations</h3>
+                    <p>If an airline cancels or significantly delays your flight, you are entitled to a full refund or
+                        rebooking as per the airline's policy and applicable aviation regulations under DGCA guidelines.
+                    </p>
+                </div>
+
+                <div class="policy-section" id="hotels" data-aos="fade-up">
+                    <h2>3. Hotel Reservations</h2>
+                    <div class="gold-line"></div>
+                    <p>Cancellation policies for hotels vary by property, room type, and rate plan selected at the time
+                        of booking:</p>
+                    <ul>
+                        <li><strong>Free Cancellation Rate:</strong> Full refund if cancelled before the specified
+                            free-cancellation deadline (typically 24–72 hours before check-in).</li>
+                        <li><strong>Non-Refundable Rate:</strong> No refund on cancellation; these rates are offered at
+                            a significant discount.</li>
+                        <li><strong>Partially Refundable:</strong> One or more nights' charges may be retained by the
+                            hotel.</li>
+                    </ul>
+                    <p>The specific policy applicable to your booking is displayed at the time of reservation and
+                        included in your confirmation email. Flyway India will deduct a standard processing fee of ₹300
+                        – ₹800 per booking for handling the cancellation.</p>
+                </div>
+
+                <div class="policy-section" id="packages" data-aos="fade-up">
+                    <h2>4. Holiday Packages</h2>
+                    <div class="gold-line"></div>
+                    <p>Holiday packages involve multiple components — flights, hotels, transfers, and activities — each
+                        with their own cancellation terms. Our standard package cancellation schedule is:</p>
+                    <table class="refund-table">
+                        <thead>
+                            <tr>
+                                <th>Days Before Departure</th>
+                                <th>Cancellation Charge (of Package Cost)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>More than 45 days</td>
+                                <td>10% of package cost</td>
+                            </tr>
+                            <tr>
+                                <td>30 – 45 days</td>
+                                <td>25% of package cost</td>
+                            </tr>
+                            <tr>
+                                <td>15 – 29 days</td>
+                                <td>50% of package cost</td>
+                            </tr>
+                            <tr>
+                                <td>7 – 14 days</td>
+                                <td>75% of package cost</td>
+                            </tr>
+                            <tr>
+                                <td>Less than 7 days / No-show</td>
+                                <td>100% of package cost</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p>These are our standard charges; some components may attract higher penalties as per supplier
+                        contracts. All non-refundable components (airline tickets, visas, permits) are excluded from
+                        refunds regardless of the cancellation timeline.</p>
+                </div>
+
+                <div class="policy-section" id="visa-c" data-aos="fade-up">
+                    <h2>5. Visa Assistance Services</h2>
+                    <div class="gold-line"></div>
+                    <p>Visa assistance fees charged by Flyway India are non-refundable once the application process has
+                        commenced, regardless of the outcome of the visa application. This is because our service covers
+                        the effort involved in document preparation, application submission, and coordination — not visa
+                        approval itself.</p>
+                    <p>Government visa fees, courier charges, and embassy fees are non-refundable in all circumstances
+                        as they are paid directly to the respective government authorities.</p>
+                </div>
+
+                <div class="policy-section" id="charter" data-aos="fade-up">
+                    <h2>6. Charter Services</h2>
+                    <div class="gold-line"></div>
+                    <p>Charter flight bookings are subject to specific contractual terms agreed upon at the time of
+                        booking. Generally:</p>
+                    <ul>
+                        <li>Cancellations more than 30 days before departure: 20% of charter cost retained</li>
+                        <li>Cancellations 15 – 30 days before departure: 50% of charter cost retained</li>
+                        <li>Cancellations less than 15 days: 100% of charter cost retained</li>
+                    </ul>
+                    <p>Charter cancellation terms are detailed in the individual charter agreement signed at the time of
+                        booking.</p>
+                </div>
+
+                <div class="policy-section" id="how-cancel" data-aos="fade-up">
+                    <h2>7. How to Request Cancellation</h2>
+                    <div class="gold-line"></div>
+                    <ol>
+                        <li>Email your cancellation request to <a
+                                href="mailto:cancellations@flywayindia.com">cancellations@flywayindia.com</a> with your
+                            booking reference number, full name, and reason for cancellation.</li>
+                        <li>Our team will acknowledge your request within 4 business hours and provide the applicable
+                            cancellation charges.</li>
+                        <li>Upon your written confirmation of the cancellation charges, we will process the cancellation
+                            and initiate the refund.</li>
+                        <li>You will receive a cancellation confirmation email with the refund details and expected
+                            timeline.</li>
+                    </ol>
+                    <div class="highlight-box">
+                        <p><i class="fas fa-phone me-2"></i>For urgent cancellations (within 24 hours of travel), please
+                            call us directly at <strong>+91 80 4567 8900</strong> in addition to submitting an email
+                            request.</p>
+                    </div>
+                </div>
+
+                <div class="policy-section" id="processing" data-aos="fade-up">
+                    <h2>8. Refund Processing</h2>
+                    <div class="gold-line"></div>
+                    <p>Approved refunds are processed as follows:</p>
+                    <ul>
+                        <li><strong>Credit/Debit Card Payments:</strong> 7 – 14 business days to reflect on your
+                            statement</li>
+                        <li><strong>Net Banking / UPI:</strong> 5 – 7 business days</li>
+                        <li><strong>Bank Transfer:</strong> 7 – 10 business days</li>
+                    </ul>
+                    <p>Refunds are credited to the original payment method. If the original payment method is
+                        unavailable, we will issue a bank transfer to your designated account. Flyway India is not
+                        responsible for delays caused by your bank or payment processor.</p>
+                </div>
+
+                <div class="policy-section" id="non-refund" data-aos="fade-up">
+                    <h2>9. Non-Refundable Items</h2>
+                    <div class="gold-line"></div>
+                    <p>The following are non-refundable under all circumstances:</p>
+                    <ul>
+                        <li>Flyway India service and handling fees</li>
+                        <li>Non-refundable airline tickets (as specified by air carrier)</li>
+                        <li>Visa application fees and embassy charges</li>
+                        <li>Travel insurance premiums</li>
+                        <li>Bookings made during peak seasons, festivals, or special events with explicit non-refundable
+                            terms</li>
+                        <li>Add-on services such as seat selection, meal preferences, and lounge access</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        try {
+            var serviceHero = document.getElementById('serviceHero');
+            if (serviceHero) {
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        serviceHero.classList.add('hero-loaded');
+                    });
+                });
+            }
+            AOS.init({ duration: 800, easing: 'ease-in-out', once: true });
+        } catch (error) {
+            console.debug("Cancellation page behaviour was skipped.", error);
+        }
+    });
+</script>
+{% endblock extra_js %}

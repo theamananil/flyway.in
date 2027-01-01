@@ -1,0 +1,210 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-white tracking-tight flex items-center gap-3">
+                <i class="fa-solid fa-magnifying-glass text-gold-400"></i>
+                Global Search Results
+            </h1>
+            <p class="text-slate-400 text-sm mt-1">
+                Found <span class="text-white font-semibold">{{ total_results }}</span> matching record{{ total_results|pluralize }} for <span class="text-gold-400 font-mono">"{{ search_query }}"</span>
+            </p>
+        </div>
+        <div>
+            <form method="GET" action="{% url 'dashboard_search' %}" class="flex items-center gap-2">
+                <div class="relative w-72">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" name="q" value="{{ search_query }}" placeholder="Search again..." class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500/60 focus:ring-1 focus:ring-gold-500/50 transition">
+                </div>
+                <button type="submit" class="px-4 py-2 bg-gradient-to-r from-gold-500 to-amber-600 hover:from-gold-400 hover:to-amber-500 text-slate-950 font-bold rounded-xl text-sm transition">
+                    Search
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% if not search_query %}
+    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-12 text-center">
+        <i class="fa-solid fa-search text-5xl text-slate-600 mb-4"></i>
+        <h3 class="text-lg font-semibold text-white">Enter a search query</h3>
+        <p class="text-slate-400 text-sm mt-1 max-w-md mx-auto">
+            Search across all Customer Enquiries, CRM Client Accounts, Operational Tasks, Staff Directory, and Security Audit Logs.
+        </p>
+    </div>
+    {% elif total_results == 0 %}
+    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-12 text-center">
+        <i class="fa-solid fa-folder-open text-5xl text-slate-600 mb-4"></i>
+        <h3 class="text-lg font-semibold text-white">No matching records found</h3>
+        <p class="text-slate-400 text-sm mt-1 max-w-md mx-auto">
+            We couldn't find any enquiries, customers, tasks, or staff matching <span class="text-gold-400">"{{ search_query }}"</span>. Try refining your keywords.
+        </p>
+    </div>
+    {% else %}
+
+    <!-- Enquiries Match Section -->
+    {% if enquiries %}
+    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+        <div class="px-6 py-4 border-b border-slate-800/80 bg-slate-950/40 flex items-center justify-between">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                <i class="fa-solid fa-plane-departure text-sky-400"></i>
+                Customer Enquiries ({{ enquiries|length }})
+            </h2>
+            <a href="{% url 'dashboard_enquiries' %}?q={{ search_query }}" class="text-xs text-gold-400 hover:text-gold-300 font-semibold transition">View All in Queue &rarr;</a>
+        </div>
+        <div class="divide-y divide-slate-800/60">
+            {% for item in enquiries %}
+            <div class="p-4 hover:bg-slate-800/30 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="font-mono text-sm font-bold text-gold-400">{{ item.enquiry_number }}</span>
+                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ item.get_status_badge_class }}">
+                            {{ item.get_status_display }}
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ item.get_priority_badge_class }}">
+                            {{ item.get_priority_display }}
+                        </span>
+                    </div>
+                    <p class="text-white font-medium text-sm">{{ item.full_name }} &bull; <span class="text-slate-400 text-xs">{{ item.email }}</span> &bull; <span class="text-slate-400 text-xs">{{ item.phone }}</span></p>
+                    <p class="text-slate-400 text-xs line-clamp-1">{{ item.message }}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a href="{% url 'dashboard_enquiry_detail' item.enquiry_number %}" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> View Enquiry
+                    </a>
+                    <a href="{% url 'dashboard_enquiry_invoice' item.enquiry_number %}" target="_blank" class="px-3 py-1.5 bg-gold-500/10 hover:bg-gold-500/20 text-gold-400 border border-gold-500/30 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-invoice text-[10px]"></i> Invoice
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Customers Match Section -->
+    {% if customers %}
+    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+        <div class="px-6 py-4 border-b border-slate-800/80 bg-slate-950/40 flex items-center justify-between">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                <i class="fa-solid fa-users text-emerald-400"></i>
+                CRM Customers & Clients ({{ customers|length }})
+            </h2>
+            <a href="{% url 'dashboard_customers' %}?q={{ search_query }}" class="text-xs text-gold-400 hover:text-gold-300 font-semibold transition">View All in CRM &rarr;</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
+            {% for cust in customers %}
+            <div class="bg-slate-950/50 border border-slate-800/80 rounded-xl p-4 hover:border-slate-700 transition space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-mono text-xs text-slate-400">{{ cust.customer_number }}</span>
+                    <span class="px-2 py-0.5 rounded text-[11px] font-semibold {{ cust.get_vip_badge_class }}">
+                        {{ cust.get_vip_tier_display }}
+                    </span>
+                </div>
+                <h3 class="text-white font-bold text-sm">{{ cust.full_name }}</h3>
+                <p class="text-slate-400 text-xs truncate"><i class="fa-solid fa-envelope mr-1.5 text-slate-500"></i>{{ cust.email }}</p>
+                {% if cust.phone %}
+                <p class="text-slate-400 text-xs"><i class="fa-solid fa-phone mr-1.5 text-slate-500"></i>{{ cust.phone }}</p>
+                {% endif %}
+                <div class="pt-2 border-t border-slate-800/80 flex justify-end">
+                    <a href="{% url 'dashboard_customer_detail' cust.id %}" class="text-xs text-gold-400 hover:text-gold-300 font-semibold flex items-center gap-1">
+                        View 360° Profile &rarr;
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Tasks Match Section -->
+    {% if tasks %}
+    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+        <div class="px-6 py-4 border-b border-slate-800/80 bg-slate-950/40 flex items-center justify-between">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-amber-400"></i>
+                Operational Tasks ({{ tasks|length }})
+            </h2>
+            <a href="{% url 'dashboard_tasks' %}?q={{ search_query }}" class="text-xs text-gold-400 hover:text-gold-300 font-semibold transition">View All Tasks &rarr;</a>
+        </div>
+        <div class="divide-y divide-slate-800/60">
+            {% for t in tasks %}
+            <div class="p-4 hover:bg-slate-800/30 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold text-white text-sm">{{ t.title }}</span>
+                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ t.get_status_badge_class }}">{{ t.get_status_display }}</span>
+                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ t.get_priority_badge_class }}">{{ t.get_priority_display }}</span>
+                    </div>
+                    <p class="text-slate-400 text-xs">
+                        Assignee: <span class="text-slate-300 font-medium">{{ t.assigned_to.user.username|default:"Unassigned" }}</span> &bull; 
+                        Due: <span class="text-slate-300">{{ t.due_date|default:"No deadline" }}</span>
+                    </p>
+                </div>
+                <a href="{% url 'dashboard_task_detail' t.id %}" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold transition self-start md:self-auto">
+                    Manage Task
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Employees Match Section -->
+    {% if employees %}
+    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+        <div class="px-6 py-4 border-b border-slate-800/80 bg-slate-950/40">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                <i class="fa-solid fa-id-badge text-purple-400"></i>
+                Staff & Employees ({{ employees|length }})
+            </h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
+            {% for emp in employees %}
+            <div class="bg-slate-950/50 border border-slate-800/80 rounded-xl p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="px-2 py-0.5 rounded text-[11px] font-semibold {{ emp.get_role_badge_class }}">
+                        {{ emp.get_role_display }}
+                    </span>
+                    <span class="text-xs text-slate-400">{{ emp.department.name|default:"General" }}</span>
+                </div>
+                <h3 class="text-white font-bold text-sm">{{ emp.user.get_full_name|default:emp.user.username }}</h3>
+                <p class="text-slate-400 text-xs">{{ emp.job_title|default:"Operations Specialist" }}</p>
+                <div class="pt-2 border-t border-slate-800/80 flex justify-between items-center text-xs text-slate-400">
+                    <span>Capacity: {{ emp.get_active_assignments_count }}/{{ emp.max_capacity }}</span>
+                    <a href="{% url 'dashboard_employee_detail' emp.id %}" class="text-gold-400 hover:text-gold-300 font-semibold">View Staff &rarr;</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Audit Logs Match Section (Admin only) -->
+    {% if audit_logs %}
+    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+        <div class="px-6 py-4 border-b border-slate-800/80 bg-slate-950/40">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-rose-400"></i>
+                Compliance Audit Logs ({{ audit_logs|length }})
+            </h2>
+        </div>
+        <div class="divide-y divide-slate-800/60 font-mono text-xs">
+            {% for log in audit_logs %}
+            <div class="p-3 text-slate-300 flex items-center justify-between">
+                <div>
+                    <span class="text-gold-400 font-bold">[{{ log.action }}]</span>
+                    <span class="text-slate-400">{{ log.description }}</span>
+                </div>
+                <span class="text-slate-500 shrink-0">{{ log.created_at|date:"M d, H:i" }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% endif %}
+</div>
+{% endblock %}

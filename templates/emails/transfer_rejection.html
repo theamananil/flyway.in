@@ -1,0 +1,25 @@
+{% extends 'emails/base_email.html' %}
+{% block email_title %}Department Transfer Request Update{% endblock %}
+{% block email_content %}
+    <div class="badge badge-urgent">Transfer Declined</div>
+    <h1 class="email-title">Department Transfer Update</h1>
+    <p>Dear {{ employee_profile.user.get_full_name|default:employee_profile.user.username }},</p>
+    <p>Thank you for submitting your transfer request to the <strong>{{ target_department.name }}</strong> department. Following review by {{ rejected_by.get_full_name|default:rejected_by.username }}, this request cannot be accommodated at this time.</p>
+    <div class="info-box">
+        <div class="info-row">
+            <span class="info-label">Target Department</span>
+            <span class="info-value">{{ target_department.name }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Reviewing Officer</span>
+            <span class="info-value">{{ rejected_by.get_full_name|default:rejected_by.username }}</span>
+        </div>
+    </div>
+    <p>
+        <strong>Feedback / Reason:</strong>
+        <br>
+        <span style="color: #fca5a5;">{{ reason|default:"Current operational capacity requirements in your existing department." }}</span>
+    </p>
+    <p>Please feel free to discuss future transfer timelines with your department manager during your next appraisal review.</p>
+    <a href="{{ action_url }}" class="cta-button">Return to Profile</a>
+{% endblock %}

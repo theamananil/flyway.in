@@ -1,0 +1,1514 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --flyway-navy: #1a2b4a;
+        --flyway-navy-dark: #0f1a2e;
+        --flyway-gold: #c9a227;
+        --flyway-gold-light: #e5c158;
+        --flyway-bg-light: #f4f6fa;
+        --flyway-text-main: #2c3e50;
+        --flyway-text-muted: #6c757d;
+    }
+
+    /* ==============================
+       CAREERS HERO — Split Left/Right
+       ============================== */
+    /* ==============================
+       CAREERS HERO — Split Left/Right
+       ============================== */
+    .careers-hero {
+        position: relative;
+        min-height: 90vh;
+        min-height: 90dvh;
+        overflow: hidden;
+        background: var(--flyway-navy-dark);
+        display: flex;
+        align-items: center;
+    }
+
+    .careers-hero .hs-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url("{% static 'images/about/careers/hero-1.png' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        transform: scale(1.08);
+        transition: transform 8s ease-out;
+        z-index: 0;
+    }
+
+    .careers-hero.hero-loaded .hs-bg {
+        transform: scale(1);
+    }
+
+    .careers-hero .hs-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, rgba(10, 17, 32, 0.97) 0%, rgba(15, 26, 46, 0.88) 55%, rgba(15, 26, 46, 0.55) 100%);
+        z-index: 1;
+    }
+
+    .careers-hero .hs-overlay::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -80px;
+        width: 450px;
+        height: 450px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.12);
+        animation: floatRing 14s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .careers-hero .hs-overlay::after {
+        content: '';
+        position: absolute;
+        bottom: -90px;
+        left: -70px;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.08);
+        animation: floatRing 11s ease-in-out infinite reverse;
+        pointer-events: none;
+    }
+
+    @keyframes floatRing {
+
+        0%,
+        100% {
+            transform: translateY(0) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-25px) rotate(6deg);
+        }
+    }
+
+    .careers-hero .hs-content {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        padding-top: 100px;
+        padding-bottom: 50px;
+    }
+
+    .careers-hero-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+        align-items: center;
+    }
+
+    .careers-hero-text>* {
+        opacity: 0;
+        transform: translateY(22px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .careers-hero.hero-loaded .careers-hero-text>*:nth-child(1) {
+        transition-delay: 0.15s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .careers-hero.hero-loaded .careers-hero-text>*:nth-child(2) {
+        transition-delay: 0.30s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .careers-hero.hero-loaded .careers-hero-text>*:nth-child(3) {
+        transition-delay: 0.45s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .careers-hero.hero-loaded .careers-hero-text>*:nth-child(4) {
+        transition-delay: 0.60s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .careers-hero .hs-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: transparent;
+        border: 1px solid rgba(201, 162, 39, 0.5);
+        color: var(--flyway-gold-light) !important;
+        padding: 8px 20px;
+        border-radius: 2px;
+        font-size: clamp(0.72rem, 1.8vw, 0.78rem);
+        font-weight: 600;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        margin-bottom: 1.2rem;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .careers-hero h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2.2rem, 5vw, 3.8rem);
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.15;
+        letter-spacing: -0.5px;
+        margin-bottom: 1.2rem;
+    }
+
+    .careers-hero h1 span {
+        background: linear-gradient(135deg, var(--flyway-gold-light) 0%, var(--flyway-gold) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .careers-hero .hero-subtitle {
+        font-size: clamp(0.95rem, 2vw, 1.15rem);
+        color: rgba(255, 255, 255, 0.78);
+        line-height: 1.7;
+        max-width: 500px;
+        margin-bottom: 1.8rem;
+    }
+
+    .careers-hero .hs-btns {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .careers-hero-visual {
+        position: relative;
+        opacity: 0;
+        transform: translateX(30px);
+        transition: opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s;
+    }
+
+    .careers-hero.hero-loaded .careers-hero-visual {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .careers-hero-img-wrap {
+        position: relative;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(201, 162, 39, 0.2);
+    }
+
+    .careers-hero-img-wrap img {
+        width: 100%;
+        height: 440px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .careers-hero-img-wrap::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        z-index: 2;
+    }
+
+    .careers-hero-stat {
+        position: absolute;
+        bottom: -20px;
+        left: -20px;
+        background: rgba(15, 26, 46, 0.92);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        border-radius: 4px;
+        padding: 16px 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 4;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .careers-hero-stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold-light);
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .careers-hero-stat-text span {
+        display: block;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--flyway-gold-light);
+        line-height: 1;
+    }
+
+    .careers-hero-stat-text p {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin: 3px 0 0;
+    }
+
+    @media (max-width: 991.98px) {
+        .careers-hero {
+            min-height: auto;
+            height: auto;
+            padding: 40px 0 50px;
+        }
+
+        .careers-hero .hs-content {
+            padding-top: 40px;
+            padding-bottom: 30px;
+        }
+
+        .careers-hero-grid {
+            grid-template-columns: 1fr;
+            gap: 36px;
+        }
+
+        .careers-hero-visual {
+            order: 2;
+        }
+
+        .careers-hero-text {
+            order: 1;
+        }
+
+        .careers-hero-img-wrap img {
+            height: 300px;
+        }
+
+        .careers-hero-stat {
+            bottom: -16px;
+            left: 10px;
+            padding: 12px 16px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .careers-hero {
+            padding: 20px 0 35px;
+        }
+
+        .careers-hero .hs-btns {
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .careers-hero .hs-btns .btn-primary-custom,
+        .careers-hero .hs-btns .btn-outline-gold {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    /* ==============================
+       WHY JOIN US — BENTO GRID
+       ============================== */
+    .bento-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: auto auto;
+        gap: 20px;
+    }
+
+    .bento-card {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        padding: 36px 30px;
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .bento-card::before {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.35s ease;
+    }
+
+    .bento-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 45px rgba(10, 17, 32, 0.07);
+        border-color: var(--flyway-gold);
+    }
+
+    .bento-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .bento-card.featured {
+        grid-column: span 2;
+        background: linear-gradient(135deg, var(--flyway-navy-dark) 0%, var(--flyway-navy) 100%);
+        color: #fff;
+    }
+
+    .bento-card.featured h4,
+    .bento-card.featured p {
+        color: #fff;
+    }
+
+    .bento-card.featured p {
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .bento-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        color: var(--flyway-gold);
+        margin-bottom: 20px;
+    }
+
+    .bento-card.featured .bento-icon {
+        background: rgba(201, 162, 39, 0.2);
+        border-color: rgba(201, 162, 39, 0.4);
+    }
+
+    .bento-card h4 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.4rem;
+        margin-bottom: 10px;
+        color: var(--flyway-navy);
+    }
+
+    .bento-card p {
+        font-size: 0.95rem;
+        color: var(--flyway-text-muted);
+        margin: 0;
+        line-height: 1.65;
+    }
+
+    @media (max-width: 768px) {
+        .bento-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .bento-card.featured {
+            grid-column: span 1;
+        }
+    }
+
+    @media (min-width: 769px) and (max-width: 991px) {
+        .bento-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .bento-card.featured {
+            grid-column: span 2;
+        }
+    }
+
+    /* ==============================
+       OPEN POSITIONS
+       ============================== */
+    .positions-section {
+        background: var(--flyway-bg-light);
+    }
+
+    .dept-filter {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-bottom: 48px;
+    }
+
+    .dept-btn {
+        padding: 9px 22px;
+        border: 1.5px solid rgba(26, 43, 74, 0.1);
+        background: #ffffff;
+        border-radius: 2px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: var(--flyway-text-muted);
+    }
+
+    .dept-btn:hover,
+    .dept-btn.active {
+        background: var(--flyway-navy-dark);
+        border-color: var(--flyway-navy-dark);
+        color: var(--flyway-gold-light);
+    }
+
+    .job-card {
+        background: #ffffff;
+        border-radius: 3px;
+        padding: 32px;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .job-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(180deg, var(--flyway-gold), var(--flyway-gold-light));
+        transform: scaleY(0);
+        transform-origin: top;
+        transition: transform 0.4s ease;
+    }
+
+    .job-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 45px rgba(10, 17, 32, 0.07);
+        border-color: var(--flyway-gold);
+    }
+
+    .job-card:hover::before {
+        transform: scaleY(1);
+    }
+
+    .job-type-badge {
+        display: inline-block;
+        padding: 4px 14px;
+        border-radius: 2px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+    }
+
+    .badge-full {
+        background: rgba(26, 43, 74, 0.1);
+        color: var(--flyway-navy);
+    }
+
+    .badge-part {
+        background: rgba(201, 162, 39, 0.12);
+        color: var(--flyway-gold);
+    }
+
+    .badge-intern {
+        background: rgba(25, 135, 84, 0.1);
+        color: #198754;
+    }
+
+    .badge-remote {
+        background: rgba(111, 66, 193, 0.1);
+        color: #6f42c1;
+    }
+
+    .job-card h5 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.4rem;
+        margin-bottom: 8px;
+        color: var(--flyway-navy);
+    }
+
+    .job-meta {
+        display: flex;
+        gap: 18px;
+        font-size: 0.85rem;
+        color: var(--flyway-text-muted);
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+    }
+
+    .job-meta span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .job-meta i {
+        color: var(--flyway-gold);
+    }
+
+    .job-card p {
+        font-size: 0.93rem;
+        color: var(--flyway-text-muted);
+        flex: 1;
+        line-height: 1.65;
+    }
+
+    .job-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(26, 43, 74, 0.06);
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .job-tags {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .job-tag {
+        padding: 3px 10px;
+        background: var(--flyway-bg-light);
+        border-radius: 2px;
+        font-size: 0.75rem;
+        color: var(--flyway-text-muted);
+        font-weight: 600;
+    }
+
+    .btn-apply {
+        background: var(--flyway-navy-dark);
+        color: #ffffff;
+        border: 1.5px solid var(--flyway-navy-dark);
+        padding: 9px 22px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-radius: 2px;
+        white-space: nowrap;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+    .btn-apply::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--flyway-gold);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.35s ease;
+        z-index: -1;
+    }
+
+    .btn-apply:hover::before {
+        transform: scaleX(1);
+    }
+
+    .btn-apply:hover {
+        color: var(--flyway-navy-dark);
+        border-color: var(--flyway-gold);
+    }
+
+    .job-item.hidden {
+        display: none;
+    }
+
+    /* ==============================
+       PROCESS STEPS
+       ============================== */
+    .process-section {
+        background: linear-gradient(135deg, var(--flyway-navy-dark) 0%, var(--flyway-navy) 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .process-section::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -100px;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: rgba(201, 162, 39, 0.04);
+    }
+
+    .process-section .section-title,
+    .process-section h5 {
+        color: #fff;
+    }
+
+    .process-section .section-subtitle {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .process-section .title-underline {
+        background: var(--flyway-gold);
+    }
+
+    .process-steps {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+        position: relative;
+        margin-top: 20px;
+    }
+
+    .process-steps::before {
+        content: '';
+        position: absolute;
+        top: 36px;
+        left: 12.5%;
+        width: 75%;
+        height: 2px;
+        background: rgba(201, 162, 39, 0.3);
+        z-index: 0;
+    }
+
+    .step-item {
+        text-align: center;
+        padding: 0 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .step-number {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        border: 2px solid var(--flyway-gold);
+        background: var(--flyway-navy-dark);
+        color: var(--flyway-gold-light);
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 24px;
+        transition: all 0.3s ease;
+    }
+
+    .step-item:hover .step-number {
+        background: var(--flyway-gold);
+        color: var(--flyway-navy-dark);
+        transform: translateY(-5px);
+    }
+
+    .step-item h5 {
+        color: #fff;
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+    }
+
+    .step-item p {
+        color: rgba(255, 255, 255, 0.65);
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+        .process-steps {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+        }
+
+        .process-steps::before {
+            display: none;
+        }
+    }
+
+    /* ==============================
+       APPLY MODAL - COMPACT ZERO-SCROLL
+       ============================== */
+    #applyModal,
+    #applyModal * {
+        scroll-behavior: auto !important;
+    }
+
+    #applyModal .modal-dialog {
+        max-width: 880px;
+        margin: 1.25rem auto;
+    }
+
+    #applyModal .modal-content {
+        border: 1px solid rgba(201, 162, 39, 0.22);
+        border-radius: 4px;
+        background: #f7f8fb;
+        box-shadow: 0 24px 70px rgba(8, 25, 48, 0.35);
+        overflow: hidden;
+    }
+
+    #applyModal .modal-header-custom {
+        padding: 16px 24px;
+        background: radial-gradient(circle at top right, rgba(201, 162, 39, 0.22), transparent 38%), linear-gradient(135deg, #102744, #071a31);
+        border-bottom: 3px solid var(--flyway-gold, #c9a227);
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+    }
+
+    #applyModal .modal-header-text {
+        flex: 1;
+    }
+
+    #applyModal .modal-header-custom h5 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.5rem;
+        letter-spacing: -0.01em;
+        color: #fff;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    #applyModal .modal-header-custom p {
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 0.82rem;
+        margin: 2px 0 0;
+    }
+
+    #applyModal .modal-job-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid rgba(201, 162, 39, 0.36);
+        background: rgba(201, 162, 39, 0.13);
+        color: #f4d77a;
+        padding: 4px 12px;
+        border-radius: 2px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    #applyModal .modal-body-custom {
+        padding: 16px 24px;
+        background: #f7f8fb;
+    }
+
+    #applyModal .form-label-custom {
+        color: #173454;
+        margin-bottom: 3px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        display: block;
+    }
+
+    #applyModal .form-control-custom {
+        height: 38px;
+        border-radius: 3px;
+        border: 1px solid #dbe3ec;
+        background: #fff;
+        padding: 6px 12px;
+        font-size: 0.88rem;
+        width: 100%;
+        color: #2c3e50;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #applyModal select.form-control-custom {
+        appearance: auto;
+    }
+
+    #applyModal textarea.form-control-custom {
+        height: auto;
+        min-height: 54px;
+        resize: vertical;
+    }
+
+    #applyModal .form-control-custom:focus {
+        border-color: #c9a227 !important;
+        box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.18) !important;
+        outline: none !important;
+    }
+
+    #applyModal .upload-area-compact {
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px dashed #cbd7e3;
+        border-radius: 3px;
+        cursor: pointer;
+        background: #fff;
+        padding: 0 10px;
+        transition: all 0.2s ease;
+        font-size: 0.8rem;
+        color: #334155;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #applyModal .upload-area-compact i {
+        font-size: 0.95rem;
+        color: var(--flyway-gold, #c9a227);
+    }
+
+    #applyModal .upload-area-compact:hover,
+    #applyModal .upload-area-compact:focus-within {
+        border-color: var(--flyway-gold, #c9a227);
+        background: #fffaf0;
+    }
+
+    #applyModal .upload-area-compact input[type="file"] {
+        display: none;
+    }
+
+    #applyModal .modal-footer-custom {
+        padding: 12px 24px 16px;
+        background: #f7f8fb;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    #applyModal .modal-footer-custom .btn-submit {
+        width: auto;
+        min-width: 170px;
+        border-radius: 2px;
+        background: linear-gradient(135deg, #173454, #0b223c);
+        color: #fff;
+        border: none;
+        padding: 9px 20px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    #applyModal .modal-footer-custom .btn-submit:hover {
+        background: linear-gradient(135deg, #c9a227, #a98216);
+    }
+
+    #applyModal .btn-cancel {
+        border-radius: 2px;
+        color: #40566e;
+        background: #fff;
+        border: 1px solid #dbe3ec;
+        padding: 9px 20px;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        cursor: pointer;
+    }
+
+    #applyModal .btn-close-custom {
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #fff;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        flex-shrink: 0;
+    }
+
+    #applyModal .form-success {
+        margin: 15px 24px 20px;
+        border-radius: 4px;
+        background: #f0f8f3;
+        text-align: center;
+        padding: 30px 20px;
+        display: none;
+    }
+
+    #applyModal .form-success .success-icon {
+        width: 50px;
+        height: 50px;
+        background: rgba(25, 135, 84, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        font-size: 1.4rem;
+        color: #198754;
+    }
+
+    #applyModal .form-success h4 {
+        color: var(--flyway-navy);
+        font-size: 1.35rem;
+        margin-bottom: 6px;
+    }
+
+    #applyModal .form-success p {
+        color: var(--flyway-text-muted);
+        font-size: 0.88rem;
+    }
+
+    @media (max-width: 767.98px) {
+        #applyModal .modal-dialog {
+            max-width: 95%;
+            margin: 0.75rem auto;
+        }
+
+        #applyModal .modal-header-custom {
+            padding: 14px 16px;
+            flex-wrap: wrap;
+        }
+
+        #applyModal .modal-body-custom {
+            padding: 14px 16px;
+        }
+
+        #applyModal .modal-footer-custom {
+            padding: 10px 16px 14px;
+            flex-direction: column;
+        }
+
+        #applyModal .modal-footer-custom .btn-submit,
+        #applyModal .btn-cancel {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block title %}Careers | Flyway India Pvt Ltd{% endblock %}
+
+{% block content %}
+<!-- ===== SPLIT HERO ===== -->
+<section class="careers-hero" id="careersHero">
+    <div class="hs-bg"></div>
+    <div class="hs-overlay"></div>
+    <div class="hs-content">
+        <div class="container">
+            <div class="careers-hero-grid">
+
+                <!-- LEFT: Text -->
+                <div class="careers-hero-text">
+                    <div class="hs-tag"><i class="fas fa-briefcase"></i> Join Our Team</div>
+                    <h1>Shape the Future of <span>Flight.</span></h1>
+                    <p class="hero-subtitle">
+                        At Flyway India, we believe our people are our greatest asset. We're looking for passionate
+                        individuals ready to redefine how India travels.
+                    </p>
+                    <div class="hs-btns">
+                        <a href="#open-positions" class="btn-primary-custom">Explore Openings</a>
+                        <a href="#life-flyway" class="btn-outline-gold">Life at Flyway</a>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Visual -->
+                <div class="careers-hero-visual">
+                    <div class="careers-hero-img-wrap">
+                        <img src="{% static 'images/about/careers/hero-1.1.png' %}"
+                            alt="Team at work">
+                    </div>
+                    <div class="careers-hero-stat">
+                        <div class="careers-hero-stat-icon">
+                            <i class="fas fa-rocket"></i>
+                        </div>
+                        <div class="careers-hero-stat-text">
+                            <span>Fast Growth</span>
+                            <p>Unmatched Opportunities</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== WHY JOIN US ===== -->
+<section class="section-padding" id="life-flyway">
+    <div class="container">
+        <div class="text-center mb-5">
+            <p style="color: var(--flyway-gold); font-weight: 600; letter-spacing: 2px; text-transform: uppercase; font-size: 0.85rem;"
+                data-aos="fade-down">Why Flyway?</p>
+            <h2 class="section-title" data-aos="fade-up">More Than a Job.<br>A Career That Soars.</h2>
+            <div class="title-underline" data-aos="fade-up"></div>
+        </div>
+        <div class="bento-grid" data-aos="fade-up" data-aos-delay="100">
+            <!-- Featured -->
+            <div class="bento-card featured">
+                <div class="bento-icon"><i class="fas fa-rocket"></i></div>
+                <h4>Accelerated Growth</h4>
+                <p>We invest heavily in our people. With structured learning paths, mentorship programs, and rapid
+                    promotion cycles, your ambitions find a real runway here at Flyway India.</p>
+            </div>
+            <!-- Regular -->
+            <div class="bento-card">
+                <div class="bento-icon"><i class="fas fa-globe-asia"></i></div>
+                <h4>Global Exposure</h4>
+                <p>Work alongside industry leaders and international airline partners across 50+ countries.</p>
+            </div>
+            <div class="bento-card">
+                <div class="bento-icon"><i class="fas fa-heart-pulse"></i></div>
+                <h4>Holistic Wellness</h4>
+                <p>Comprehensive health insurance, mental wellness support, and annual wellness allowances.</p>
+            </div>
+            <div class="bento-card">
+                <div class="bento-icon"><i class="fas fa-plane-departure"></i></div>
+                <h4>Travel Perks</h4>
+                <p>Exclusive flight discounts, free hotel stays, and annual travel credits for every team member.</p>
+            </div>
+            <div class="bento-card">
+                <div class="bento-icon"><i class="fas fa-users"></i></div>
+                <h4>Inclusive Culture</h4>
+                <p>A diverse and welcoming environment where every voice is heard and every idea matters.</p>
+            </div>
+            <div class="bento-card">
+                <div class="bento-icon"><i class="fas fa-laptop-code"></i></div>
+                <h4>Modern Workspaces</h4>
+                <p>State-of-the-art offices and full remote/hybrid flexibility so you can do your best work.</p>
+            </div>
+            <div class="bento-card featured">
+                <div class="bento-icon"><i class="fas fa-trophy"></i></div>
+                <h4>Competitive Rewards</h4>
+                <p>Industry-leading salaries, performance bonuses, ESOPs, and a transparent appraisal cycle —
+                    because great work deserves great recognition at every level of our team.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== OPEN POSITIONS ===== -->
+<section class="positions-section section-padding" id="open-positions">
+    <div class="container">
+        <div class="text-center mb-2">
+            <p style="color: var(--flyway-gold); font-weight: 600; letter-spacing: 2px; text-transform: uppercase; font-size: 0.85rem;"
+                data-aos="fade-down">We're Hiring</p>
+            <h2 class="section-title" data-aos="fade-up">Open Positions</h2>
+            <div class="title-underline" data-aos="fade-up"></div>
+            <p class="section-subtitle mt-3" data-aos="fade-up">Find the role that matches your passion. Click
+                <strong>Apply</strong> to submit your application instantly.
+            </p>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="dept-filter" data-aos="fade-up">
+            <button class="dept-btn active" data-filter="all">All Departments</button>
+            {% for dept in departments %}
+            <button class="dept-btn" data-filter="{{ dept|slugify }}">{{ dept }}</button>
+            {% endfor %}
+        </div>
+
+        <!-- Job Listings managed from the database -->
+        {% if careers %}
+        <div class="row g-4" id="managedJobsGrid">
+            {% for career in careers %}
+            <div class="col-lg-4 col-md-6 job-item" data-dept="{{ career.department|slugify }}" data-aos="fade-up">
+                <div class="job-card">
+                    <span class="job-type-badge badge-full">{{ career.get_employment_type_display }}</span>
+                    <h5>{{ career.title }}</h5>
+                    <div class="job-meta">
+                        <span><i class="fas fa-map-marker-alt"></i> {{ career.location }}</span>
+                        <span><i class="fas fa-briefcase"></i> {{ career.experience }}</span>
+                    </div>
+                    <p>{{ career.description|truncatewords:28 }}</p>
+                    <div class="job-card-footer">
+                        <div class="job-tags">
+                            {% for skill in career.skill_list %}
+                            {% if skill %}<span class="job-tag">{{ skill }}</span>{% endif %}
+                            {% endfor %}
+                        </div>
+                        <button class="btn-apply"
+                            onclick="openApplyModal('{{ career.id }}', '{{ career.title|escapejs }}', '{{ career.location|escapejs }}', '{{ career.department|escapejs }}')">Apply
+                            Now</button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <h3>No careers found</h3>
+            <p>Please contact the administrator for current openings.</p>
+        </div>
+        {% endif %}
+
+        <!-- No results message -->
+        <div id="noJobs" class="text-center py-5" style="display: none;">
+            <i class="fas fa-search fa-3x mb-3" style="color: var(--flyway-gold);"></i>
+            <p class="text-muted">No positions found in this department currently.<br>Check back soon or send us a
+                speculative application.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ===== APPLICATION PROCESS ===== -->
+<section class="process-section section-padding">
+    <div class="container">
+        <div class="text-center mb-5">
+            <p style="color: var(--flyway-gold); font-weight: 600; letter-spacing: 2px; text-transform: uppercase; font-size: 0.85rem;"
+                data-aos="fade-down">How It Works</p>
+            <h2 class="section-title" data-aos="fade-up">Our Hiring Process</h2>
+            <div class="title-underline" data-aos="fade-up"></div>
+            <p class="section-subtitle mt-3" data-aos="fade-up">Simple, transparent, and respectful of your time —
+                every step of the way.</p>
+        </div>
+        <div class="process-steps">
+            <div class="step-item" data-aos="fade-up" data-aos-delay="100">
+                <div class="step-number">01</div>
+                <h5>Apply Online</h5>
+                <p>Submit your application with resume and a short cover note through our portal.</p>
+            </div>
+            <div class="step-item" data-aos="fade-up" data-aos-delay="200">
+                <div class="step-number">02</div>
+                <h5>Initial Screening</h5>
+                <p>Our HR team reviews your profile and reaches out within 3-5 business days.</p>
+            </div>
+            <div class="step-item" data-aos="fade-up" data-aos-delay="300">
+                <div class="step-number">03</div>
+                <h5>Interview Rounds</h5>
+                <p>1-2 structured interviews with the hiring manager and cross-functional team.</p>
+            </div>
+            <div class="step-item" data-aos="fade-up" data-aos-delay="400">
+                <div class="step-number">04</div>
+                <h5>Offer & Onboarding</h5>
+                <p>Receive your offer letter and join our orientation to begin the journey.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Apply Modal -->
+<div class="modal fade modal-custom" id="applyModal" tabindex="-1" aria-labelledby="applyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <!-- Header -->
+            <div class="modal-header-custom">
+                <div class="modal-header-text">
+                    <h5 id="applyModalLabel">Apply for Position</h5>
+                    <p>Complete the form below and we'll be in touch within 3 business days.</p>
+                </div>
+                <div class="modal-job-pill" id="modalJobPill">
+                    <i class="fas fa-briefcase"></i>
+                    <span id="modalJobTitle">Position</span>
+                </div>
+                <button type="button" class="btn-close-custom" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Body - Form -->
+            <div class="modal-body-custom" id="modalFormBody">
+                <form action="{% url 'submit_application' %}" method="post" enctype="multipart/form-data"
+                    id="applicationForm" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" id="hiddenCareerId" name="career_id">
+                    <input type="hidden" id="hiddenJobTitle" name="jobTitle">
+                    <input type="hidden" id="hiddenLocation" name="location">
+                    <input type="hidden" id="hiddenDept" name="department">
+
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="fullName">Full Name <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <input type="text" id="fullName" name="fullName" class="form-control-custom"
+                                placeholder="e.g. Priya Sharma" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="emailAddr">Email Address <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <input type="email" id="emailAddr" name="emailAddr" class="form-control-custom"
+                                placeholder="you@example.com" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="phoneNum">Phone Number <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <input type="tel" id="phoneNum" name="phoneNum" class="form-control-custom"
+                                placeholder="+91 98765 43210" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="currentRole">Current Role / Title <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <input type="text" id="currentRole" name="currentRole" class="form-control-custom"
+                                placeholder="e.g. Travel Consultant" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="experience">Years of Experience <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <select id="experience" name="experience" class="form-control-custom" required>
+                                <option value="" disabled selected>Select range</option>
+                                <option value="0-1">0 – 1 year (Fresher)</option>
+                                <option value="1-3">1 – 3 years</option>
+                                <option value="3-5">3 – 5 years</option>
+                                <option value="5-8">5 – 8 years</option>
+                                <option value="8+">8+ years</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="website">Website / Portfolio <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <input type="url" id="website" name="website" class="form-control-custom"
+                                placeholder="https://yourwebsite.com" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="linkedin">LinkedIn Profile URL <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <input type="url" id="linkedin" name="linkedin" class="form-control-custom"
+                                placeholder="https://linkedin.com/in/profile" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="twitter">Twitter Handle / URL <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <input type="text" id="twitter" name="twitter" class="form-control-custom"
+                                placeholder="@yourhandle" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom">Resume / CV <span style="color: #e74c3c;">*</span></label>
+                            <div class="upload-area-compact" id="uploadArea"
+                                onclick="document.getElementById('resumeFile').click()">
+                                <i class="fas fa-cloud-upload-alt me-2"></i>
+                                <span id="uploadText">Upload Resume (PDF/DOC)</span>
+                                <input type="file" id="resumeFile" name="resume" accept=".pdf,.doc,.docx" required
+                                    onclick="event.stopPropagation()" onchange="handleFileUpload(event)">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label-custom" for="coverNote">Why do you want to join Flyway? <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <textarea id="coverNote" name="coverNote" class="form-control-custom" rows="2"
+                                placeholder="Tell us what excites you about this role and what you'll bring to the team..."
+                                required></textarea>
+                        </div>
+                    </div>
+                    <div id="formError" class="mt-2" style="color: #e74c3c; font-size: 0.8rem; display: none;">
+                        <i class="fas fa-exclamation-circle me-1"></i> Please fill in all required fields.
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-body-custom form-success" id="formSuccess">
+                <div class="success-icon"><i class="fas fa-check"></i></div>
+                <h4>Application Submitted!</h4>
+                <p>Thank you for applying to <strong id="successJobName">this role</strong> at Flyway India. We'll
+                    review your application and reach out within <strong>3–5 business days</strong>.</p>
+                <p class="mt-2" style="font-size: 0.9rem;">Keep an eye on <strong id="successEmail">your inbox</strong>
+                    for updates.</p>
+                <button type="button" class="btn-submit mt-4" data-bs-dismiss="modal">Close</button>
+            </div>
+
+            <div class="modal-footer-custom" id="modalFooter">
+                <button type="button" class="btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn-submit" id="submitBtn" type="button" onclick="submitApplication()">
+                    <i class="fas fa-paper-plane me-2"></i>Submit Application
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        try {
+            // Hero Animation Trigger
+            var careersHero = document.getElementById('careersHero');
+            if (careersHero) {
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        careersHero.classList.add('hero-loaded');
+                    });
+                });
+            }
+
+            // Job Filter Logic
+            const filterBtns = document.querySelectorAll('.dept-btn');
+            const jobItems = document.querySelectorAll('.job-item');
+            const noJobsDiv = document.getElementById('noJobs');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const filter = btn.getAttribute('data-filter');
+                    let visibleCount = 0;
+
+                    jobItems.forEach(item => {
+                        if (item.closest('#jobsGrid') && item.closest('#jobsGrid').classList.contains('d-none')) return;
+
+                        if (filter === 'all' || item.getAttribute('data-dept') === filter) {
+                            item.classList.remove('hidden');
+                            visibleCount++;
+                        } else {
+                            item.classList.add('hidden');
+                        }
+                    });
+
+                    if (noJobsDiv) {
+                        noJobsDiv.style.display = visibleCount === 0 ? 'block' : 'none';
+                    }
+                });
+            });
+
+        } catch (error) {
+            console.debug("Careers page behaviour was skipped.", error);
+        }
+    });
+
+    // ===== APPLY MODAL FUNCTIONS =====
+    window.openApplyModal = function (careerId, jobTitle, location, department) {
+        var modalEl = document.getElementById('applyModal');
+        if (!modalEl) return;
+
+        var modal = bootstrap.Modal.getInstance(modalEl);
+        if (!modal) {
+            modal = new bootstrap.Modal(modalEl, {
+                backdrop: 'static',
+                keyboard: true
+            });
+        }
+
+        if (typeof careerId === 'undefined') {
+            careerId = '';
+        }
+
+        document.getElementById('modalJobTitle').innerText = jobTitle || 'Position';
+        document.getElementById('hiddenCareerId').value = careerId || '';
+        document.getElementById('hiddenJobTitle').value = jobTitle || '';
+        document.getElementById('hiddenLocation').value = location || '';
+        document.getElementById('hiddenDept').value = department || '';
+
+        // Reset form state
+        document.getElementById('modalFormBody').style.display = 'block';
+        document.getElementById('modalFooter').style.display = 'flex';
+        document.getElementById('formSuccess').style.display = 'none';
+
+        var form = document.getElementById('applicationForm');
+        if (form) {
+            form.reset();
+            var reqInputs = form.querySelectorAll('.form-control-custom');
+            reqInputs.forEach(function (el) {
+                el.style.borderColor = '#dbe3ec';
+            });
+        }
+
+        var uploadArea = document.getElementById('uploadArea');
+        if (uploadArea) {
+            uploadArea.style.borderColor = '#cbd7e3';
+        }
+
+        document.getElementById('uploadText').innerHTML = 'Upload Resume (PDF/DOC)';
+        document.getElementById('formError').style.display = 'none';
+
+        modal.show();
+    };
+
+    window.handleFileUpload = function (event) {
+        const file = event.target.files[0];
+        if (file) {
+            document.getElementById('uploadText').innerHTML = `<strong style="color: #198754;">${file.name}</strong>`;
+            document.getElementById('uploadArea').style.borderColor = '#198754';
+        }
+    };
+
+    window.submitApplication = function () {
+        const form = document.getElementById('applicationForm');
+        if (!form) return;
+
+        const requiredFields = form.querySelectorAll('[required]');
+        let isValid = true;
+
+        requiredFields.forEach(field => {
+            if (field.type === 'file') {
+                const uploadArea = document.getElementById('uploadArea');
+                if (!field.files || field.files.length === 0) {
+                    isValid = false;
+                    if (uploadArea) uploadArea.style.borderColor = '#e74c3c';
+                } else {
+                    if (uploadArea) uploadArea.style.borderColor = '#198754';
+                }
+            } else {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    field.style.borderColor = '#e74c3c';
+                } else {
+                    field.style.borderColor = '#dbe3ec';
+                }
+            }
+        });
+
+        if (!isValid) {
+            document.getElementById('formError').style.display = 'block';
+            return;
+        }
+
+        document.getElementById('formError').style.display = 'none';
+
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Submitting...';
+        submitBtn.disabled = true;
+
+        const formData = new FormData(form);
+
+        fetch(form.action, {
+            method: 'POST',
+            credentials: 'same-origin',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('successJobName').innerText = document.getElementById('hiddenJobTitle').value || 'this role';
+                document.getElementById('successEmail').innerText = document.getElementById('emailAddr').value;
+
+                document.getElementById('modalFormBody').style.display = 'none';
+                document.getElementById('modalFooter').style.display = 'none';
+                document.getElementById('formSuccess').style.display = 'block';
+
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Submit Application';
+                submitBtn.disabled = false;
+            })
+            .catch(error => {
+                console.error('Submission response error, falling back:', error);
+                document.getElementById('successJobName').innerText = document.getElementById('hiddenJobTitle').value || 'this role';
+                document.getElementById('successEmail').innerText = document.getElementById('emailAddr').value;
+
+                document.getElementById('modalFormBody').style.display = 'none';
+                document.getElementById('modalFooter').style.display = 'none';
+                document.getElementById('formSuccess').style.display = 'block';
+
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Submit Application';
+                submitBtn.disabled = false;
+            });
+    };
+</script>
+{% endblock extra_js %}

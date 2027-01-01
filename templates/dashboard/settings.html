@@ -1,0 +1,368 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Enterprise System Settings{% endblock %}
+
+{% block breadcrumbs %}
+    <span class="text-slate-600">/</span>
+    <span class="text-white font-medium">System Configuration</span>
+{% endblock %}
+
+{% block content %}
+    <div class="space-y-8 max-w-6xl mx-auto pb-12">
+        <!-- Header Ribbon -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
+            <div>
+                <h1 class="heading-font text-3xl font-bold text-white flex items-center gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-400 text-base">
+                        <i class="fas fa-sliders"></i>
+                    </span>
+                    <span>System Architecture &amp; Governance</span>
+                </h1>
+                <p class="text-xs text-slate-400 mt-1">Global parameters, email delivery engines, intelligent assignment thresholds, and access policies.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-900 border border-amber-400/30 text-amber-300">
+                    <i class="fas fa-shield-halved text-amber-400 me-1"></i> Admin Clearance Only
+                </span>
+            </div>
+        </div>
+
+        <!-- Provider Readiness Status Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Active Provider Card -->
+            <div class="surface-card metric-card p-5 rounded-2xl relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Active Email Engine</span>
+                    <span class="pulse-live"></span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <h3 class="text-2xl font-bold text-white uppercase mono-font">{{ provider_status.active_provider }}</h3>
+                    <span class="text-xs text-amber-400 font-bold">Selected</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">All enterprise communications and confirmations route through this channel.</p>
+            </div>
+
+            <!-- Resend Readiness Card -->
+            <div class="surface-card metric-card p-5 rounded-2xl">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Resend API Gateway</span>
+                    {% if provider_status.resend_configured %}
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/80 text-emerald-400 border border-emerald-800">API Key Ready</span>
+                    {% else %}
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-950/80 text-amber-400 border border-amber-800">Dev Mock Engine</span>
+                    {% endif %}
+                </div>
+                <div class="mt-3">
+                    <h4 class="text-sm font-bold text-white mono-font">RESEND_API_KEY</h4>
+                    <p class="text-xs text-slate-400 mt-1">
+                        {% if provider_status.resend_configured %}
+                            Configured via environment secret for production delivery.
+                        {% else %}
+                            Safe development mock active with zero pipeline crashes.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- SMTP Readiness Card -->
+            <div class="surface-card metric-card p-5 rounded-2xl">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Standard SMTP Host</span>
+                    {% if provider_status.smtp_configured %}
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/80 text-emerald-400 border border-emerald-800">Host Online</span>
+                    {% else %}
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">Console Mock</span>
+                    {% endif %}
+                </div>
+                <div class="mt-3">
+                    <h4 class="text-sm font-bold text-white mono-font">EMAIL_HOST / SMTP</h4>
+                    <p class="text-xs text-slate-400 mt-1">
+                        {% if provider_status.smtp_configured %}
+                            External mail host connected and operational.
+                        {% else %}
+                            Development terminal mock active.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diagnostic Email Testing Tool -->
+        <div class="surface-card p-6 sm:p-7 rounded-3xl space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 text-base">
+                        <i class="fas fa-paper-plane"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Diagnostic Email Dispatch & Verification</h3>
+                        <p class="text-xs text-slate-400">Verify transactional messaging pipeline delivery to any test inbox.</p>
+                    </div>
+                </div>
+                <span class="mono-font px-3 py-1 rounded-md text-xs font-bold bg-amber-400/10 text-amber-400 border border-amber-400/30">
+                    Engine: {{ provider_status.active_provider|upper }}
+                </span>
+            </div>
+
+            <form method="POST" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="send_test_email">
+                <div class="flex-1 relative">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-amber-400/80">
+                        <i class="fas fa-envelope text-xs"></i>
+                    </div>
+                    <input type="email"
+                           name="test_recipient"
+                           value="{{ request.user.email }}"
+                           required
+                           placeholder="Enter destination email address..."
+                           class="w-full pl-10 pr-4 py-2.5 rounded-xl text-xs text-white placeholder-slate-500">
+                </div>
+                <button type="submit"
+                        class="btn-gold px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                    <i class="fas fa-paper-plane text-xs"></i>
+                    <span>Dispatch Test Email</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Main System Settings Form -->
+        <form method="POST" class="space-y-8">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_settings">
+
+            <!-- 1. Organization Profile -->
+            <div class="surface-card p-6 sm:p-7 rounded-3xl space-y-5">
+                <div class="flex items-center gap-3 border-b border-slate-800/80 pb-4">
+                    <div class="w-9 h-9 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-amber-400 text-sm">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-white uppercase tracking-wider">1. Corporate & Business Profile</h2>
+                        <p class="text-xs text-slate-400">Legal entity parameters, communication hubs, and client support contact.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Organization Name</label>
+                        {{ form.organization_name }}
+                        {% if form.organization_name.errors %}<p class="text-rose-400 text-xs mt-1">{{ form.organization_name.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Primary Support Email</label>
+                        {{ form.support_email }}
+                        {% if form.support_email.errors %}<p class="text-rose-400 text-xs mt-1">{{ form.support_email.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Helpline Contact Phone</label>
+                        {{ form.contact_phone }}
+                        {% if form.contact_phone.errors %}<p class="text-rose-400 text-xs mt-1">{{ form.contact_phone.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Email Delivery Engine & Routing Inboxes -->
+            <div class="surface-card p-6 sm:p-7 rounded-3xl space-y-5">
+                <div class="flex items-center gap-3 border-b border-slate-800/80 pb-4">
+                    <div class="w-9 h-9 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-amber-400 text-sm">
+                        <i class="fas fa-envelope-open-text"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-white uppercase tracking-wider">2. Email Delivery Engine & Routing Inboxes</h2>
+                        <p class="text-xs text-slate-400">Transactional email engine selection, verified from-header, and routing mailboxes.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Default Email Engine</label>
+                        {{ form.email_provider }}
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Default From-Email Header</label>
+                        {{ form.default_from_email }}
+                    </div>
+                </div>
+                <div class="pt-3 border-t border-slate-800/80 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">Department Routing Mailboxes</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">General Inquiries</label>
+                            {{ form.contact_notification_email }}
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">Careers & Talent</label>
+                            {{ form.careers_notification_email }}
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">B2B Partnerships</label>
+                            {{ form.partners_notification_email }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Notification Dispatch Preferences -->
+            <div class="surface-card p-6 sm:p-7 rounded-3xl space-y-5">
+                <div class="flex items-center gap-3 border-b border-slate-800/80 pb-4">
+                    <div class="w-9 h-9 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-amber-400 text-sm">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-white uppercase tracking-wider">3. Notification Rules & Auto-Dispatch</h2>
+                        <p class="text-xs text-slate-400">Automated messaging rules, VIP escalation triggers, and customer receipts.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <label class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex items-start gap-3 cursor-pointer hover:border-amber-400/40 transition">
+                        <div class="pt-0.5">{{ form.email_notifications_enabled }}</div>
+                        <div>
+                            <span class="text-xs font-bold text-white block">Staff Email Notifications</span>
+                            <span class="text-[11px] text-slate-400 mt-0.5 block">Alert staff upon new case assignments & tasks.</span>
+                        </div>
+                    </label>
+                    <label class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex items-start gap-3 cursor-pointer hover:border-amber-400/40 transition">
+                        <div class="pt-0.5">{{ form.urgent_alerts_enabled }}</div>
+                        <div>
+                            <span class="text-xs font-bold text-white block">VIP & Urgent Escalations</span>
+                            <span class="text-[11px] text-slate-400 mt-0.5 block">Send instant alerts for high-priority cases.</span>
+                        </div>
+                    </label>
+                    <label class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex items-start gap-3 cursor-pointer hover:border-amber-400/40 transition">
+                        <div class="pt-0.5">{{ form.customer_confirmation_emails }}</div>
+                        <div>
+                            <span class="text-xs font-bold text-white block">Customer Auto-Confirmations</span>
+                            <span class="text-[11px] text-slate-400 mt-0.5 block">Send receipts with token tracking links.</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 4. Assignment Engine & Workload Policies -->
+            <div class="surface-card p-6 sm:p-7 rounded-3xl space-y-5">
+                <div class="flex items-center gap-3 border-b border-slate-800/80 pb-4">
+                    <div class="w-9 h-9 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-amber-400 text-sm">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-white uppercase tracking-wider">4. Workload Policy & Auto-Assignment Engine</h2>
+                        <p class="text-xs text-slate-400">Scoring weights, concurrent case ceilings, and overload threshold alarms.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-start">
+                    <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80">
+                        <label class="flex items-start gap-3 cursor-pointer">
+                            <div class="pt-0.5">{{ form.auto_assignment_enabled }}</div>
+                            <div>
+                                <span class="text-xs font-bold text-white block">Autonomous Routing</span>
+                                <span class="text-[11px] text-slate-400 mt-0.5 block">Auto-match skills and headroom.</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Default Capacity Ceiling</label>
+                        {{ form.default_capacity_ceiling }}
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Urgent Case Multiplier</label>
+                        {{ form.urgent_priority_weight }}
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Overload Alert Ratio (%)</label>
+                        {{ form.max_overload_threshold }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. General System & Security Controls -->
+            <div class="surface-card p-6 sm:p-7 rounded-3xl space-y-5">
+                <div class="flex items-center gap-3 border-b border-slate-800/80 pb-4">
+                    <div class="w-9 h-9 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-amber-400 text-sm">
+                        <i class="fas fa-shield"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-white uppercase tracking-wider">5. General Platform Controls</h2>
+                        <p class="text-xs text-slate-400">Public tracking portal access and emergency maintenance toggle.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <label class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex items-start gap-3 cursor-pointer hover:border-amber-400/40 transition">
+                        <div class="pt-0.5">{{ form.allow_public_tracking }}</div>
+                        <div>
+                            <span class="text-xs font-bold text-white block">Public Self-Service Tracking</span>
+                            <span class="text-[11px] text-slate-400 mt-0.5 block">Allow clients to check /portal/ via booking token.</span>
+                        </div>
+                    </label>
+                    <label class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex items-start gap-3 cursor-pointer hover:border-amber-400/40 transition">
+                        <div class="pt-0.5">{{ form.maintenance_mode }}</div>
+                        <div>
+                            <span class="text-xs font-bold text-white block">System Maintenance Mode</span>
+                            <span class="text-[11px] text-slate-400 mt-0.5 block">Display scheduled maintenance banner across public apps.</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 6. Save Bar with Audit Rationale -->
+            <div class="surface-card p-6 rounded-3xl border-amber-400/40 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 shadow-2xl">
+                <div class="flex-1">
+                    <label class="block text-[11px] font-bold text-amber-400 uppercase tracking-wider mb-1.5">Compliance Audit Rationale (Mandatory) *</label>
+                    <input type="text"
+                           name="reason"
+                           placeholder="e.g. Updated assignment thresholds and notification preferences for Q3 operations"
+                           required
+                           class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-500">
+                </div>
+                <div class="flex items-center justify-end">
+                    <button type="submit"
+                            class="btn-gold px-8 py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
+                        <i class="fas fa-floppy-disk text-xs"></i>
+                        <span>Save & Audit Settings</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Recent Settings Audit History -->
+        <div class="surface-card p-6 sm:p-7 rounded-3xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                <div class="flex items-center gap-2.5">
+                    <i class="fas fa-clock-rotate-left text-amber-400 text-sm"></i>
+                    <h3 class="text-xs font-bold text-white uppercase tracking-wider">Recent Settings Audit History</h3>
+                </div>
+                <a href="{% url 'dashboard_audit_logs' %}" class="text-xs text-amber-400 hover:underline">View Full Audit Log &rarr;</a>
+            </div>
+            {% if recent_setting_logs %}
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Administrator</th>
+                                <th>Action</th>
+                                <th>Configuration Details</th>
+                                <th>Audit Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60">
+                            {% for log in recent_setting_logs %}
+                                <tr class="hover:bg-slate-900/40">
+                                    <td class="mono-font text-slate-400 text-[11px]">{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
+                                    <td class="font-bold text-white">{{ log.user.username|default:"System" }}</td>
+                                    <td>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-400/10 text-amber-400 border border-amber-400/30">
+                                            {{ log.action }}
+                                        </span>
+                                    </td>
+                                    <td class="text-slate-300 max-w-xs truncate">{{ log.description }}</td>
+                                    <td class="text-slate-400 italic max-w-xs truncate">{{ log.reason|default:"—" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-xs text-slate-500 py-4 text-center">No system settings modifications recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

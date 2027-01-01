@@ -1,0 +1,153 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Notification Center{% endblock %}
+
+{% block breadcrumbs %}
+    <span class="text-slate-600">/</span>
+    <span class="text-white font-medium">Notifications</span>
+{% endblock %}
+
+{% block content %}
+    <div class="space-y-6 max-w-6xl mx-auto">
+        <!-- Header Ribbon -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="heading-font text-3xl font-bold text-white flex items-center gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-400 text-base">
+                        <i class="fas fa-bell"></i>
+                    </span>
+                    <span>Executive Notification Hub</span>
+                </h1>
+                <p class="text-xs text-slate-400 mt-1">Operational updates, case assignments, transfer approvals, and system broadcasts.</p>
+            </div>
+            {% if unread_count > 0 %}
+                <div>
+                    <form method="post" class="inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="mark_all_read">
+                        <button type="submit"
+                                class="btn-glass px-4 py-2.5 rounded-xl text-xs font-bold text-amber-300 hover:text-white transition-all shadow-md">
+                            <i class="fas fa-check-double text-amber-400"></i>
+                            <span>Mark All Read ({{ unread_count }})</span>
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="surface-card p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-2 text-xs">
+                <a href="{% url 'dashboard_notifications' %}"
+                   class="px-3.5 py-2 rounded-xl font-bold transition-all {% if not current_status and not current_type %}btn-gold text-slate-950{% else %}btn-glass text-slate-300 hover:text-white{% endif %}">
+                    All Updates ({{ total_count }})
+                </a>
+                <a href="{% url 'dashboard_notifications' %}?status=unread"
+                   class="px-3.5 py-2 rounded-xl font-bold transition-all {% if current_status == 'unread' %}btn-gold text-slate-950{% else %}btn-glass text-slate-300 hover:text-white{% endif %}">
+                    Unread ({{ unread_count }})
+                </a>
+                <a href="{% url 'dashboard_notifications' %}?status=read"
+                   class="px-3.5 py-2 rounded-xl font-bold transition-all {% if current_status == 'read' %}btn-gold text-slate-950{% else %}btn-glass text-slate-300 hover:text-white{% endif %}">
+                    Archived ({{ read_count }})
+                </a>
+            </div>
+
+            <!-- Type Filter Dropdown -->
+            <form method="get" class="flex items-center gap-2">
+                {% if current_status %}
+                    <input type="hidden" name="status" value="{{ current_status }}">
+                {% endif %}
+                <select name="type"
+                        onchange="this.form.submit()"
+                        class="px-3.5 py-2 rounded-xl text-xs text-white focus:outline-none">
+                    <option value="">Filter by Notification Type (All)</option>
+                    {% for t_val, t_lbl in type_choices %}
+                        <option value="{{ t_val }}" {% if current_type == t_val %}selected{% endif %}>{{ t_lbl }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        <!-- Notification Feed -->
+        {% if notifications %}
+            <div class="space-y-3">
+                {% for n in notifications %}
+                    <div class="surface-card sheen-card p-5 rounded-2xl flex flex-col sm:flex-row sm:items-start justify-between gap-4 {% if not n.is_read %}border-amber-400/40 bg-gradient-to-r from-slate-900/90 to-amber-950/20{% else %}opacity-85{% endif %}">
+                        <div class="flex items-start gap-4 flex-1">
+                            <!-- Icon Box -->
+                            <div class="w-11 h-11 rounded-xl bg-slate-950/80 border border-amber-400/25 flex items-center justify-center text-lg text-amber-400 shrink-0 shadow-inner">
+                                <i class="{{ n.get_icon_class }}"></i>
+                            </div>
+
+                            <!-- Content -->
+                            <div class="space-y-1.5 flex-1">
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ n.get_badge_class }}">
+                                        {{ n.get_notification_type_display }}
+                                    </span>
+                                    {% if not n.is_read %}
+                                        <span class="flex items-center gap-1.5 text-[10px] font-bold text-amber-400 uppercase tracking-widest">
+                                            <span class="pulse-live"></span> Unread
+                                        </span>
+                                    {% endif %}
+                                    <span class="text-[11px] text-slate-400">&bull; {{ n.created_at|date:"M d, Y \a\t H:i" }}</span>
+                                </div>
+                                <h2 class="text-sm font-bold text-white tracking-wide">{{ n.title }}</h2>
+                                <p class="text-xs text-slate-300 leading-relaxed max-w-3xl">{{ n.message }}</p>
+                                {% if n.sender %}
+                                    <div class="flex items-center gap-2 pt-1 text-[11px] text-slate-400">
+                                        <i class="fas fa-user-circle text-amber-400"></i>
+                                        <span>Originator: <strong class="text-slate-200">{{ n.sender.get_full_name|default:n.sender.username }}</strong></span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                            {% if n.link_url %}
+                                <a href="{{ n.link_url }}"
+                                   class="btn-gold px-3.5 py-2 rounded-xl text-xs font-bold tracking-wider">
+                                    <span>View</span>
+                                    <i class="fas fa-arrow-right text-[10px]"></i>
+                                </a>
+                            {% endif %}
+                            {% if not n.is_read %}
+                                <form method="post" class="inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="mark_read">
+                                    <input type="hidden" name="notification_id" value="{{ n.id }}">
+                                    <button type="submit"
+                                            title="Mark as read"
+                                            class="btn-glass p-2.5 rounded-xl text-slate-300 hover:text-amber-300">
+                                        <i class="fas fa-check text-xs"></i>
+                                    </button>
+                                </form>
+                            {% endif %}
+                            <form method="post" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="notification_id" value="{{ n.id }}">
+                                <button type="submit"
+                                        title="Dismiss notification"
+                                        class="btn-glass p-2.5 rounded-xl text-slate-400 hover:text-rose-400 hover:border-rose-800">
+                                    <i class="fas fa-trash-can text-xs"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="surface-card p-12 text-center rounded-3xl">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-900 border border-amber-400/20 flex items-center justify-center text-amber-400 text-2xl shadow-inner">
+                    <i class="fas fa-bell-slash"></i>
+                </div>
+                <h2 class="heading-font text-2xl font-bold text-white">All Caught Up</h2>
+                <p class="text-xs text-slate-400 max-w-md mx-auto mt-2 leading-relaxed">
+                    You currently have no unread notifications. New assignment dispatches, task updates, and system escalations will appear here in real time.
+                </p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

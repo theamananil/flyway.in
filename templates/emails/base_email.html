@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block email_title %}Flyway India Notification{% endblock %}</title>
+        <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0b111e;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: #e2e8f0;
+            -webkit-font-smoothing: antialiased;
+        }
+        .email-wrapper {
+            width: 100%;
+            background-color: #0b111e;
+            padding: 30px 15px;
+            box-sizing: border-box;
+        }
+        .email-card {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+        .email-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            padding: 28px 32px;
+            border-bottom: 1px solid #334155;
+            text-align: center;
+        }
+        .brand-name {
+            color: #fbbf24;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin: 0;
+        }
+        .brand-subtitle {
+            color: #94a3b8;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+        .email-body {
+            padding: 32px;
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .email-title {
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+        }
+        .badge-urgent { background-color: #4c0519; color: #f43f5e; border: 1px solid #9f1239; }
+        .badge-warning { background-color: #451a03; color: #fbbf24; border: 1px solid #78350f; }
+        .badge-info { background-color: #172554; color: #60a5fa; border: 1px solid #1e40af; }
+        .badge-success { background-color: #064e3b; color: #34d399; border: 1px solid #065f46; }
+        
+        .info-box {
+            background-color: #020617;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin: 20px 0;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #0f172a;
+            font-size: 13px;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            color: #64748b;
+            font-weight: 600;
+        }
+        .info-value {
+            color: #f1f5f9;
+            font-weight: 500;
+        }
+        .cta-button {
+            display: inline-block;
+            background-color: #fbbf24;
+            color: #020617 !important;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 12px 28px;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .cta-button:hover {
+            background-color: #f59e0b;
+        }
+        .email-footer {
+            background-color: #020617;
+            padding: 24px 32px;
+            border-top: 1px solid #1e293b;
+            text-align: center;
+            font-size: 12px;
+            color: #64748b;
+        }
+        .footer-links {
+            margin-bottom: 12px;
+        }
+        .footer-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            margin: 0 8px;
+        }
+        </style>
+    </head>
+    <body>
+        <div class="email-wrapper">
+            <div class="email-card">
+                <!-- Header -->
+                <div class="email-header">
+                    <div class="brand-name">Flyway India</div>
+                    <div class="brand-subtitle">Private Aviation & Travel Concierge</div>
+                </div>
+                <!-- Content Area -->
+                <div class="email-body">
+                    {% block email_content %}
+                        <h1 class="email-title">{{ title }}</h1>
+                        <p>{{ message }}</p>
+                    {% endblock %}
+                </div>
+                <!-- Footer -->
+                <div class="email-footer">
+                    <div class="footer-links">
+                        <a href="https://flyway.in">Website</a> &bull;
+                        <a href="https://flyway.in/portal/">Track Enquiry</a> &bull;
+                        <a href="https://flyway.in/contact/">Support</a>
+                    </div>
+                    <p style="margin: 0;">Flyway India Pvt Ltd &bull; Corporate Headquarters, Bengaluru &bull; 24/7 Concierge</p>
+                    <p style="margin: 4px 0 0; font-size: 10px; color: #475569;">This is an automated operational notification. Please do not reply directly to this address.</p>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

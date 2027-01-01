@@ -1,0 +1,1307 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --flyway-navy: #1a2b4a;
+        --flyway-navy-dark: #0f1a2e;
+        --flyway-gold: #c9a227;
+        --flyway-gold-light: #e5c158;
+        --flyway-bg-light: #f4f6fa;
+        --flyway-text-main: #2c3e50;
+        --flyway-text-muted: #6c757d;
+    }
+
+    /* ==============================
+       DESTINATIONS HERO — Split Left/Right
+       ============================== */
+    /* ==============================
+       DESTINATIONS HERO — Split Left/Right
+       ============================== */
+    .dest-hero {
+        position: relative;
+        min-height: 90vh;
+        min-height: 90dvh;
+        overflow: hidden;
+        background: var(--flyway-navy-dark);
+        display: flex;
+        align-items: center;
+    }
+
+    .dest-hero .hs-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url("{% static 'images/services/destinations/hero-1.png' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        transform: scale(1.08);
+        transition: transform 8s ease-out;
+        z-index: 0;
+    }
+
+    .dest-hero.hero-loaded .hs-bg {
+        transform: scale(1);
+    }
+
+    .dest-hero .hs-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, rgba(10, 17, 32, 0.97) 0%, rgba(15, 26, 46, 0.88) 55%, rgba(15, 26, 46, 0.55) 100%);
+        z-index: 1;
+    }
+
+    .dest-hero .hs-overlay::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -80px;
+        width: 450px;
+        height: 450px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.12);
+        animation: floatRing 14s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .dest-hero .hs-overlay::after {
+        content: '';
+        position: absolute;
+        bottom: -90px;
+        left: -70px;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.08);
+        animation: floatRing 11s ease-in-out infinite reverse;
+        pointer-events: none;
+    }
+
+    @keyframes floatRing {
+
+        0%,
+        100% {
+            transform: translateY(0) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-25px) rotate(6deg);
+        }
+    }
+
+    .dest-hero .hs-content {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        padding-top: 100px;
+        padding-bottom: 50px;
+    }
+
+    .dest-hero-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+        align-items: center;
+    }
+
+    .dest-hero-text>* {
+        opacity: 0;
+        transform: translateY(22px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .dest-hero.hero-loaded .dest-hero-text>*:nth-child(1) {
+        transition-delay: 0.15s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .dest-hero.hero-loaded .dest-hero-text>*:nth-child(2) {
+        transition-delay: 0.30s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .dest-hero.hero-loaded .dest-hero-text>*:nth-child(3) {
+        transition-delay: 0.45s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .dest-hero.hero-loaded .dest-hero-text>*:nth-child(4) {
+        transition-delay: 0.60s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .dest-hero .hs-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: transparent;
+        border: 1px solid rgba(201, 162, 39, 0.5);
+        color: var(--flyway-gold-light) !important;
+        padding: 8px 20px;
+        border-radius: 2px;
+        font-size: clamp(0.72rem, 1.8vw, 0.78rem);
+        font-weight: 600;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        margin-bottom: 1.2rem;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .dest-hero h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2.2rem, 5vw, 3.8rem);
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.15;
+        letter-spacing: -0.5px;
+        margin-bottom: 1.2rem;
+    }
+
+    .dest-hero h1 span {
+        background: linear-gradient(135deg, var(--flyway-gold-light) 0%, var(--flyway-gold) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .dest-hero .hero-subtitle {
+        font-size: clamp(0.95rem, 2vw, 1.15rem);
+        color: rgba(255, 255, 255, 0.78);
+        line-height: 1.7;
+        max-width: 500px;
+        margin-bottom: 1.8rem;
+    }
+
+    .dest-hero .breadcrumb-nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.45);
+        margin-top: 1.5rem;
+        letter-spacing: 0.5px;
+    }
+
+    .dest-hero .breadcrumb-nav a {
+        color: var(--flyway-gold-light);
+        text-decoration: none;
+    }
+
+    .dest-hero-visual {
+        position: relative;
+        opacity: 0;
+        transform: translateX(30px);
+        transition: opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s;
+    }
+
+    .dest-hero.hero-loaded .dest-hero-visual {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .dest-hero-img-wrap {
+        position: relative;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(201, 162, 39, 0.2);
+    }
+
+    .dest-hero-img-wrap img {
+        width: 100%;
+        height: 440px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .dest-hero-img-wrap::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        z-index: 2;
+    }
+
+    .dest-hero-stat {
+        position: absolute;
+        bottom: -20px;
+        left: -20px;
+        background: rgba(15, 26, 46, 0.92);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        border-radius: 4px;
+        padding: 16px 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 4;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .dest-hero-stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold-light);
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .dest-hero-stat-text span {
+        display: block;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--flyway-gold-light);
+        line-height: 1;
+    }
+
+    .dest-hero-stat-text p {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin: 3px 0 0;
+    }
+
+    @media (max-width: 991.98px) {
+        .dest-hero {
+            min-height: auto;
+            height: auto;
+            padding: 40px 0 50px;
+        }
+
+        .dest-hero .hs-content {
+            padding-top: 40px;
+            padding-bottom: 30px;
+        }
+
+        .dest-hero-grid {
+            grid-template-columns: 1fr;
+            gap: 36px;
+        }
+
+        .dest-hero-visual {
+            order: 2;
+        }
+
+        .dest-hero-text {
+            order: 1;
+        }
+
+        .dest-hero-img-wrap img {
+            height: 300px;
+        }
+
+        .dest-hero-stat {
+            bottom: -16px;
+            left: 10px;
+            padding: 12px 16px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .dest-hero {
+            padding: 20px 0 35px;
+        }
+
+        .dest-hero-img-wrap img {
+            height: 240px;
+        }
+
+        .contact-form-side input,
+        .contact-form-side select,
+        .contact-form-side textarea {
+            font-size: 16px !important;
+        }
+    }
+
+    /* ==============================
+       FILTER TABS & CARDS
+       ============================== */
+    .section-padding {
+        padding: 90px 0;
+    }
+
+    .section-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2.8rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 0.8rem;
+        line-height: 1.2;
+    }
+
+    .title-underline {
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        margin: 1rem auto 1.5rem;
+        border-radius: 2px;
+    }
+
+    .filter-tabs {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 48px;
+    }
+
+    .filter-btn {
+        padding: 9px 22px;
+        border: 1.5px solid rgba(26, 43, 74, 0.1);
+        background: #ffffff;
+        border-radius: 2px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: var(--flyway-text-muted);
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+        background: var(--flyway-navy-dark);
+        border-color: var(--flyway-navy-dark);
+        color: var(--flyway-gold-light);
+    }
+
+    .dest-card {
+        background: #ffffff;
+        border-radius: 3px;
+        overflow: hidden;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .dest-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+        z-index: 2;
+    }
+
+    .dest-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .dest-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 45px rgba(10, 17, 32, 0.08);
+        border-color: var(--flyway-gold);
+    }
+
+    .dest-card.popular-highlight {
+        border: 2px solid var(--flyway-gold) !important;
+        box-shadow: 0 12px 35px rgba(201, 162, 39, 0.25) !important;
+    }
+
+    .dest-card.popular-highlight::before {
+        transform: scaleX(1);
+    }
+
+    .dest-badge.popular-badge {
+        background: linear-gradient(135deg, var(--flyway-gold) 0%, var(--flyway-gold-light) 100%) !important;
+        color: var(--flyway-navy-dark) !important;
+        font-weight: 800 !important;
+        letter-spacing: 1px;
+    }
+
+    .dest-img-container {
+        position: relative;
+        height: 220px;
+        overflow: hidden;
+    }
+
+    .dest-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+
+    .dest-card:hover .dest-img {
+        transform: scale(1.08);
+    }
+
+    .dest-badge {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        background: var(--flyway-navy-dark);
+        color: var(--flyway-gold-light);
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 5px 12px;
+        border-radius: 2px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        z-index: 1;
+    }
+
+    .dest-content {
+        padding: 22px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .dest-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.82rem;
+        color: var(--flyway-text-muted);
+        margin-bottom: 10px;
+    }
+
+    .dest-rating {
+        color: var(--flyway-gold);
+        font-weight: 600;
+    }
+
+    .dest-content h4 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 6px;
+    }
+
+    .dest-price {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: auto;
+        padding-top: 18px;
+        border-top: 1px solid rgba(26, 43, 74, 0.06);
+    }
+
+    .price-label {
+        display: block;
+        font-size: 0.72rem;
+        color: var(--flyway-text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .price-amount {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+    }
+
+    .book-btn {
+        background: var(--flyway-navy-dark);
+        color: #ffffff;
+        border: 1.5px solid var(--flyway-navy-dark);
+        padding: 9px 18px;
+        border-radius: 2px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+    .book-btn::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--flyway-gold);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.35s ease;
+        z-index: -1;
+    }
+
+    .book-btn:hover::before {
+        transform: scaleX(1);
+    }
+
+    .book-btn:hover {
+        color: var(--flyway-navy-dark);
+        border-color: var(--flyway-gold);
+    }
+
+    .dest-item.hidden {
+        display: none;
+    }
+
+    /* ==============================
+       DETAILS MODAL & BOOKING MODAL
+       ============================== */
+    .modal-backdrop,
+    .contact-modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 17, 32, 0.85);
+        z-index: 2000;
+        backdrop-filter: blur(8px);
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .modal-backdrop.active,
+    .contact-modal-overlay.active {
+        display: flex;
+    }
+
+    .details-modal {
+        background: #ffffff;
+        border-radius: 4px;
+        width: 100%;
+        max-width: 680px;
+        max-height: 80vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        opacity: 0;
+        transform: scale(0.95);
+        transition: all 0.35s ease;
+        border: 1px solid rgba(201, 162, 39, 0.2);
+    }
+
+    .details-modal.active {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    .modal-close,
+    .modal-close-btn {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        z-index: 10;
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(10, 17, 32, 0.5);
+        color: #fff;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+    .modal-close:hover,
+    .modal-close-btn:hover {
+        background: var(--flyway-gold);
+        border-color: var(--flyway-gold);
+    }
+
+    .modal-inner {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        overflow: hidden;
+        max-height: 80vh;
+    }
+
+    .modal-left {
+        position: relative;
+        min-height: 300px;
+        background: var(--flyway-navy-dark);
+        color: #ffffff;
+        padding: 24px;
+        overflow-y: auto;
+    }
+
+    .modal-left h2 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2rem;
+        color: #ffffff;
+        margin-bottom: 12px;
+    }
+
+    .modal-left .location {
+        color: var(--flyway-gold-light);
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .modal-left .description {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.95rem;
+        line-height: 1.7;
+        margin-bottom: 24px;
+    }
+
+    .modal-left .highlights h4 {
+        color: #ffffff;
+        font-size: 1.1rem;
+        margin-bottom: 12px;
+    }
+
+    .modal-left .highlights ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .modal-left .highlights li {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .modal-left .highlights i {
+        color: var(--flyway-gold-light);
+    }
+
+    .modal-right {
+        padding: 24px 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .gallery-main {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 3px;
+        margin-bottom: 12px;
+    }
+
+    .gallery-thumbs {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+        gap: 8px;
+    }
+
+    .gallery-thumb {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: 2px;
+        cursor: pointer;
+        opacity: 0.6;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+    }
+
+    .gallery-thumb:hover,
+    .gallery-thumb.active {
+        opacity: 1;
+        border-color: var(--flyway-gold);
+    }
+
+    /* Booking Modal Content */
+    .contact-modal-content {
+        background: #ffffff;
+        border-radius: 4px;
+        width: 100%;
+        max-width: 680px;
+        max-height: 80vh;
+        overflow-y: auto;
+        position: relative;
+        border: 1px solid rgba(201, 162, 39, 0.2);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+    }
+
+    .contact-modal-container {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr;
+    }
+
+    .contact-details-side {
+        background: linear-gradient(160deg, var(--flyway-navy-dark) 0%, var(--flyway-navy) 100%);
+        padding: 24px 20px;
+        color: #ffffff;
+        position: relative;
+    }
+
+    .contact-details-side::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+    }
+
+    .contact-details-side h3 {
+        font-family: 'Cormorant Garamond', serif;
+        color: #ffffff;
+        font-size: 1.8rem;
+        margin-bottom: 12px;
+    }
+
+    .contact-details-side p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.88rem;
+        line-height: 1.5;
+        margin-bottom: 16px;
+    }
+
+    .contact-detail-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .contact-detail-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold-light);
+        font-size: 0.9rem;
+        flex-shrink: 0;
+    }
+
+    .contact-detail-text h5 {
+        font-family: 'Source Sans 3', sans-serif;
+        color: #ffffff;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 4px;
+    }
+
+    .contact-detail-text p {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.88rem;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .contact-form-side {
+        padding: 24px 24px;
+    }
+
+    .contact-form-side h4 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.6rem;
+        color: var(--flyway-navy);
+        margin-bottom: 8px;
+    }
+
+    .contact-form-side>p {
+        color: var(--flyway-text-muted);
+        font-size: 0.88rem;
+        margin-bottom: 16px;
+    }
+
+    .contact-form-side .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .contact-form-side .form-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 10px;
+    }
+
+    .contact-form-side label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .contact-form-side input,
+    .contact-form-side textarea,
+    .contact-form-side select {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1.5px solid rgba(26, 43, 74, 0.14);
+        border-radius: 2px;
+        font-size: 0.88rem;
+        color: var(--flyway-text-main);
+        background: #ffffff;
+        transition: all 0.3s ease;
+        outline: none;
+        font-family: inherit;
+    }
+
+    .contact-form-side input:focus,
+    .contact-form-side textarea:focus,
+    .contact-form-side select:focus {
+        border-color: var(--flyway-gold);
+        box-shadow: 0 0 0 4px rgba(201, 162, 39, 0.1);
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 10px;
+        background: var(--flyway-navy-dark);
+        border: 1.5px solid var(--flyway-navy-dark);
+        border-radius: 2px;
+        color: #ffffff;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .submit-btn::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--flyway-gold);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.35s ease;
+        z-index: 0;
+    }
+
+    .submit-btn:hover::before {
+        transform: scaleX(1);
+    }
+
+    .submit-btn:hover {
+        color: var(--flyway-navy-dark);
+        border-color: var(--flyway-gold);
+    }
+
+    .submit-btn i {
+        position: relative;
+        z-index: 1;
+    }
+
+    .submit-btn span {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Lightbox */
+    .lightbox-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.95);
+        z-index: 3000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .lightbox-overlay.active {
+        display: flex;
+    }
+
+    @media (max-width: 768px) {
+
+        .modal-inner,
+        .contact-modal-container {
+            grid-template-columns: 1fr;
+        }
+
+        .contact-form-side .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .modal-left {
+            min-height: 250px;
+            max-height: 300px;
+        }
+    }
+</style>
+{% endblock extra_css %}
+
+{% block title %}Destinations | Flyway India Pvt Ltd{% endblock %}
+{% block content %}
+{% if messages %}
+<div class="container mt-5 pt-4">
+    {% for message in messages %}
+    <div class="alert alert-success"
+        style="background: #f0f8f3; border: 1px solid rgba(25, 135, 84, 0.2); color: #198754; padding: 16px 20px; border-radius: 2px; display: flex; align-items: center; gap: 10px;">
+        <i class="fas fa-check-circle"></i> {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Hero -->
+<section class="dest-hero" id="destHero">
+    <div class="hs-bg"></div>
+    <div class="hs-overlay"></div>
+    <div class="hs-content">
+        <div class="container">
+            <div class="dest-hero-grid">
+
+                <!-- LEFT: Text -->
+                <div class="dest-hero-text">
+                    <div class="hs-tag"><i class="fas fa-globe-asia"></i> Explore the World</div>
+                    <h1>Find Your Next <span>Adventure</span></h1>
+                    <p class="hero-subtitle">
+                        From golden beaches to misty mountains — handpicked packages for every kind of traveller.
+                    </p>
+                    <div class="breadcrumb-nav">
+                        <a href="{% url 'home' %}">Home</a>
+                        <span class="bc-sep"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i></span>
+                        <a href="{% url 'services' %}">Services</a>
+                        <span class="bc-sep"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i></span>
+                        <span
+                            style="color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 1px; font-size: 0.72rem; font-weight: 600;">Destinations</span>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Visual -->
+                <div class="dest-hero-visual">
+                    <div class="dest-hero-img-wrap">
+                        <img src="{% static 'images/services/destinations/hero-1.1.png' %}"
+                            alt="Explore Destinations">
+                    </div>
+                    <div class="dest-hero-stat">
+                        <div class="dest-hero-stat-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="dest-hero-stat-text">
+                            <span>50+ Destinations</span>
+                            <p>120+ Premium Packages</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Destinations Grid -->
+<section class="section-padding">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title" data-aos="fade-up">{% if header %}{{ header.title }}{% else %}Where Do You Want To
+                Go?{% endif %}</h2>
+            {% if header and header.subtitle %}
+            <p class="text-muted mt-2" data-aos="fade-up">{{ header.subtitle }}</p>
+            {% endif %}
+            <div class="title-underline" data-aos="fade-up"></div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs" data-aos="fade-up">
+            <button class="filter-btn active" data-filter="all">All Destinations</button>
+            {% for tab in filter_tabs %}
+            <button class="filter-btn" data-filter="{{ tab.slug }}">{% if tab.slug == 'popular' %}🔥 {% endif %}{{ tab.name }}</button>
+            {% endfor %}
+        </div>
+
+        {% if destinations %}
+        <div class="row g-4" id="destGrid">
+            {% for destination in destinations %}
+            <div class="col-lg-4 col-md-6 dest-item {{ destination.category }}{% if destination.is_popular %} popular{% endif %}"
+                data-aos="fade-up">
+                <div class="dest-card{% if destination.is_popular %} popular-highlight{% endif %}">
+                    <div class="dest-img-container">
+                        {% if destination.cover_image %}<img src="{{ destination.cover_image }}"
+                            alt="{{ destination.name }}" class="dest-img">{% endif %}
+                        {% if destination.is_popular %}
+                        <span class="dest-badge popular-badge"><i class="fas fa-fire me-1"></i> Popular</span>
+                        {% elif destination.badge %}
+                        <span class="dest-badge">{{ destination.badge }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="dest-content">
+                        <div class="dest-meta">
+                            <span><i class="far fa-clock me-1"></i>{{ destination.duration }}</span>
+                            <span class="dest-rating"><i class="fas fa-star"></i> {{ destination.rating }}</span>
+                        </div>
+                        <h4>{{ destination.name }}</h4>
+                        <p class="text-muted small">{{ destination.location }}</p>
+                        <p>{{ destination.description|truncatewords:18 }}</p>
+                        <div class="dest-price">
+                            <div>
+                                <span class="price-label">Starting from</span>
+                                <span class="price-amount">₹{{ destination.price_from }}</span>
+                            </div>
+                            <button class="book-btn quick-book-btn" data-destination="{{ destination.name }}">Book
+                                Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <h3>No destinations found</h3>
+            <p class="text-muted">Please contact the administrator to add destinations.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Booking Form Modal -->
+<div class="contact-modal-overlay" id="contactModalOverlay">
+    <div class="contact-modal-content">
+        <button class="modal-close-btn" id="modalCloseBtn" onclick="closeContactModal()" aria-label="Close modal">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="contact-modal-container">
+            <div class="contact-details-side">
+                <h3>Book Your Adventure</h3>
+                <p>Send your destination request and let our travel experts craft the perfect itinerary.</p>
+
+                <div class="contact-detail-item">
+                    <div class="contact-detail-icon"><i class="fas fa-map-marker-alt"></i></div>
+                    <div class="contact-detail-text">
+                        <h5>Destination</h5>
+                        <p id="detailsDestination">Not selected yet</p>
+                    </div>
+                </div>
+
+                <div class="contact-detail-item">
+                    <div class="contact-detail-icon"><i class="fas fa-calendar-alt"></i></div>
+                    <div class="contact-detail-text">
+                        <h5>Flexible Dates</h5>
+                        <p>Choose your travel window and we’ll handle availability.</p>
+                    </div>
+                </div>
+
+                <div class="contact-detail-item">
+                    <div class="contact-detail-icon"><i class="fas fa-headset"></i></div>
+                    <div class="contact-detail-text">
+                        <h5>Dedicated Support</h5>
+                        <p>Our team will connect with you to finalize every detail.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-form-side">
+                <h4>Send Booking Request</h4>
+                <p>Complete the form below and our team will contact you shortly.</p>
+
+                <form action="{% url 'service_submit_enquiry' %}" method="post" id="bookingForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <input type="hidden" id="destination" name="destination" value="">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fullName">Full Name <span style="color: #e74c3c;">*</span></label>
+                            <input type="text" id="fullName" name="fullName" required placeholder="Your full name">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address <span style="color: #e74c3c;">*</span></label>
+                            <input type="email" id="email" name="email" required placeholder="your@email.com">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phone">Phone Number <span style="color: #e74c3c;">*</span></label>
+                            <input type="tel" id="phone" name="phone" required placeholder="+91 xxxxx xxxxx">
+                        </div>
+                        <div class="form-group">
+                            <label for="subject">Subject / Service Type <span style="color: #e74c3c;">*</span></label>
+                            <input type="text" id="subject" name="subject" readonly placeholder="Selected destination"
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="startDate">Preferred Travel Date <span style="color: #e74c3c;">*</span></label>
+                            <input type="date" id="startDate" name="startDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="numTravelers">Number of Travelers <span style="color: #e74c3c;">*</span></label>
+                            <select id="numTravelers" name="numTravelers" required>
+                                <option value="">Select number</option>
+                                <option value="1">1 Traveler</option>
+                                <option value="2">2 Travelers</option>
+                                <option value="3">3 Travelers</option>
+                                <option value="4">4 Travelers</option>
+                                <option value="5">5 Travelers</option>
+                                <option value="6">6+ Travelers</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="roomType">Room Type <span style="color: #e74c3c;">*</span></label>
+                        <select id="roomType" name="roomType" required>
+                            <option value="">Select room type</option>
+                            <option value="single">Single Room</option>
+                            <option value="double">Double Room</option>
+                            <option value="suite">Suite</option>
+                            <option value="family">Family Room</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-check"></i> <span>Complete Your Booking</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        try {
+            // Hero Animation Trigger
+            var destHero = document.getElementById('destHero');
+            if (destHero) {
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        destHero.classList.add('hero-loaded');
+                    });
+                });
+            }
+
+            // Quick Book Button Logic
+            document.querySelectorAll('.quick-book-btn').forEach(function (button) {
+                button.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    var destination = this.getAttribute('data-destination') || '';
+                    var destinationField = document.getElementById('destination');
+                    var subjectField = document.getElementById('subject');
+                    var detailsDestination = document.getElementById('detailsDestination');
+
+                    if (destinationField) destinationField.value = destination;
+                    if (subjectField) subjectField.value = 'Destination Booking: ' + destination;
+                    if (detailsDestination) detailsDestination.textContent = destination || 'Selected destination';
+
+                    if (typeof window.openContactModal === 'function') {
+                        window.openContactModal('Destination Booking: ' + destination);
+                    } else {
+                        var modal = document.getElementById('contactModalOverlay');
+                        if (modal) {
+                            modal.classList.add('active');
+                            document.body.style.overflow = 'hidden';
+                        }
+                    }
+                });
+            });
+
+            // FILTER FUNCTIONALITY
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const destItems = document.querySelectorAll('.dest-item');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const filterValue = btn.getAttribute('data-filter');
+
+                    destItems.forEach(item => {
+                        if (filterValue === 'all' || item.classList.contains(filterValue)) {
+                            item.style.display = 'block';
+                            item.style.opacity = '0';
+                            setTimeout(() => item.style.opacity = '1', 50);
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                });
+            });
+
+            // Contact Modal Logic
+            const contactModal = document.getElementById('contactModalOverlay');
+            const closeBtn = document.getElementById('modalCloseBtn');
+            const bookingForm = document.getElementById('bookingForm');
+
+            window.openContactModal = function (serviceName) {
+                if (contactModal) {
+                    const subjectField = document.getElementById('subject');
+                    if (subjectField && serviceName) {
+                        subjectField.value = serviceName;
+                    }
+                    contactModal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
+            };
+
+            window.closeContactModal = function () {
+                if (contactModal) {
+                    contactModal.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            };
+
+            if (closeBtn) {
+                closeBtn.addEventListener('click', closeContactModal);
+            }
+
+            if (contactModal) {
+                contactModal.addEventListener('click', function (evt) {
+                    if (evt.target === contactModal) closeContactModal();
+                });
+            }
+
+            if (bookingForm) {
+                bookingForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    alert('Thank you for your booking request! We will contact you shortly.');
+                    bookingForm.reset();
+                    closeContactModal();
+                });
+            }
+
+            // Init AOS
+            AOS.init({ duration: 800, easing: 'ease-in-out', once: true });
+
+        } catch (error) {
+            console.debug("Destinations page behaviour was skipped.", error);
+        }
+    });
+</script>
+{% endblock extra_js %}

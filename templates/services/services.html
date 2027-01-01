@@ -1,0 +1,1341 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --flyway-navy: #1a2b4a;
+        --flyway-navy-dark: #0f1a2e;
+        --flyway-gold: #c9a227;
+        --flyway-gold-light: #e5c158;
+        --flyway-bg-light: #f4f6fa;
+        --flyway-text-main: #2c3e50;
+        --flyway-text-muted: #6c757d;
+    }
+
+    /* ==============================
+       SERVICE HERO — Split Left/Right
+       ============================== */
+    .service-hero {
+        position: relative;
+        min-height: 90vh;
+        min-height: 90dvh;
+        overflow: hidden;
+        background: var(--flyway-navy-dark);
+        display: flex;
+        align-items: center;
+    }
+
+    .service-hero .hs-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url("{% static 'images/services/hero-1.png' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        transform: scale(1.08);
+        transition: transform 8s ease-out;
+        z-index: 0;
+    }
+
+    .service-hero.hero-loaded .hs-bg {
+        transform: scale(1);
+    }
+
+    .service-hero .hs-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, rgba(10, 17, 32, 0.97) 0%, rgba(15, 26, 46, 0.88) 55%, rgba(15, 26, 46, 0.55) 100%);
+        z-index: 1;
+    }
+
+    .service-hero .hs-overlay::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -80px;
+        width: 450px;
+        height: 450px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.12);
+        animation: floatRing 14s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .service-hero .hs-overlay::after {
+        content: '';
+        position: absolute;
+        bottom: -90px;
+        left: -70px;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.08);
+        animation: floatRing 11s ease-in-out infinite reverse;
+        pointer-events: none;
+    }
+
+    @keyframes floatRing {
+
+        0%,
+        100% {
+            transform: translateY(0) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-25px) rotate(6deg);
+        }
+    }
+
+    .service-hero .hs-content {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        padding-top: 100px;
+        padding-bottom: 50px;
+    }
+
+    .service-hero-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+        align-items: center;
+    }
+
+    .service-hero-text>* {
+        opacity: 0;
+        transform: translateY(22px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .service-hero.hero-loaded .service-hero-text>*:nth-child(1) {
+        transition-delay: 0.15s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .service-hero.hero-loaded .service-hero-text>*:nth-child(2) {
+        transition-delay: 0.30s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .service-hero.hero-loaded .service-hero-text>*:nth-child(3) {
+        transition-delay: 0.45s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .service-hero.hero-loaded .service-hero-text>*:nth-child(4) {
+        transition-delay: 0.60s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .service-hero .hs-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: transparent;
+        border: 1px solid rgba(201, 162, 39, 0.5);
+        color: var(--flyway-gold-light) !important;
+        padding: 8px 20px;
+        border-radius: 2px;
+        font-size: clamp(0.72rem, 1.8vw, 0.78rem);
+        font-weight: 600;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        margin-bottom: 1.2rem;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .service-hero h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2.2rem, 5vw, 3.8rem);
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.15;
+        letter-spacing: -0.5px;
+        margin-bottom: 1.2rem;
+    }
+
+    .service-hero h1 span {
+        background: linear-gradient(135deg, var(--flyway-gold-light) 0%, var(--flyway-gold) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .service-hero .hero-subtitle {
+        font-size: clamp(0.95rem, 2vw, 1.15rem);
+        color: rgba(255, 255, 255, 0.78);
+        line-height: 1.7;
+        max-width: 500px;
+        margin-bottom: 1.8rem;
+    }
+
+    .service-hero .breadcrumb-nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.45);
+        margin-top: 1.5rem;
+        letter-spacing: 0.5px;
+    }
+
+    .service-hero .breadcrumb-nav a {
+        color: var(--flyway-gold-light);
+        text-decoration: none;
+    }
+
+    .service-hero-visual {
+        position: relative;
+        opacity: 0;
+        transform: translateX(30px);
+        transition: opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s;
+    }
+
+    .service-hero.hero-loaded .service-hero-visual {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .service-hero-img-wrap {
+        position: relative;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(201, 162, 39, 0.2);
+    }
+
+    .service-hero-img-wrap img {
+        width: 100%;
+        height: 440px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .service-hero-img-wrap::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        z-index: 2;
+    }
+
+    .service-hero-stat {
+        position: absolute;
+        bottom: -20px;
+        left: -20px;
+        background: rgba(15, 26, 46, 0.92);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        border-radius: 4px;
+        padding: 16px 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 4;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .service-hero-stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold-light);
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .service-hero-stat-text span {
+        display: block;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--flyway-gold-light);
+        line-height: 1;
+    }
+
+    .service-hero-stat-text p {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin: 3px 0 0;
+    }
+
+    @media (max-width: 991.98px) {
+        .service-hero {
+            min-height: auto;
+            height: auto;
+            padding: 40px 0 50px;
+        }
+
+        .service-hero .hs-content {
+            padding-top: 40px;
+            padding-bottom: 30px;
+        }
+
+        .service-hero-grid {
+            grid-template-columns: 1fr;
+            gap: 36px;
+        }
+
+        .service-hero-visual {
+            order: 2;
+        }
+
+        .service-hero-text {
+            order: 1;
+        }
+
+        .service-hero-img-wrap img {
+            height: 300px;
+        }
+
+        .service-hero-stat {
+            bottom: -16px;
+            left: 10px;
+            padding: 12px 16px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .service-hero {
+            padding: 20px 0 35px;
+        }
+
+        .service-hero-img-wrap img {
+            height: 240px;
+        }
+
+        .contact-form-side input,
+        .contact-form-side select,
+        .contact-form-side textarea {
+            font-size: 16px !important;
+        }
+    }
+
+    /* ==============================
+       STANDARD PAGE ELEMENTS
+       ============================== */
+    .section-padding {
+        padding: 90px 0;
+    }
+
+    .section-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2.8rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 0.8rem;
+        line-height: 1.2;
+    }
+
+    .title-underline {
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        margin: 1rem auto 1.5rem;
+        border-radius: 2px;
+    }
+
+    .btn-primary-custom {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--flyway-gold);
+        color: var(--flyway-navy-dark);
+        border: 1.5px solid var(--flyway-gold);
+        padding: 12px 28px;
+        border-radius: 2px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.82rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .btn-primary-custom:hover {
+        background: transparent;
+        color: var(--flyway-gold-light);
+        transform: translateY(-2px);
+    }
+
+    .btn-outline-gold {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        color: var(--flyway-gold-light);
+        border: 1.5px solid var(--flyway-gold);
+        padding: 12px 28px;
+        border-radius: 2px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.82rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-gold:hover {
+        background: var(--flyway-gold);
+        color: var(--flyway-navy-dark);
+    }
+
+    /* ==============================
+       SERVICES FLIP CARDS
+       ============================== */
+    .service-card-container {
+        perspective: 1000px;
+        height: 380px;
+        cursor: pointer;
+    }
+
+    .service-card-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        text-align: center;
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        transform-style: preserve-3d;
+    }
+
+    .service-card-container:hover .service-card-inner {
+        transform: rotateY(180deg);
+    }
+
+    .service-card-front,
+    .service-card-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+        border-radius: 3px;
+        overflow: hidden;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+    }
+
+    .service-card-front {
+        background: #ffffff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 36px 30px;
+    }
+
+    .service-card-front::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+    }
+
+    .service-card-container:hover .service-card-front::before {
+        transform: scaleX(1);
+    }
+
+    .service-icon-lg {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        background: transparent;
+        color: var(--flyway-navy);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin-bottom: 24px;
+        transition: all 0.4s ease;
+    }
+
+    .service-card-container:hover .service-icon-lg {
+        background: var(--flyway-navy-dark);
+        color: var(--flyway-gold-light);
+        border-color: var(--flyway-navy-dark);
+    }
+
+    .service-card-front h3 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 12px;
+    }
+
+    .service-card-front p {
+        color: var(--flyway-text-muted);
+        font-size: 0.95rem;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+
+    .service-price-tag {
+        display: inline-block;
+        background: rgba(201, 162, 39, 0.1);
+        color: var(--flyway-gold);
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 5px 14px;
+        border-radius: 2px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .service-card-back {
+        background: linear-gradient(135deg, var(--flyway-navy-dark) 0%, var(--flyway-navy) 100%);
+        color: #ffffff;
+        transform: rotateY(180deg);
+        padding: 36px 30px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .service-card-back::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+    }
+
+    .service-card-back h4 {
+        font-family: 'Cormorant Garamond', serif;
+        color: #ffffff;
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+    }
+
+    .service-features-list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 28px 0;
+        width: 100%;
+    }
+
+    .service-features-list li {
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .service-features-list i {
+        color: var(--flyway-gold-light);
+    }
+
+    .btn-gold-solid {
+        background: var(--flyway-gold);
+        color: var(--flyway-navy-dark);
+        border: 1.5px solid var(--flyway-gold);
+        padding: 10px 24px;
+        border-radius: 2px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.78rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-gold-solid:hover {
+        background: transparent;
+        color: var(--flyway-gold-light);
+        transform: translateY(-2px);
+    }
+
+    /* ==============================
+       PROCESS STEPS
+       ============================== */
+    .process-section-bg {
+        background: linear-gradient(135deg, var(--flyway-navy-dark) 0%, var(--flyway-navy) 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .process-section-bg::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -100px;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: rgba(201, 162, 39, 0.04);
+    }
+
+    .process-section-bg .section-title {
+        color: #ffffff;
+    }
+
+    .process-section-bg .section-subtitle {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .process-section-bg .title-underline {
+        background: var(--flyway-gold);
+    }
+
+    .process-step {
+        text-align: center;
+        padding: 30px 20px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(201, 162, 39, 0.15);
+        border-radius: 3px;
+        height: 100%;
+        transition: all 0.4s ease;
+    }
+
+    .process-step:hover {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(201, 162, 39, 0.4);
+        transform: translateY(-5px);
+    }
+
+    .process-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold-light);
+        font-size: 1.3rem;
+        margin: 0 auto 20px;
+    }
+
+    .process-step h4 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.3rem;
+        color: #ffffff;
+        margin-bottom: 10px;
+    }
+
+    .process-step p {
+        color: rgba(255, 255, 255, 0.65);
+        font-size: 0.92rem;
+        line-height: 1.7;
+    }
+
+    /* ==============================
+       CTA & MODAL
+       ============================== */
+    .cta-banner {
+        background: linear-gradient(135deg, var(--flyway-navy-dark) 0%, var(--flyway-navy) 50%, #1e3358 100%);
+        padding: 100px 0;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-banner::before {
+        content: '';
+        position: absolute;
+        top: -60%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(201, 162, 39, 0.08) 0%, transparent 70%);
+    }
+
+    .cta-banner h2 {
+        color: #fff;
+        position: relative;
+        z-index: 1;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2.8rem;
+        font-weight: 700;
+        margin-bottom: 14px;
+    }
+
+    .cta-banner p {
+        color: rgba(255, 255, 255, 0.8);
+        position: relative;
+        z-index: 1;
+        max-width: 650px;
+        margin: 0 auto 30px;
+    }
+
+    .contact-modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 17, 32, 0.85);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        backdrop-filter: blur(8px);
+    }
+
+    .contact-modal-overlay.active {
+        display: flex;
+    }
+
+    .contact-modal-content {
+        background: #ffffff;
+        border-radius: 4px;
+        width: 100%;
+        max-width: 880px;
+        max-height: 90vh;
+        overflow-y: auto;
+        position: relative;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(201, 162, 39, 0.2);
+    }
+
+    .modal-close-btn {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(10, 17, 32, 0.5);
+        color: #fff;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        transition: all 0.3s ease;
+    }
+
+    .modal-close-btn:hover {
+        background: var(--flyway-gold);
+        border-color: var(--flyway-gold);
+    }
+
+    .contact-modal-container {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr;
+    }
+
+    .contact-details-side {
+        background: linear-gradient(160deg, var(--flyway-navy-dark) 0%, var(--flyway-navy) 100%);
+        padding: 44px 36px;
+        color: #ffffff;
+        position: relative;
+    }
+
+    .contact-details-side::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+    }
+
+    .contact-details-side h3 {
+        font-family: 'Cormorant Garamond', serif;
+        color: #ffffff;
+        font-size: 1.8rem;
+        margin-bottom: 12px;
+    }
+
+    .contact-details-side p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.92rem;
+        line-height: 1.7;
+        margin-bottom: 30px;
+    }
+
+    .contact-detail-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .contact-detail-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold-light);
+        font-size: 0.9rem;
+        flex-shrink: 0;
+    }
+
+    .contact-detail-text h5 {
+        font-family: 'Source Sans 3', sans-serif;
+        color: #ffffff;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 4px;
+    }
+
+    .contact-detail-text p {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.88rem;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .contact-form-side {
+        padding: 44px 40px;
+    }
+
+    .contact-form-side h4 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.6rem;
+        color: var(--flyway-navy);
+        margin-bottom: 8px;
+    }
+
+    .contact-form-side>p {
+        color: var(--flyway-text-muted);
+        font-size: 0.92rem;
+        margin-bottom: 28px;
+    }
+
+    .contact-form-side .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    .contact-form-side .form-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 16px;
+    }
+
+    .contact-form-side label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 7px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .contact-form-side input,
+    .contact-form-side textarea,
+    .contact-form-side select {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1.5px solid rgba(26, 43, 74, 0.14);
+        border-radius: 2px;
+        font-size: 0.95rem;
+        color: var(--flyway-text-main);
+        background: #ffffff;
+        transition: all 0.3s ease;
+        outline: none;
+        font-family: inherit;
+    }
+
+    .contact-form-side input:focus,
+    .contact-form-side textarea:focus,
+    .contact-form-side select:focus {
+        border-color: var(--flyway-gold);
+        box-shadow: 0 0 0 4px rgba(201, 162, 39, 0.1);
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 14px;
+        background: var(--flyway-navy-dark);
+        border: 1.5px solid var(--flyway-navy-dark);
+        border-radius: 2px;
+        color: #ffffff;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .submit-btn::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--flyway-gold);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.35s ease;
+        z-index: 0;
+    }
+
+    .submit-btn:hover::before {
+        transform: scaleX(1);
+    }
+
+    .submit-btn:hover {
+        color: var(--flyway-navy-dark);
+        border-color: var(--flyway-gold);
+    }
+
+    .submit-btn i {
+        position: relative;
+        z-index: 1;
+    }
+
+    .submit-btn span {
+        position: relative;
+        z-index: 1;
+    }
+
+    @media (max-width: 768px) {
+        .contact-modal-container {
+            grid-template-columns: 1fr;
+        }
+
+        .contact-form-side .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock extra_css %}
+
+{% block title %}Our Services | Flyway India Pvt Ltd{% endblock %}
+{% block content %}
+<!-- Page Hero -->
+<section class="service-hero" id="serviceHero">
+    <div class="hs-bg"></div>
+    <div class="hs-overlay"></div>
+    <div class="hs-content">
+        <div class="container">
+            <div class="service-hero-grid">
+
+                <!-- LEFT: Text -->
+                <div class="service-hero-text">
+                    <div class="hs-tag"><i class="fas fa-concierge-bell"></i> Travel Solutions</div>
+                    <h1>Explore Our Premium <span>Services</span></h1>
+                    <p class="hero-subtitle">
+                        From flight bookings to visa assistance, we provide comprehensive travel solutions tailored to
+                        your needs.
+                    </p>
+                    <div class="hs-btns">
+                        <a href="#services-grid" class="btn-primary-custom">What We Offer</a>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Visual -->
+                <div class="service-hero-visual">
+                    <div class="service-hero-img-wrap">
+                        <img src="{% static 'images/services/hero-1.1.png' %}"
+                            alt="Flyway India Premium Services">
+                    </div>
+                    <div class="service-hero-stat">
+                        <div class="service-hero-stat-icon">
+                            <i class="fas fa-award"></i>
+                        </div>
+                        <div class="service-hero-stat-text">
+                            <span>15+ Years</span>
+                            <p>Travel Expertise</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Services Grid Section -->
+<section class="section-padding" id="services-grid">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title" data-aos="fade-up">What We Offer</h2>
+            <div class="title-underline" data-aos="fade-up"></div>
+            <p class="section-subtitle" data-aos="fade-up">Hover over a service to see detailed features.</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Service 1: Flight Booking -->
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="service-card-container">
+                    <div class="service-card-inner show-front">
+                        <div class="service-card-front">
+                            <div class="service-icon-lg"><i class="fas fa-plane"></i></div>
+                            <h3>Flight Booking</h3>
+                            <p>Domestic and international flight reservations with best price guarantee.</p>
+                            <span class="service-price-tag">Best Fares Guaranteed</span>
+                        </div>
+                        <div class="service-card-back">
+                            <h4>Flight Services</h4>
+                            <ul class="service-features-list">
+                                <li><i class="fas fa-check"></i> All Major Airlines</li>
+                                <li><i class="fas fa-check"></i> Flexible Date Search</li>
+                                <li><i class="fas fa-check"></i> Instant Confirmation</li>
+                                <li><i class="fas fa-check"></i> 24/7 Support</li>
+                                <li><i class="fas fa-check"></i> Corporate Discounts</li>
+                            </ul>
+                            <a href="{% url 'flight_booking' %}" class="btn-gold-solid">Book a Flight</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service 2: Hotel Reservations -->
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="service-card-container">
+                    <div class="service-card-inner show-front">
+                        <div class="service-card-front">
+                            <div class="service-icon-lg"><i class="fas fa-hotel"></i></div>
+                            <h3>Hotel Reservations</h3>
+                            <p>From budget stays to luxury suites, we have accommodations worldwide.</p>
+                            <span class="service-price-tag">Up to 30% Off</span>
+                        </div>
+                        <div class="service-card-back">
+                            <h4>Hotel Services</h4>
+                            <ul class="service-features-list">
+                                <li><i class="fas fa-check"></i> Global Network</li>
+                                <li><i class="fas fa-check"></i> Exclusive Rates</li>
+                                <li><i class="fas fa-check"></i> Free Cancellation</li>
+                                <li><i class="fas fa-check"></i> Verified Reviews</li>
+                                <li><i class="fas fa-check"></i> Personalized Rooms</li>
+                            </ul>
+                            <a href="{% url 'hotel_reservations' %}" class="btn-gold-solid">Find a Hotel</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service 3: Holiday Packages -->
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="service-card-container">
+                    <div class="service-card-inner show-front">
+                        <div class="service-card-front">
+                            <div class="service-icon-lg"><i class="fas fa-umbrella-beach"></i></div>
+                            <h3>Holiday Packages</h3>
+                            <p>Curated itineraries for families, couples, and solo travelers.</p>
+                            <span class="service-price-tag">Customizable Trips</span>
+                        </div>
+                        <div class="service-card-back">
+                            <h4>Holiday Services</h4>
+                            <ul class="service-features-list">
+                                <li><i class="fas fa-check"></i> Tailor-made Plans</li>
+                                <li><i class="fas fa-check"></i> Guided Tours</li>
+                                <li><i class="fas fa-check"></i> Visa Included</li>
+                                <li><i class="fas fa-check"></i> Travel Insurance</li>
+                                <li><i class="fas fa-check"></i> 24/7 Tour Manager</li>
+                            </ul>
+                            <a href="{% url 'holiday_packages' %}" class="btn-gold-solid">Explore Packages</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service 4: Visa Assistance -->
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="service-card-container">
+                    <div class="service-card-inner show-front">
+                        <div class="service-card-front">
+                            <div class="service-icon-lg"><i class="fas fa-passport"></i></div>
+                            <h3>Visa Assistance</h3>
+                            <p>Hassle-free visa processing for all major destinations.</p>
+                            <span class="service-price-tag">98% Success Rate</span>
+                        </div>
+                        <div class="service-card-back">
+                            <h4>Visa Services</h4>
+                            <ul class="service-features-list">
+                                <li><i class="fas fa-check"></i> Document Check</li>
+                                <li><i class="fas fa-check"></i> Appointment Booking</li>
+                                <li><i class="fas fa-check"></i> Application Filing</li>
+                                <li><i class="fas fa-check"></i> Interview Prep</li>
+                                <li><i class="fas fa-check"></i> Urgent Processing</li>
+                            </ul>
+                            <a href="{% url 'visa_assistance' %}" class="btn-gold-solid">Apply Now</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service 5: Cargo Logistics -->
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="500">
+                <div class="service-card-container">
+                    <div class="service-card-inner show-front">
+                        <div class="service-card-front">
+                            <div class="service-icon-lg"><i class="fas fa-box"></i></div>
+                            <h3>Cargo Logistics</h3>
+                            <p>Fast and secure air freight solutions for businesses and individuals.</p>
+                            <span class="service-price-tag">Express Delivery</span>
+                        </div>
+                        <div class="service-card-back">
+                            <h4>Cargo Services</h4>
+                            <ul class="service-features-list">
+                                <li><i class="fas fa-check"></i> Door-to-Door</li>
+                                <li><i class="fas fa-check"></i> Live Tracking</li>
+                                <li><i class="fas fa-check"></i> Insurance Cover</li>
+                                <li><i class="fas fa-check"></i> Customs Clearance</li>
+                                <li><i class="fas fa-check"></i> Dangerous Goods</li>
+                            </ul>
+                            <a href="{% url 'cargo_logistics' %}" class="btn-gold-solid">Get Quote</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service 6: Charter Services -->
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="600">
+                <div class="service-card-container">
+                    <div class="service-card-inner show-front">
+                        <div class="service-card-front">
+                            <div class="service-icon-lg"><i class="fas fa-helicopter"></i></div>
+                            <h3>Charter Services</h3>
+                            <p>Private jets and helicopters for business, leisure, or emergencies.</p>
+                            <span class="service-price-tag">Premium Experience</span>
+                        </div>
+                        <div class="service-card-back">
+                            <h4>Charter Services</h4>
+                            <ul class="service-features-list">
+                                <li><i class="fas fa-check"></i> Private Jets</li>
+                                <li><i class="fas fa-check"></i> Helicopter Rides</li>
+                                <li><i class="fas fa-check"></i> Medical Evacuation</li>
+                                <li><i class="fas fa-check"></i> Custom Routes</li>
+                                <li><i class="fas fa-check"></i> VIP Handling</li>
+                            </ul>
+                            <a href="{% url 'charter_services' %}" class="btn-gold-solid">Charter Now</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="process-section-bg section-padding">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title" data-aos="fade-up">How It Works</h2>
+            <div class="title-underline" data-aos="fade-up"></div>
+            <p class="section-subtitle" data-aos="fade-up">Booking your travel is simple with Flyway India.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="process-step">
+                    <div class="process-icon"><i class="fas fa-comment-dots"></i></div>
+                    <h4>Tell Us Your Plan</h4>
+                    <p>Fill out our form or call us with your travel dates and preferences.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="process-step">
+                    <div class="process-icon"><i class="fas fa-search-dollar"></i></div>
+                    <h4>Get Best Quotes</h4>
+                    <p>Our experts curate the best flight and hotel options within your budget.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="process-step">
+                    <div class="process-icon"><i class="fas fa-credit-card"></i></div>
+                    <h4>Secure Payment</h4>
+                    <p>Pay securely online or at our office. EMI options available.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="process-step">
+                    <div class="process-icon"><i class="fas fa-plane-departure"></i></div>
+                    <h4>Fly Away</h4>
+                    <p>Receive your tickets instantly. Enjoy your trip with 24/7 support.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Modal -->
+<div class="contact-modal-overlay" id="contactModalOverlay">
+    <div class="contact-modal-content">
+        <button class="modal-close-btn" id="modalCloseBtn" onclick="closeContactModal()" aria-label="Close modal">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="contact-modal-container">
+            <!-- Left Side - Contact Details -->
+            <div class="contact-details-side">
+                <h3>Get in Touch</h3>
+                <p>Have questions about our corporate or custom travel services? We're here to help! Reach out to us
+                    through any of the following methods.</p>
+
+                <div class="contact-detail-item">
+                    <div class="contact-detail-icon"><i class="fas fa-phone"></i></div>
+                    <div class="contact-detail-text">
+                        <h5>Phone</h5>
+                        <p>+91 (123) 456-7890<br>+91 (123) 456-7891</p>
+                    </div>
+                </div>
+
+                <div class="contact-detail-item">
+                    <div class="contact-detail-icon"><i class="fas fa-envelope"></i></div>
+                    <div class="contact-detail-text">
+                        <h5>Email</h5>
+                        <p>info@flyway.in<br>support@flyway.in</p>
+                    </div>
+                </div>
+
+                <div class="contact-detail-item">
+                    <div class="contact-detail-icon"><i class="fas fa-map-marker-alt"></i></div>
+                    <div class="contact-detail-text">
+                        <h5>Address</h5>
+                        <p>Flyway India Pvt Ltd<br>New Delhi, India</p>
+                    </div>
+                </div>
+
+                <div class="contact-detail-item">
+                    <div class="contact-detail-icon"><i class="fas fa-clock"></i></div>
+                    <div class="contact-detail-text">
+                        <h5>Working Hours</h5>
+                        <p>Mon - Fri: 9:00 AM - 6:00 PM<br>Sat - Sun: 10:00 AM - 4:00 PM</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side - Contact Form -->
+            <div class="contact-form-side">
+                <h4>Send us a Message</h4>
+                <p>Fill out the form and our team will get back to you shortly</p>
+
+                <form action="{% url 'service_submit_enquiry' %}" method="post" id="contactForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fullName">Full Name *</label>
+                            <input type="text" id="fullName" name="fullName" required placeholder="Your full name">
+                        </div>
+                        <div class="form-group">
+                            <label for="subject">Subject / Service Type *</label>
+                            <input type="text" id="subject" name="subject" value="Corporate Services" readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input type="email" id="email" name="email" required placeholder="your@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number *</label>
+                            <input type="tel" id="phone" name="phone" required placeholder="+91 xxxxx xxxxx">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message">Message / Request Details *</label>
+                        <textarea id="message" name="message" required
+                            placeholder="Tell us about your requirements, including pricing expectations or budget."></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-paper-plane"></i> <span>Send Message</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        try {
+            // Hero Animation Trigger
+            var serviceHero = document.getElementById('serviceHero');
+            if (serviceHero) {
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        serviceHero.classList.add('hero-loaded');
+                    });
+                });
+            }
+
+            // Contact Modal Logic
+            const contactModal = document.getElementById('contactModalOverlay');
+            const closeBtn = document.getElementById('modalCloseBtn');
+            const contactForm = document.getElementById('contactForm');
+
+            window.openContactModal = function () {
+                if (contactModal) {
+                    contactModal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
+            };
+
+            window.closeContactModal = function () {
+                if (contactModal) {
+                    contactModal.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            };
+
+            if (closeBtn) {
+                closeBtn.addEventListener('click', closeContactModal);
+            }
+
+            if (contactModal) {
+                contactModal.addEventListener('click', function (evt) {
+                    if (evt.target === contactModal) closeContactModal();
+                });
+            }
+
+            if (contactForm) {
+                contactForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    alert('Thank you for your inquiry! We will contact you shortly.');
+                    contactForm.reset();
+                    closeContactModal();
+                });
+            }
+
+            // Init AOS
+            AOS.init({ duration: 800, easing: 'ease-in-out', once: true });
+
+        } catch (error) {
+            console.debug("Services page behaviour was skipped.", error);
+        }
+    });
+</script>
+{% endblock extra_js %}

@@ -1,0 +1,783 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --flyway-navy: #1a2b4a;
+        --flyway-navy-dark: #0f1a2e;
+        --flyway-gold: #c9a227;
+        --flyway-gold-light: #e5c158;
+        --flyway-bg-light: #f4f6fa;
+        --flyway-text-main: #2c3e50;
+        --flyway-text-muted: #6c757d;
+    }
+
+    /* ==============================
+       SERVICE HERO — Split Left/Right
+       ============================== */
+    /* ==============================
+       SERVICE HERO — Split Left/Right
+       ============================== */
+    .service-hero {
+        position: relative;
+        min-height: 90vh;
+        min-height: 90dvh;
+        overflow: hidden;
+        background: var(--flyway-navy-dark);
+        display: flex;
+        align-items: center;
+    }
+
+    .service-hero .hs-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url("{% static 'images/legal/hero-1.png' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        transform: scale(1.08);
+        transition: transform 8s ease-out;
+        z-index: 0;
+    }
+
+    .service-hero.hero-loaded .hs-bg {
+        transform: scale(1);
+    }
+
+    .service-hero .hs-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, rgba(10, 17, 32, 0.97) 0%, rgba(15, 26, 46, 0.88) 55%, rgba(15, 26, 46, 0.55) 100%);
+        z-index: 1;
+    }
+
+    .service-hero .hs-overlay::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -80px;
+        width: 450px;
+        height: 450px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.12);
+        animation: floatRing 14s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .service-hero .hs-overlay::after {
+        content: '';
+        position: absolute;
+        bottom: -90px;
+        left: -70px;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.08);
+        animation: floatRing 11s ease-in-out infinite reverse;
+        pointer-events: none;
+    }
+
+    @keyframes floatRing {
+
+        0%,
+        100% {
+            transform: translateY(0) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-25px) rotate(6deg);
+        }
+    }
+
+    .service-hero .hs-content {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        padding-top: 100px;
+        padding-bottom: 50px;
+    }
+
+    .service-hero-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+        align-items: center;
+    }
+
+    .service-hero-text>* {
+        opacity: 0;
+        transform: translateY(22px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .service-hero.hero-loaded .service-hero-text>*:nth-child(1) {
+        transition-delay: 0.15s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .service-hero.hero-loaded .service-hero-text>*:nth-child(2) {
+        transition-delay: 0.30s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .service-hero.hero-loaded .service-hero-text>*:nth-child(3) {
+        transition-delay: 0.45s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .service-hero.hero-loaded .service-hero-text>*:nth-child(4) {
+        transition-delay: 0.60s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .service-hero .hs-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: transparent;
+        border: 1px solid rgba(201, 162, 39, 0.5);
+        color: var(--flyway-gold-light) !important;
+        padding: 8px 20px;
+        border-radius: 2px;
+        font-size: clamp(0.72rem, 1.8vw, 0.78rem);
+        font-weight: 600;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        margin-bottom: 1.2rem;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .service-hero h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2.2rem, 5vw, 3.8rem);
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.15;
+        letter-spacing: -0.5px;
+        margin-bottom: 1.2rem;
+    }
+
+    .service-hero h1 span {
+        background: linear-gradient(135deg, var(--flyway-gold-light) 0%, var(--flyway-gold) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .service-hero .hero-subtitle {
+        font-size: clamp(0.95rem, 2vw, 1.15rem);
+        color: rgba(255, 255, 255, 0.78);
+        line-height: 1.7;
+        max-width: 500px;
+        margin-bottom: 1.8rem;
+    }
+
+    .service-hero .breadcrumb-nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.45);
+        margin-top: 1.5rem;
+        letter-spacing: 0.5px;
+    }
+
+    .service-hero .breadcrumb-nav a {
+        color: var(--flyway-gold-light);
+        text-decoration: none;
+    }
+
+    .service-hero-visual {
+        position: relative;
+        opacity: 0;
+        transform: translateX(30px);
+        transition: opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s;
+    }
+
+    .service-hero.hero-loaded .service-hero-visual {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .service-hero-img-wrap {
+        position: relative;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(201, 162, 39, 0.2);
+    }
+
+    .service-hero-img-wrap img {
+        width: 100%;
+        height: 440px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .service-hero-img-wrap::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        z-index: 2;
+    }
+
+    .service-hero-stat {
+        position: absolute;
+        bottom: -20px;
+        left: -20px;
+        background: rgba(15, 26, 46, 0.92);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        border-radius: 4px;
+        padding: 16px 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 4;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .service-hero-stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold-light);
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .service-hero-stat-text span {
+        display: block;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--flyway-gold-light);
+        line-height: 1;
+    }
+
+    .service-hero-stat-text p {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin: 3px 0 0;
+    }
+
+    @media (max-width: 991.98px) {
+        .service-hero {
+            min-height: auto;
+            height: auto;
+            padding: 40px 0 50px;
+        }
+
+        .service-hero .hs-content {
+            padding-top: 40px;
+            padding-bottom: 30px;
+        }
+
+        .service-hero-grid {
+            grid-template-columns: 1fr;
+            gap: 36px;
+        }
+
+        .service-hero-visual {
+            order: 2;
+        }
+
+        .service-hero-text {
+            order: 1;
+        }
+
+        .service-hero-img-wrap img {
+            height: 300px;
+        }
+
+        .service-hero-stat {
+            bottom: -16px;
+            left: 10px;
+            padding: 12px 16px;
+        }
+
+        .policy-section {
+            padding: 28px 20px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .service-hero {
+            padding: 20px 0 35px;
+        }
+
+        .service-hero-img-wrap img {
+            height: 240px;
+        }
+
+        .doc-card {
+            padding: 24px 18px;
+        }
+
+        .legal-info-item {
+            padding: 14px 12px;
+        }
+
+        .policy-section {
+            padding: 20px 16px;
+        }
+    }
+
+    /* ==============================
+       STANDARD PAGE ELEMENTS
+       ============================== */
+    .section-padding {
+        padding: 90px 0;
+    }
+
+    .section-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2.8rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 0.8rem;
+        line-height: 1.2;
+    }
+
+    .title-underline {
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        margin: 1rem auto 1.5rem;
+        border-radius: 2px;
+    }
+
+    .title-underline-left {
+        margin-left: 0;
+    }
+
+    .section-sub {
+        color: var(--flyway-text-muted);
+        max-width: 620px;
+        margin: 0 auto 2.5rem;
+        line-height: 1.6;
+    }
+
+
+    /* ==============================
+       DOC CARDS
+       ============================== */
+    .doc-card {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        padding: 36px 28px;
+        text-align: left;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        text-decoration: none;
+    }
+
+    .doc-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+    }
+
+    .doc-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .doc-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 45px rgba(10, 17, 32, 0.07);
+        border-color: var(--flyway-gold);
+    }
+
+    .doc-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        background: transparent;
+        color: var(--flyway-navy);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        margin: 0 auto 22px;
+        transition: all 0.4s ease;
+    }
+
+    .doc-card:hover .doc-icon {
+        background: var(--flyway-navy-dark);
+        color: var(--flyway-gold-light);
+        border-color: var(--flyway-navy-dark);
+    }
+
+    .doc-card h4 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 10px;
+        text-align: center;
+    }
+
+    .doc-card p {
+        color: var(--flyway-text-muted);
+        font-size: 0.95rem;
+        line-height: 1.65;
+        margin: 0 0 18px 0;
+        flex-grow: 1;
+        text-align: center;
+    }
+
+    .doc-link {
+        color: var(--flyway-gold);
+        font-weight: 700;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-top: auto;
+        text-align: center;
+        display: block;
+    }
+
+    /* ==============================
+       INFO STRIP
+       (Note: renamed .info-item -> .legal-info-item below.
+       The old name collided with the global .info-item class
+       used inside base.html's top utility bar, which was
+       inflating that bar's height on this page only and
+       pushing the fixed navbar out of alignment underneath it.)
+       ============================== */
+    .info-strip {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        padding: 10px;
+    }
+
+    .legal-info-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 20px;
+        border-bottom: 1px solid rgba(26, 43, 74, 0.06);
+        transition: all 0.3s ease;
+    }
+
+    .legal-info-item:last-child {
+        border-bottom: none;
+    }
+
+    .legal-info-item:hover {
+        background: var(--flyway-bg-light);
+    }
+
+    .info-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold);
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .info-text {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .info-text strong {
+        color: var(--flyway-navy);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-text span {
+        color: var(--flyway-text-muted);
+        font-size: 0.95rem;
+        margin-top: 2px;
+    }
+
+    /* ==============================
+       POLICY SECTIONS
+       ============================== */
+    .policy-section {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        padding: 40px;
+        margin-bottom: 24px;
+    }
+
+    .policy-section h2 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 8px;
+    }
+
+    .gold-line-left {
+        width: 60px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        margin: 0 0 20px 0;
+        border-radius: 2px;
+    }
+
+    .policy-section p {
+        color: var(--flyway-text-main);
+        margin-bottom: 16px;
+        line-height: 1.8;
+    }
+
+    .policy-section ul,
+    .policy-section ol {
+        color: var(--flyway-text-main);
+        padding-left: 20px;
+        margin-bottom: 16px;
+    }
+
+    .policy-section li {
+        margin-bottom: 8px;
+    }
+
+    .policy-section a {
+        color: var(--flyway-gold);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .policy-section a:hover {
+        text-decoration: underline;
+    }
+
+    .highlight-box {
+        background: rgba(201, 162, 39, 0.05);
+        border-left: 3px solid var(--flyway-gold);
+        border-radius: 2px;
+        padding: 20px;
+        margin: 20px 0;
+    }
+
+    .highlight-box p {
+        margin: 0;
+    }
+</style>
+{% endblock extra_css %}
+
+{% block title %}Legal Information | Flyway India Pvt Ltd{% endblock %}
+{% block content %}
+<!-- Page Hero -->
+<section class="service-hero" id="serviceHero">
+    <div class="hs-bg"></div>
+    <div class="hs-overlay"></div>
+    <div class="hs-content">
+        <div class="container">
+            <div class="service-hero-grid">
+                <!-- LEFT: Text -->
+                <div class="service-hero-text">
+                    <div class="hs-tag"><i class="fas fa-balance-scale"></i> Transparency &amp; Compliance</div>
+                    <h1>Legal <span>Information</span></h1>
+                    <p class="hero-subtitle">
+                        Company information, regulatory compliance, and all legal documentation for Flyway India Pvt
+                        Ltd.
+                    </p>
+                    <div class="breadcrumb-nav">
+                        <a href="{% url 'home' %}">Home</a>
+                        <span class="bc-sep"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i></span>
+                        <span
+                            style="color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 1px; font-size: 0.72rem; font-weight: 600;">Legal</span>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Visual -->
+                <div class="service-hero-visual">
+                    <div class="service-hero-img-wrap">
+                        <img src="{% static 'images/legal/hero-1.1.png' %}"
+                            alt="Legal Information">
+                    </div>
+                    <div class="service-hero-stat">
+                        <div class="service-hero-stat-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="service-hero-stat-text">
+                            <span>100% Compliant</span>
+                            <p>DGCA &amp; IATA Regulated</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Legal Documents Hub -->
+<section class="section-padding" style="background: var(--flyway-bg-light);">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <p
+                style="color: var(--flyway-gold); font-weight: 600; letter-spacing: 2px; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 0.5rem;">
+                All Documents</p>
+            <h2 class="section-title">Our Legal Documents</h2>
+            <div class="title-underline"></div>
+            <p class="section-sub">Everything you need to understand your rights, our obligations, and how we operate.
+            </p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="350">
+                <a href="{% url 'legal' %}" class="doc-card">
+                    <div class="doc-icon"><i class="fas fa-landmark"></i></div>
+                    <h4>Legal Information</h4>
+                    <p>Company registration, regulatory licences, and corporate compliance details.</p>
+                    <span class="doc-link">You're here <i class="fas fa-check ms-1"></i></span>
+                </a>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <a href="{% url 'privacy_policy' %}" class="doc-card">
+                    <div class="doc-icon"><i class="fas fa-user-shield"></i></div>
+                    <h4>Privacy Policy</h4>
+                    <p>How we collect, use, and protect your personal information across all our services.</p>
+                    <span class="doc-link">Read Policy <i class="fas fa-arrow-right ms-1"></i></span>
+                </a>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="150">
+                <a href="{% url 'terms_conditions' %}" class="doc-card">
+                    <div class="doc-icon"><i class="fas fa-file-contract"></i></div>
+                    <h4>Terms &amp; Conditions</h4>
+                    <p>The rules and guidelines governing the use of our website and travel services.</p>
+                    <span class="doc-link">Read Terms <i class="fas fa-arrow-right ms-1"></i></span>
+                </a>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <a href="{% url 'cancellation_refund' %}" class="doc-card">
+                    <div class="doc-icon"><i class="fas fa-undo-alt"></i></div>
+                    <h4>Cancellation &amp; Refund</h4>
+                    <p>Clear, fair policies for cancellations and refunds across flights, hotels, and packages.</p>
+                    <span class="doc-link">Read Policy <i class="fas fa-arrow-right ms-1"></i></span>
+                </a>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="250">
+                <a href="{% url 'disclaimer' %}" class="doc-card">
+                    <div class="doc-icon"><i class="fas fa-exclamation-circle"></i></div>
+                    <h4>Disclaimer</h4>
+                    <p>Important limitations and scope regarding the information and services provided by us.</p>
+                    <span class="doc-link">Read Disclaimer <i class="fas fa-arrow-right ms-1"></i></span>
+                </a>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <a href="{% url 'cookie_policy' %}" class="doc-card">
+                    <div class="doc-icon"><i class="fas fa-cookie-bite"></i></div>
+                    <h4>Cookie Policy</h4>
+                    <p>How we use cookies and tracking technologies, and how you can manage your preferences.</p>
+                    <span class="doc-link">Read Policy <i class="fas fa-arrow-right ms-1"></i></span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Company Information -->
+<section class="section-padding">
+    <div class="container">
+        <div class="row g-5 align-items-start">
+            <div class="col-lg-5" data-aos="fade-right">
+                <p
+                    style="color: var(--flyway-gold); font-weight: 600; letter-spacing: 2px; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 0.5rem;">
+                    Company Details</p>
+                <h2 class="section-title" style="text-align: left;">About the Company</h2>
+                <div class="title-underline title-underline-left"></div>
+                <p>Flyway India Pvt Ltd is a registered travel and aviation services company incorporated in India, with
+                    a commitment to lawful, transparent, and ethical business operations in the travel industry.</p>
+                <p>We are bound by Indian company law, IATA regulations, DGCA guidelines, and applicable consumer
+                    protection legislation. Our operations are governed by comprehensive internal policies that
+                    prioritise client safety, data protection, and regulatory compliance.</p>
+            </div>
+            <div class="col-lg-7" data-aos="fade-left">
+                <div class="info-strip">
+                    <div class="legal-info-item">
+                        <div class="info-icon"><i class="fas fa-building"></i></div>
+                        <div class="info-text"><strong>Registered Name</strong><span>Flyway India Private Limited</span>
+                        </div>
+                    </div>
+                    <div class="legal-info-item">
+                        <div class="info-icon"><i class="fas fa-id-card"></i></div>
+                        <div class="info-text"><strong>CIN</strong><span>U63040KA2009PTC051234</span></div>
+                    </div>
+                    <div class="legal-info-item">
+                        <div class="info-icon"><i class="fas fa-calendar-alt"></i></div>
+                        <div class="info-text"><strong>Date of Incorporation</strong><span>March 15, 2009</span></div>
+                    </div>
+                    <div class="legal-info-item">
+                        <div class="info-icon"><i class="fas fa-map-marker-alt"></i></div>
+                        <div class="info-text"><strong>Registered Office</strong><span>123 Aviation Tower, Indiranagar,
+                                Bangalore, Karnataka — 560038, India</span></div>
+                    </div>
+                    <div class="legal-info-item">
+                        <div class="info-icon"><i class="fas fa-receipt"></i></div>
+                        <div class="info-text"><strong>GST Identification Number</strong><span>29AABCF1234A1Z5</span>
+                        </div>
+                    </div>
+                    <div class="legal-info-item">
+                        <div class="info-icon"><i class="fas fa-envelope"></i></div>
+                        <div class="info-text"><strong>Legal / Compliance
+                                Contact</strong><span>legal@flywayindia.com</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        try {
+            var serviceHero = document.getElementById('serviceHero');
+            if (serviceHero) {
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        serviceHero.classList.add('hero-loaded');
+                    });
+                });
+            }
+            AOS.init({ duration: 800, easing: 'ease-in-out', once: true });
+        } catch (error) {
+            console.debug("Legal page behaviour was skipped.", error);
+        }
+    });
+</script>
+{% endblock extra_js %}

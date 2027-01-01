@@ -1,0 +1,40 @@
+{% extends 'emails/base_email.html' %}
+{% block email_title %}New Case Assigned: #{{ enquiry.enquiry_number }}{% endblock %}
+{% block email_content %}
+    <div class="badge badge-success">New Assignment</div>
+    <h1 class="email-title">A new case has been assigned to you</h1>
+    <p>Hello {{ assigned_employee.user.get_full_name|default:assigned_employee.user.username }},</p>
+    <p>An inbound client enquiry has been assigned to your workspace queue{% if assigned_by %} by <strong>{{ assigned_by.get_full_name|default:assigned_by.username }}</strong>{% endif %}.</p>
+    <div class="info-box">
+        <div class="info-row">
+            <span class="info-label">Enquiry Ref</span>
+            <span class="info-value" style="color: #fbbf24; font-family: monospace;">{{ enquiry.enquiry_number }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Client Name</span>
+            <span class="info-value">{{ enquiry.full_name }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Client Email</span>
+            <span class="info-value">{{ enquiry.email }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Client Phone</span>
+            <span class="info-value">{{ enquiry.phone }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Priority</span>
+            <span class="info-value" style="color: #f59e0b; font-weight: 700;">{{ enquiry.get_priority_display|upper }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Service Request</span>
+            <span class="info-value">{{ enquiry.related_service|default:enquiry.subject }}</span>
+        </div>
+    </div>
+    <p>
+        <strong>Client Requirement:</strong>
+        <br>
+        <span style="color: #e2e8f0; font-style: italic;">{{ enquiry.message|truncatewords:40 }}</span>
+    </p>
+    <a href="{{ action_url }}" class="cta-button">Open Case Workspace</a>
+{% endblock %}

@@ -1,0 +1,547 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}404 - Page Not Found | Flyway India{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* =========================================================
+       FLYWAY INDIA - 404 PAGE STYLES
+       Matches base.html luxury design with full device responsiveness
+       ========================================================= */
+
+    :root {
+        --flyway-navy: #1a2b4a;
+        --flyway-navy-dark: #0f1a2e;
+        --flyway-gold: #c9a227;
+        --flyway-gold-light: #e5c158;
+        --flyway-gold-glow: rgba(201, 162, 39, 0.25);
+        --flyway-bg-light: #f4f6fa;
+        --flyway-text-main: #2c3e50;
+        --flyway-text-muted: #6c757d;
+    }
+
+
+    /* ==============================
+       404 HERO — Split Left/Right
+       ============================== */
+    .hero-404 {
+        position: relative;
+        min-height: 92vh;
+        min-height: 92dvh;
+        overflow: hidden;
+        background: var(--flyway-navy-dark);
+        display: flex;
+        align-items: center;
+    }
+
+    .hero-404 .hs-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url("{% static 'images/home/hero-1.png' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        transform: scale(1.08);
+        transition: transform 8s ease-out;
+        z-index: 0;
+    }
+
+    .hero-404.hero-loaded .hs-bg {
+        transform: scale(1);
+    }
+
+    .hero-404 .hs-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg,
+                rgba(10, 17, 32, 0.97) 0%,
+                rgba(15, 26, 46, 0.88) 55%,
+                rgba(15, 26, 46, 0.55) 100%);
+        z-index: 1;
+    }
+
+    .hero-404 .hs-overlay::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -80px;
+        width: 450px;
+        height: 450px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.12);
+        animation: floatRing 14s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .hero-404 .hs-overlay::after {
+        content: '';
+        position: absolute;
+        bottom: -90px;
+        left: -70px;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.08);
+        animation: floatRing 11s ease-in-out infinite reverse;
+        pointer-events: none;
+    }
+
+    @keyframes floatRing {
+
+        0%,
+        100% {
+            transform: translateY(0) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-25px) rotate(6deg);
+        }
+    }
+
+    .hero-404 .hs-content {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        padding-top: 100px;
+        padding-bottom: 60px;
+    }
+
+    /* split grid */
+    .hero-404-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+        align-items: center;
+    }
+
+    /* Staggered entrance — applied to left-col children */
+    .hero-404-text>* {
+        opacity: 0;
+        transform: translateY(22px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .hero-404.hero-loaded .hero-404-text>*:nth-child(1) {
+        transition-delay: 0.15s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .hero-404.hero-loaded .hero-404-text>*:nth-child(2) {
+        transition-delay: 0.30s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .hero-404.hero-loaded .hero-404-text>*:nth-child(3) {
+        transition-delay: 0.45s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .hero-404.hero-loaded .hero-404-text>*:nth-child(4) {
+        transition-delay: 0.60s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .error-code-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(201, 162, 39, 0.12);
+        border: 1px solid rgba(201, 162, 39, 0.4);
+        color: var(--flyway-gold-light);
+        padding: 8px 22px;
+        border-radius: 50px;
+        font-size: clamp(0.72rem, 1.8vw, 0.82rem);
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 1.2rem;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 0 20px rgba(201, 162, 39, 0.15);
+    }
+
+    .error-code-badge i {
+        color: var(--flyway-gold-light);
+        font-size: 0.85rem;
+    }
+
+    .error-giant-text {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(4rem, 12vw, 9.5rem);
+        font-weight: 700;
+        line-height: 0.88;
+        margin-bottom: 0.6rem;
+        background: linear-gradient(135deg, #ffffff 0%, var(--flyway-gold-light) 50%, var(--flyway-gold) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -2px;
+    }
+
+    .hero-404 h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(1.7rem, 3.5vw, 2.8rem);
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 1.2rem;
+        letter-spacing: -0.5px;
+        line-height: 1.2;
+    }
+
+    .hero-404 h1 span {
+        color: var(--flyway-gold-light);
+    }
+
+    .hero-404 .hero-desc {
+        font-size: clamp(0.92rem, 2vw, 1.08rem);
+        color: rgba(255, 255, 255, 0.78);
+        max-width: 480px;
+        margin-bottom: 2.2rem;
+        line-height: 1.7;
+    }
+
+    .hero-404 .hs-btns {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .hero-404 .hs-btns .btn-primary-custom {
+        position: relative;
+        overflow: hidden;
+        background: transparent;
+        border: 1.5px solid var(--flyway-gold);
+        color: var(--flyway-gold-light);
+        padding: 13px 30px;
+        border-radius: 2px;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        transition: all 0.4s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        z-index: 1;
+        min-height: 44px;
+    }
+
+    .hero-404 .hs-btns .btn-primary-custom::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--flyway-gold);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: -1;
+    }
+
+    .hero-404 .hs-btns .btn-primary-custom:hover::before {
+        transform: scaleX(1);
+    }
+
+    .hero-404 .hs-btns .btn-primary-custom:hover {
+        color: var(--flyway-navy-dark);
+        transform: translateY(-2px);
+    }
+
+    .hero-404 .hs-btns .btn-outline-gold {
+        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        color: rgba(255, 255, 255, 0.9);
+        padding: 13px 30px;
+        border-radius: 2px;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        transition: all 0.35s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        min-height: 44px;
+    }
+
+    .hero-404 .hs-btns .btn-outline-gold:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.7);
+        color: #ffffff;
+        transform: translateY(-2px);
+    }
+
+    /* ---- RIGHT visual card ---- */
+    .hero-404-visual {
+        position: relative;
+        opacity: 0;
+        transform: translateX(30px);
+        transition: opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s;
+    }
+
+    .hero-404.hero-loaded .hero-404-visual {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .hero-404-img-wrap {
+        position: relative;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+        border: 1px solid rgba(201, 162, 39, 0.2);
+    }
+
+    .hero-404-img-wrap img {
+        width: 100%;
+        height: 440px;
+        object-fit: cover;
+        display: block;
+        filter: brightness(0.85) saturate(0.8);
+    }
+
+    .hero-404-img-wrap::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        z-index: 2;
+    }
+
+    .hero-404-overlay-card {
+        position: absolute;
+        bottom: -20px;
+        left: -20px;
+        background: rgba(10, 17, 32, 0.92);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(201, 162, 39, 0.28);
+        border-radius: 4px;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 4;
+        box-shadow: 0 10px 36px rgba(0, 0, 0, 0.4);
+    }
+
+    .hero-404-oc-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold-light);
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .hero-404-oc-text span {
+        display: block;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--flyway-gold-light);
+        line-height: 1;
+    }
+
+    .hero-404-oc-text p {
+        font-size: 0.72rem;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin: 3px 0 0;
+    }
+
+    /* Quick Destinations Section */
+    .destinations-reroute {
+        background: linear-gradient(180deg, #ffffff 0%, var(--flyway-bg-light) 100%);
+        padding: 80px 0;
+        position: relative;
+    }
+
+    .section-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(1.8rem, 4vw, 2.5rem);
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 0.6rem;
+    }
+
+
+    /* =========================================================
+       MEDIA QUERIES (404 Page Devices)
+       ========================================================= */
+
+    @media (max-width: 991.98px) {
+        .hero-404 {
+            min-height: auto;
+            padding: 40px 0 60px;
+        }
+
+        .hero-404 .hs-content {
+            padding-top: 50px;
+            padding-bottom: 30px;
+        }
+
+        .hero-404-grid {
+            grid-template-columns: 1fr;
+            gap: 36px;
+        }
+
+        .hero-404-visual {
+            transform: translateY(20px);
+        }
+
+        .hero-404-img-wrap img {
+            height: 280px;
+        }
+
+        .hero-404-overlay-card {
+            left: 10px;
+            bottom: -16px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .hero-404 {
+            padding: 20px 0 40px;
+        }
+
+        .error-giant-text {
+            line-height: 0.9;
+            letter-spacing: -1px;
+        }
+
+        .hero-404 .hs-btns {
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .hero-404 .hs-btns .btn-primary-custom,
+        .hero-404 .hs-btns .btn-outline-gold {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .hero-404-img-wrap img {
+            height: 220px;
+        }
+
+        .hero-404-overlay-card {
+            padding: 10px 14px;
+            left: 8px;
+            bottom: -12px;
+        }
+
+        .hero-404-oc-icon {
+            width: 34px;
+            height: 34px;
+            font-size: 0.85rem;
+        }
+
+        .hero-404-oc-text span {
+            font-size: 1.1rem;
+        }
+    }
+
+    @media (max-width: 374.98px) {
+        .error-code-badge {
+            font-size: 0.68rem;
+            padding: 6px 16px;
+            letter-spacing: 1px;
+        }
+
+        .hero-404-overlay-card {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION — Split Left Text / Right Image -->
+<section class="hero-404" id="hero404">
+    <div class="hs-bg"></div>
+    <div class="hs-overlay"></div>
+
+    <div class="hs-content">
+        <div class="container">
+            <div class="hero-404-grid">
+
+                <!-- LEFT: Error Text -->
+                <div class="hero-404-text">
+                    <span class="error-code-badge">
+                        <i class="fas fa-compass fa-spin"></i> Navigation Reroute • Error 404
+                    </span>
+                    <div class="error-giant-text">404</div>
+                    <h1>You've Flown <span>Off Course</span></h1>
+                    <p class="hero-desc">
+                        The requested page or flight path is unavailable, has been relocated, or is no
+                        longer part of our live navigation directory. Let us help guide you back.
+                    </p>
+                    <div class="hs-btns">
+                        <a href="{% url 'home' %}" class="btn-primary-custom">
+                            <i class="fas fa-plane-arrival"></i> Return to Main Terminal
+                        </a>
+                        <a href="{% url 'contact' %}" class="btn-outline-gold">
+                            <i class="fas fa-headset"></i> Contact Flight Control
+                        </a>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Visual -->
+                <div class="hero-404-visual">
+                    <div class="hero-404-img-wrap">
+                        <img src="{% static 'images/home/about.png' %}" alt="404 — Flight path not found" loading="lazy">
+                    </div>
+                    <!-- floating info card -->
+                    <div class="hero-404-overlay-card">
+                        <div class="hero-404-oc-icon">
+                            <i class="fas fa-route"></i>
+                        </div>
+                        <div class="hero-404-oc-text">
+                            <span>Rerouting</span>
+                            <p>Flight Path Lost</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        try {
+            var hero404 = document.getElementById('hero404');
+            if (hero404) {
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        hero404.classList.add('hero-loaded');
+                    });
+                });
+            }
+        } catch (error) {
+            console.debug("404 animation skipped", error);
+        }
+    });
+</script>
+{% endblock extra_js %}

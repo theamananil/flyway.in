@@ -1,0 +1,1848 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    /* =========================================================
+       FLYWAY INDIA - HOME PAGE STYLES
+       Matches base.html glassmorphism + gold accent design with full device responsiveness
+       ========================================================= */
+
+    :root {
+        --flyway-navy: #1a2b4a;
+        --flyway-navy-dark: #0f1a2e;
+        --flyway-gold: #c9a227;
+        --flyway-gold-light: #e5c158;
+        --flyway-gold-glow: rgba(201, 162, 39, 0.25);
+        --flyway-bg-light: #f4f6fa;
+        --flyway-text-main: #2c3e50;
+        --flyway-text-muted: #6c757d;
+    }
+
+    /* General Layout */
+    .section-padding {
+        padding: 90px 0;
+    }
+
+    .section-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 0.8rem;
+        line-height: 1.2;
+    }
+
+    .section-subtitle {
+        color: var(--flyway-text-muted);
+        font-size: clamp(0.95rem, 2vw, 1.1rem);
+        max-width: 620px;
+        margin: 0 auto 2.5rem;
+        line-height: 1.6;
+    }
+
+    .title-underline {
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        margin: 1rem auto 1.5rem;
+        border-radius: 2px;
+    }
+
+    /* ==============================
+       HERO SECTION
+       ============================== */
+    .hero-section {
+        position: relative;
+        min-height: 90vh;
+        min-height: 90dvh;
+        overflow: hidden;
+        background: var(--flyway-navy-dark);
+    }
+
+    .hs-track {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-height: 90vh;
+        min-height: 90dvh;
+    }
+
+    /* Slide Background Image */
+    .hs-bg {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        transform: scale(1.08);
+        transition: transform 8s ease-out;
+    }
+
+    .hs-slide.active .hs-bg {
+        transform: scale(1);
+    }
+
+    .hs-slide-1 .hs-bg {
+        background-image: url("{% static 'images/home/hero-1.png' %}");
+    }
+
+    .hs-slide-2 .hs-bg {
+        background-image: url("{% static 'images/home/hero-2.1.png' %}");
+    }
+
+    .hs-slide-3 .hs-bg {
+        background-image: url("{% static 'images/home/hero-3.png' %}");
+    }
+
+    .hs-slide {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 1s ease;
+        display: flex;
+        align-items: center;
+        pointer-events: none;
+    }
+
+    .hs-slide.active {
+        opacity: 1;
+        pointer-events: auto;
+        z-index: 2;
+    }
+
+    .hs-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(160deg,
+                rgba(15, 26, 46, 0.88) 0%,
+                rgba(26, 43, 74, 0.65) 40%,
+                rgba(15, 26, 46, 0.92) 100%) !important;
+        z-index: 1;
+    }
+
+    /* Decorative floating shapes in hero */
+    .hs-overlay::before {
+        content: '';
+        position: absolute;
+        top: -120px;
+        right: -80px;
+        width: 400px;
+        height: 400px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.08);
+        animation: heroFloat 12s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .hs-overlay::after {
+        content: '';
+        position: absolute;
+        bottom: -80px;
+        left: -60px;
+        width: 280px;
+        height: 280px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.06);
+        animation: heroFloat 10s ease-in-out infinite reverse;
+        pointer-events: none;
+    }
+
+    @keyframes heroFloat {
+
+        0%,
+        100% {
+            transform: translateY(0) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-30px) rotate(5deg);
+        }
+    }
+
+    .hs-content {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        padding-top: 100px;
+        padding-bottom: 70px;
+    }
+
+    /* ==============================
+       INDEX HERO SLIDE SPLIT GRID
+       ============================== */
+    .index-hero-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+        align-items: center;
+    }
+
+    .index-hero-image {
+        position: relative;
+    }
+
+    .index-hero-img-wrap {
+        position: relative;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(201, 162, 39, 0.25);
+    }
+
+    .index-hero-img-wrap img {
+        width: 100%;
+        height: 440px;
+        object-fit: cover;
+        display: block;
+        transition: transform 8s ease-out;
+        transform: scale(1.06);
+    }
+
+    .hs-slide.active .index-hero-img-wrap img {
+        transform: scale(1);
+    }
+
+    .index-hero-img-wrap::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        z-index: 2;
+    }
+
+    .index-hero-stat {
+        position: absolute;
+        bottom: -20px;
+        left: -20px;
+        background: rgba(15, 26, 46, 0.92);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        border-radius: 4px;
+        padding: 16px 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 4;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .index-hero-stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold-light);
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .index-hero-stat-text span {
+        display: block;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--flyway-gold-light);
+        line-height: 1;
+    }
+
+    .index-hero-stat-text p {
+        font-size: 0.73rem;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin: 3px 0 0;
+    }
+
+    /* Slide content entrance animations */
+    .hs-content>.container>* {
+        opacity: 0;
+        transform: translateY(25px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .hs-slide.active .hs-content>.container>*:nth-child(1) {
+        transition-delay: 0.15s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .hs-slide.active .hs-content>.container>*:nth-child(2) {
+        transition-delay: 0.35s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .hs-slide.active .hs-content>.container>*:nth-child(3) {
+        transition-delay: 0.55s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .hs-slide.active .hs-content>.container>*:nth-child(4) {
+        transition-delay: 0.75s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .hs-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: transparent;
+        border: 1px solid rgba(201, 162, 39, 0.5);
+        color: var(--flyway-gold-light) !important;
+        padding: 8px 20px;
+        border-radius: 2px;
+        font-size: clamp(0.72rem, 1.8vw, 0.78rem);
+        font-weight: 600;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        margin-bottom: 1.2rem;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .hs-tag i {
+        font-size: 0.75rem;
+    }
+
+    .hero-section h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2.2rem, 5vw, 3.8rem);
+        font-weight: 700;
+        line-height: 1.12;
+        color: #ffffff;
+        margin-bottom: 1.2rem;
+        letter-spacing: -0.5px;
+    }
+
+    .hero-section h1 span {
+        background: linear-gradient(135deg, var(--flyway-gold-light) 0%, var(--flyway-gold) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero-section p {
+        font-size: clamp(0.95rem, 2vw, 1.15rem);
+        color: rgba(255, 255, 255, 0.82);
+        max-width: 580px;
+        margin-bottom: 1.8rem;
+        line-height: 1.7;
+    }
+
+    .hs-btns {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .hs-btns .btn-primary-custom {
+        position: relative;
+        overflow: hidden;
+        background: transparent;
+        border: 1.5px solid var(--flyway-gold);
+        color: var(--flyway-gold-light);
+        padding: 14px 34px;
+        border-radius: 2px;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        transition: all 0.4s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        z-index: 1;
+        min-height: 44px;
+    }
+
+    .hs-btns .btn-primary-custom::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--flyway-gold);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: -1;
+    }
+
+    .hs-btns .btn-primary-custom:hover::before {
+        transform: scaleX(1);
+    }
+
+    .hs-btns .btn-primary-custom:hover {
+        color: var(--flyway-navy-dark);
+        transform: translateY(-2px);
+    }
+
+    .hs-btns .btn-outline-gold {
+        border: 1.5px solid rgba(255, 255, 255, 0.3);
+        color: rgba(255, 255, 255, 0.9);
+        padding: 14px 34px;
+        border-radius: 2px;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        transition: all 0.35s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        min-height: 44px;
+    }
+
+    .hs-btns .btn-outline-gold:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.6);
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+    /* --- Slider Controls --- */
+    .hs-bar {
+        position: absolute;
+        bottom: 30px;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 50px;
+    }
+
+    .hs-counter {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.4);
+        flex-shrink: 0;
+        min-width: 80px;
+    }
+
+    .hs-counter span:first-child {
+        font-size: 2.2rem;
+        color: var(--flyway-gold-light);
+        line-height: 1;
+    }
+
+    .hs-counter span:last-child {
+        font-size: 1rem;
+        margin-left: 4px;
+    }
+
+    .hs-progress-wrap {
+        flex: 1;
+        max-width: 420px;
+        margin: 0 30px;
+    }
+
+    .hs-progress {
+        width: 0%;
+        height: 2px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        border-radius: 2px;
+        margin-bottom: 14px;
+    }
+
+    .hs-dots {
+        display: flex;
+        gap: 6px;
+    }
+
+    .hs-dot {
+        padding: 6px 16px;
+        border-radius: 2px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(255, 255, 255, 0.35);
+        cursor: pointer;
+        transition: all 0.35s ease;
+        border: 1px solid transparent;
+        border-bottom: 1px solid transparent;
+        user-select: none;
+    }
+
+    .hs-dot:hover {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .hs-dot.active {
+        color: var(--flyway-gold-light);
+        background: transparent;
+        border-color: transparent;
+        border-bottom: 1px solid var(--flyway-gold);
+    }
+
+    /* ==============================
+       ABOUT SECTION
+       ============================== */
+    .about-section {
+        background: linear-gradient(180deg, #ffffff 0%, var(--flyway-bg-light) 100%);
+        position: relative;
+    }
+
+    .about-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 350px;
+        height: 350px;
+        background: radial-gradient(circle, rgba(201, 162, 39, 0.04) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .about-img-box {
+        position: relative;
+        border-radius: 3px;
+        overflow: hidden;
+        box-shadow: none;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+    }
+
+    .about-img-box img {
+        width: 100%;
+        height: 460px;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.6s ease;
+    }
+
+    .about-img-box:hover img {
+        transform: scale(1.03);
+    }
+
+    .about-badge {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(10, 17, 32, 0.92);
+        border: 1.5px solid var(--flyway-gold);
+        color: #ffffff;
+        padding: 16px 22px;
+        border-radius: 2px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .about-badge i {
+        font-size: 1.8rem;
+        color: var(--flyway-gold);
+    }
+
+    .about-badge .num {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.7rem;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--flyway-gold-light);
+    }
+
+    .about-badge .lbl {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .about-content h2 {
+        font-size: clamp(1.8rem, 4vw, 2.4rem);
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 0.5rem;
+    }
+
+    .about-list-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin: 28px 0 32px;
+    }
+
+    .about-list-card {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-left: 3px solid var(--flyway-gold);
+        border-radius: 2px;
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--flyway-navy);
+        box-shadow: none;
+        transition: all 0.3s ease;
+    }
+
+    .about-list-card:hover {
+        transform: translateX(4px);
+        box-shadow: 0 4px 16px rgba(201, 162, 39, 0.1);
+        border-left-color: var(--flyway-gold-light);
+    }
+
+    .about-list-card i {
+        color: var(--flyway-gold);
+        font-size: 1rem;
+    }
+
+    /* ==============================
+       SERVICES SECTION
+       ============================== */
+    .services-section {
+        background: #ffffff;
+        position: relative;
+    }
+
+    .services-section::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(201, 162, 39, 0.2), transparent);
+    }
+
+    .service-card-stable {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        padding: 34px 24px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: none;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .service-card-stable::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+    }
+
+    .service-card-stable:hover::before {
+        transform: scaleX(1);
+    }
+
+    .service-card-stable:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 45px rgba(10, 17, 32, 0.07);
+        border-color: var(--flyway-gold);
+    }
+
+    .service-icon-box {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: transparent;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        color: var(--flyway-navy);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        margin-bottom: 20px;
+        transition: all 0.4s ease;
+    }
+
+    .service-card-stable:hover .service-icon-box {
+        background: var(--flyway-navy-dark);
+        color: var(--flyway-gold-light);
+        border-color: var(--flyway-navy-dark);
+        transform: none;
+    }
+
+    .service-card-stable h4 {
+        font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 10px;
+    }
+
+    .service-card-stable p {
+        color: var(--flyway-text-muted);
+        font-size: 0.93rem;
+        line-height: 1.65;
+        margin-bottom: 20px;
+    }
+
+    .service-link {
+        color: var(--flyway-navy);
+        font-weight: 700;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        padding: 6px 0;
+        border-bottom: 2px solid transparent;
+    }
+
+    .service-link i {
+        color: var(--flyway-gold);
+        transition: transform 0.3s ease;
+        font-size: 0.8rem;
+    }
+
+    .service-link:hover {
+        color: var(--flyway-gold);
+        border-bottom-color: var(--flyway-gold);
+    }
+
+    .service-link:hover i {
+        transform: translateX(5px);
+    }
+
+    /* ==============================
+       STATS SECTION
+       ============================== */
+    .stats-section {
+        background: linear-gradient(135deg, var(--flyway-navy-dark) 0%, var(--flyway-navy) 60%, #1e3358 100%);
+        padding: 70px 0;
+        color: #ffffff;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stats-section::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -100px;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: rgba(201, 162, 39, 0.04);
+        pointer-events: none;
+    }
+
+    .stats-section::after {
+        content: '';
+        position: absolute;
+        bottom: -60px;
+        left: -60px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: rgba(201, 162, 39, 0.03);
+        pointer-events: none;
+    }
+
+    .stat-item {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(201, 162, 39, 0.18);
+        border-radius: 2px;
+        padding: 28px 18px;
+        text-align: center;
+        transition: all 0.4s ease;
+        position: relative;
+        z-index: 1;
+    }
+
+    .stat-item::before {
+        content: '';
+        position: absolute;
+        top: -1px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 3px;
+        background: var(--flyway-gold);
+        border-radius: 0 0 4px 4px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .stat-item:hover {
+        background: rgba(255, 255, 255, 0.07);
+        border-color: rgba(201, 162, 39, 0.35);
+        transform: translateY(-4px);
+    }
+
+    .stat-item:hover::before {
+        opacity: 1;
+    }
+
+    .stat-number {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2.2rem, 5vw, 3.2rem);
+        font-weight: 700;
+        color: var(--flyway-gold-light);
+        display: block;
+        line-height: 1;
+        margin-bottom: 8px;
+    }
+
+    .stat-label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* ==============================
+       DESTINATIONS SECTION
+       ============================== */
+    .destinations-section {
+        background: var(--flyway-bg-light);
+    }
+
+    .destination-card-stable {
+        position: relative;
+        border-radius: 3px;
+        overflow: hidden;
+        height: 360px;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        box-shadow: none;
+        transition: all 0.4s ease;
+        cursor: pointer;
+    }
+
+    .destination-card-stable:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 45px rgba(10, 17, 32, 0.15);
+        border-color: var(--flyway-gold);
+    }
+
+    .destination-card-stable img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.7s ease;
+    }
+
+    .destination-card-stable:hover img {
+        transform: scale(1.08);
+    }
+
+    .destination-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(15, 26, 46, 0.0) 0%, rgba(15, 26, 46, 0.3) 50%, rgba(15, 26, 46, 0.88) 100%);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        color: #ffffff;
+        transition: background 0.4s ease;
+    }
+
+    .destination-card-stable:hover .destination-overlay {
+        background: linear-gradient(180deg, rgba(15, 26, 46, 0.0) 0%, rgba(15, 26, 46, 0.2) 40%, rgba(15, 26, 46, 0.92) 100%);
+    }
+
+    .destination-overlay h4 {
+        color: #ffffff;
+        font-size: 1.45rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+
+    .destination-overlay p {
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 0.9rem;
+        margin-bottom: 12px;
+    }
+
+    .destination-price {
+        display: inline-block;
+        background: rgba(10, 17, 32, 0.55);
+        border: 1px solid var(--flyway-gold);
+        color: var(--flyway-gold-light);
+        font-weight: 700;
+        font-size: 0.76rem;
+        padding: 5px 14px;
+        border-radius: 2px;
+        align-self: flex-start;
+        letter-spacing: 0.6px;
+    }
+
+    /* ==============================
+       TEAM SECTION
+       ============================== */
+    .team-section {
+        background: #ffffff;
+    }
+
+    .team-card-stable {
+        background: #ffffff;
+        border-radius: 3px;
+        overflow: hidden;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        box-shadow: none;
+        text-align: center;
+        transition: all 0.4s ease;
+        position: relative;
+    }
+
+    .team-card-stable::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        transform: scaleX(0);
+        transition: transform 0.4s ease;
+    }
+
+    .team-card-stable:hover::after {
+        transform: scaleX(1);
+    }
+
+    .team-card-stable:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 40px rgba(10, 17, 32, 0.08);
+        border-color: var(--flyway-gold);
+    }
+
+    .team-img-wrapper {
+        height: 270px;
+        overflow: hidden;
+        position: relative;
+        background: var(--flyway-bg-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .team-img-wrapper::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 40px;
+        background: linear-gradient(transparent, #ffffff);
+        pointer-events: none;
+    }
+
+    .team-img-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: transform 0.6s ease;
+    }
+
+    .team-card-stable:hover .team-img-wrapper img {
+        transform: scale(1.06);
+    }
+
+    .team-info {
+        padding: 18px 16px 24px;
+    }
+
+    .team-info h5 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 3px;
+    }
+
+    .team-info span {
+        color: var(--flyway-gold);
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: block;
+        margin-bottom: 14px;
+    }
+
+    .team-social {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .team-social a {
+        width: 36px;
+        height: 36px;
+        border-radius: 2px;
+        border: 1px solid rgba(26, 43, 74, 0.12);
+        background: transparent;
+        color: var(--flyway-navy);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+    .team-social a:hover {
+        background: var(--flyway-navy);
+        color: var(--flyway-gold);
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(26, 43, 74, 0.2);
+    }
+
+    /* ==============================
+       CTA BANNER
+       ============================== */
+    .cta-banner {
+        background: linear-gradient(135deg, var(--flyway-navy-dark) 0%, var(--flyway-navy) 50%, #1e3358 100%);
+        padding: 80px 0;
+        color: #ffffff;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-banner::before {
+        content: '';
+        position: absolute;
+        top: -60%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(201, 162, 39, 0.06) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .cta-banner h2 {
+        color: #ffffff;
+        font-size: clamp(1.8rem, 4vw, 2.6rem);
+        font-weight: 700;
+        margin-bottom: 14px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .cta-banner p {
+        font-size: clamp(0.95rem, 2vw, 1.1rem);
+        color: rgba(255, 255, 255, 0.75);
+        max-width: 650px;
+        margin: 0 auto 30px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .cta-banner .d-flex {
+        position: relative;
+        z-index: 1;
+    }
+
+    .cta-banner .btn-primary-custom {
+        position: relative;
+        overflow: hidden;
+        background: transparent;
+        border: 1.5px solid var(--flyway-gold);
+        color: var(--flyway-gold-light);
+        border-radius: 2px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        padding: 14px 36px;
+        transition: all 0.4s ease;
+        z-index: 1;
+        min-height: 44px;
+    }
+
+    .cta-banner .btn-primary-custom::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--flyway-gold);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: -1;
+    }
+
+    .cta-banner .btn-primary-custom:hover::before {
+        transform: scaleX(1);
+    }
+
+    .cta-banner .btn-primary-custom:hover {
+        color: var(--flyway-navy-dark);
+        transform: translateY(-2px);
+    }
+
+    .cta-banner .btn-outline-gold {
+        border: 1.5px solid rgba(255, 255, 255, 0.25);
+        color: rgba(255, 255, 255, 0.85);
+        border-radius: 2px;
+        padding: 14px 36px;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        transition: all 0.35s ease;
+        min-height: 44px;
+    }
+
+    .cta-banner .btn-outline-gold:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.5);
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+    /* =========================================================
+       RESPONSIVE BREAKPOINTS (Home Page Devices)
+       ========================================================= */
+
+    @media (max-width: 991.98px) {
+        .hero-section,
+        .hs-track {
+            min-height: auto;
+            height: auto;
+        }
+
+        .hs-slide {
+            position: relative;
+            inset: auto;
+            opacity: 1;
+            pointer-events: auto;
+            display: none;
+        }
+
+        .hs-slide.active {
+            display: block;
+        }
+
+        .hs-content {
+            padding-top: 60px;
+            padding-bottom: 75px;
+        }
+
+        .index-hero-grid {
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        .index-hero-image {
+            display: none;
+        }
+
+        .hs-bar {
+            padding: 0 25px;
+            bottom: 20px;
+        }
+
+        .hs-counter span:first-child {
+            font-size: 1.6rem;
+        }
+
+        .hs-dots {
+            display: none;
+        }
+
+        .about-img-box img {
+            height: 360px;
+        }
+
+        .destination-card-stable {
+            height: 300px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .hs-content {
+            padding-top: 40px;
+            padding-bottom: 65px;
+        }
+
+        .hs-bar {
+            padding: 0 16px;
+            bottom: 15px;
+        }
+
+        .hs-counter {
+            font-size: 1.2rem;
+            min-width: 50px;
+        }
+
+        .hs-counter span:first-child {
+            font-size: 1.4rem;
+        }
+
+        .hs-progress-wrap {
+            margin: 0 12px;
+        }
+
+        .hs-btns {
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .hs-btns .btn-primary-custom,
+        .hs-btns .btn-outline-gold {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .about-list-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .about-img-box img {
+            height: 260px;
+        }
+
+        .about-badge {
+            padding: 10px 14px;
+            bottom: 10px;
+            right: 10px;
+        }
+
+        .about-badge .num {
+            font-size: 1.3rem;
+        }
+
+        .destination-card-stable {
+            height: 260px;
+        }
+
+        .team-img-wrapper {
+            height: 220px;
+        }
+
+        .cta-banner {
+            padding: 46px 0;
+        }
+
+        .cta-banner .d-flex {
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .cta-banner .btn-primary-custom,
+        .cta-banner .btn-outline-gold {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 374.98px) {
+        .about-badge {
+            display: none;
+        }
+    }
+</style>
+{% endblock extra_css %}
+
+{% block title %}Flyway India Pvt Ltd | Aviation & Travel Solutions{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section id="home" class="hero-section">
+    <div class="hs-track">
+
+        <!-- ===== SLIDE 1 ===== -->
+        <div class="hs-slide hs-slide-1 active">
+            <div class="hs-bg"></div>
+            <div class="hs-overlay"></div>
+            <div class="hs-content">
+                <div class="container">
+                    <div class="index-hero-grid">
+                        <div class="index-hero-text">
+                            <div class="hs-tag"><i class="fas fa-plane"></i> Aviation &amp; Travel</div>
+                            <h1>Experience <span>Premium</span><br>Travel Solutions</h1>
+                            <p>Your trusted partner for aviation services, travel management, and cargo logistics.
+                                Flying with
+                                excellence since 2009.</p>
+                            <div class="hs-btns">
+                                <a href="{% url 'services' %}" class="btn btn-primary-custom"><i
+                                        class="fas fa-arrow-right"></i>
+                                    Our Services</a>
+                                <a href="{% url 'contact' %}" class="btn btn-outline-gold"><i
+                                        class="fas fa-headset"></i>
+                                    Contact Us</a>
+                            </div>
+                        </div>
+                        <div class="index-hero-image">
+                            <div class="index-hero-img-wrap">
+                                <img src="{% static 'images/home/about.png' %}"
+                                    alt="Flyway India — Luxury Travel Solutions">
+                            </div>
+                            <div class="index-hero-stat">
+                                <div class="index-hero-stat-icon">
+                                    <i class="fas fa-award"></i>
+                                </div>
+                                <div class="index-hero-stat-text">
+                                    <span>15+ Years</span>
+                                    <p>IATA Accredited</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 2 ===== -->
+        <div class="hs-slide hs-slide-2">
+            <div class="hs-bg"></div>
+            <div class="hs-overlay"></div>
+            <div class="hs-content">
+                <div class="container">
+                    <div class="index-hero-grid">
+                        <div class="index-hero-text">
+                            <div class="hs-tag"><i class="fas fa-helicopter"></i> Charter &amp; Fleet</div>
+                            <h1>Expert <span>Aviation</span><br>Services</h1>
+                            <p>Comprehensive flight operations, charter services, and aircraft management solutions.
+                                Your
+                                journey begins with our expertise.</p>
+                            <div class="hs-btns">
+                                <a href="{% url 'services' %}" class="btn btn-primary-custom"><i
+                                        class="fas fa-arrow-right"></i>
+                                    Flight Services</a>
+                                <a href="{% url 'contact' %}" class="btn btn-outline-gold"><i
+                                        class="fas fa-headset"></i> Get
+                                    Quote</a>
+                            </div>
+                        </div>
+                        <div class="index-hero-image">
+                            <div class="index-hero-img-wrap">
+                                <img src="{% static 'images/services/flight-booking/flight.png' %}"
+                                    alt="Flyway India — Private Jet Charter">
+                            </div>
+                            <div class="index-hero-stat">
+                                <div class="index-hero-stat-icon">
+                                    <i class="fas fa-plane-departure"></i>
+                                </div>
+                                <div class="index-hero-stat-text">
+                                    <span>VIP Fleet</span>
+                                    <p>Charter &amp; Aircraft</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 3 ===== -->
+        <div class="hs-slide hs-slide-3">
+            <div class="hs-bg"></div>
+            <div class="hs-overlay"></div>
+            <div class="hs-content">
+                <div class="container">
+                    <div class="index-hero-grid">
+                        <div class="index-hero-text">
+                            <div class="hs-tag"><i class="fas fa-box"></i> Cargo &amp; Logistics</div>
+                            <h1>Reliable <span>Cargo</span><br>Logistics</h1>
+                            <p>Worldwide cargo transportation, express delivery, and supply chain management. Fast,
+                                secure, and
+                                efficient solutions.</p>
+                            <div class="hs-btns">
+                                <a href="{% url 'services' %}" class="btn btn-primary-custom"><i
+                                        class="fas fa-arrow-right"></i>
+                                    Cargo Services</a>
+                                <a href="{% url 'contact' %}" class="btn btn-outline-gold"><i
+                                        class="fas fa-headset"></i> Track
+                                    Shipment</a>
+                            </div>
+                        </div>
+                        <div class="index-hero-image">
+                            <div class="index-hero-img-wrap">
+                                <img src="{% static 'images/services/charter-services/fly.png' %}"
+                                    alt="Flyway India — Air Cargo Logistics">
+                            </div>
+                            <div class="index-hero-stat">
+                                <div class="index-hero-stat-icon">
+                                    <i class="fas fa-globe-asia"></i>
+                                </div>
+                                <div class="index-hero-stat-text">
+                                    <span>Global Network</span>
+                                    <p>Express Freight</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slider Progress Controls -->
+        <div class="hs-bar">
+            <div class="hs-counter"><span id="hsCurrentNum">01</span> <span>/ 03</span></div>
+            <div class="hs-progress-wrap">
+                <div class="hs-progress" id="hsProgress"></div>
+                <div class="hs-dots">
+                    <div class="hs-dot active" data-slide="0">Travel</div>
+                    <div class="hs-dot" data-slide="1">Aviation</div>
+                    <div class="hs-dot" data-slide="2">Cargo</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="about-section section-padding">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6" data-aos="fade-right">
+                <div class="about-img-box">
+                    <img src="{% static 'images/services/cargo-logistics/reliable.png' %}"
+                        alt="Business Meeting">
+                    <div class="about-badge">
+                        <i class="fas fa-award"></i>
+                        <div>
+                            <div class="num">15+</div>
+                            <div class="lbl">Years Experience</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="about-content">
+                    <h2>Welcome to Flyway India Pvt Ltd</h2>
+                    <div class="title-underline ms-0"></div>
+                    <p class="mt-3">Founded in 2009, Flyway India Pvt Ltd has established itself as a premier aviation
+                        and travel solutions provider. We are committed to delivering exceptional service with a focus
+                        on safety, reliability, and customer satisfaction.</p>
+                    <p>With over 15 years of industry experience, we have built strong partnerships with leading
+                        airlines, hotels, and logistics providers worldwide. Our dedicated team of professionals works
+                        tirelessly to ensure your journey is seamless and memorable.</p>
+
+                    <div class="about-list-grid">
+                        <div class="about-list-card"><i class="fas fa-check-circle"></i> IATA Accredited Agency</div>
+                        <div class="about-list-card"><i class="fas fa-check-circle"></i> ISO 9001:2015 Certified</div>
+                        <div class="about-list-card"><i class="fas fa-check-circle"></i> 24/7 Customer Support</div>
+                        <div class="about-list-card"><i class="fas fa-check-circle"></i> PAN India Network</div>
+                    </div>
+
+                    <a href="{% url 'about' %}" class="btn btn-primary-custom mt-2">Learn More <i
+                            class="fas fa-arrow-right ms-2"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Services Section -->
+<section id="services" class="services-section section-padding">
+    <div class="container">
+        <div class="text-center" data-aos="fade-up">
+            <h2 class="section-title">Our Premium Services</h2>
+            <div class="title-underline"></div>
+            <p class="section-subtitle">Comprehensive travel and aviation solutions tailored to meet your business and
+                personal needs.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="service-card-stable">
+                    <div>
+                        <div class="service-icon-box">
+                            <i class="fas fa-plane"></i>
+                        </div>
+                        <h4>Flight Booking</h4>
+                        <p>Domestic and international flight reservations with competitive fares and flexible options
+                            for all major airlines.</p>
+                    </div>
+                    <a href="{% url 'flight_booking' %}" class="service-link">Read More <i
+                            class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="service-card-stable">
+                    <div>
+                        <div class="service-icon-box">
+                            <i class="fas fa-hotel"></i>
+                        </div>
+                        <h4>Hotel Reservations</h4>
+                        <p>Premium hotel booking services worldwide with exclusive corporate rates and handpicked
+                            accommodations.</p>
+                    </div>
+                    <a href="{% url 'hotel_reservations' %}" class="service-link">Read More <i
+                            class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="service-card-stable">
+                    <div>
+                        <div class="service-icon-box">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <h4>Cargo Logistics</h4>
+                        <p>Efficient air cargo and freight forwarding services ensuring safe and timely delivery across
+                            the globe.</p>
+                    </div>
+                    <a href="{% url 'cargo_logistics' %}" class="service-link">Read More <i
+                            class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="service-card-stable">
+                    <div>
+                        <div class="service-icon-box">
+                            <i class="fas fa-passport"></i>
+                        </div>
+                        <h4>Visa Assistance</h4>
+                        <p>Complete visa processing support with documentation guidance for all countries with high
+                            success rate.</p>
+                    </div>
+                    <a href="{% url 'visa_assistance' %}" class="service-link">Read More <i
+                            class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="500">
+                <div class="service-card-stable">
+                    <div>
+                        <div class="service-icon-box">
+                            <i class="fas fa-helicopter"></i>
+                        </div>
+                        <h4>Charter Services</h4>
+                        <p>Private jet and helicopter charter services for corporate travel, medical emergencies, and
+                            special occasions.</p>
+                    </div>
+                    <a href="{% url 'charter_services' %}" class="service-link">Read More <i
+                            class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="600">
+                <div class="service-card-stable">
+                    <div>
+                        <div class="service-icon-box">
+                            <i class="fas fa-umbrella-beach"></i>
+                        </div>
+                        <h4>Holiday Packages</h4>
+                        <p>Curated holiday packages with complete itineraries, guided tours, and exclusive experiences
+                            worldwide.</p>
+                    </div>
+                    <a href="{% url 'holiday_packages' %}" class="service-link">Read More <i
+                            class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-5" data-aos="fade-up">
+            <a href="{% url 'services' %}" class="btn btn-primary-custom">View All Services <i
+                    class="fas fa-arrow-right ms-2"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6 col-sm-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-item">
+                    <span class="stat-number" data-count="15">0</span>
+                    <span class="stat-label">Years Experience</span>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-sm-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-item">
+                    <span class="stat-number" data-count="50000">0</span>
+                    <span class="stat-label">Happy Clients</span>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-sm-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-item">
+                    <span class="stat-number" data-count="120">0</span>
+                    <span class="stat-label">Destinations</span>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-sm-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="stat-item">
+                    <span class="stat-number" data-count="98">0</span>
+                    <span class="stat-label">Success Rate %</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Destinations Section -->
+<section id="destinations" class="destinations-section section-padding">
+    <div class="container">
+        <div class="text-center" data-aos="fade-up">
+            <h2 class="section-title">Popular Destinations</h2>
+            <div class="title-underline"></div>
+            <p class="section-subtitle">Explore our handpicked destinations offering unforgettable experiences.</p>
+        </div>
+        <div class="row g-4">
+            {% if popular_destinations %}
+            {% for dest in popular_destinations %}
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00">
+                <a href="{% url 'destinations' %}" class="destination-card-stable text-decoration-none d-block">
+                    {% if dest.cover_image %}
+                    <img src="{{ dest.cover_image }}" alt="{{ dest.name }}">
+                    {% endif %}
+                    <div class="destination-overlay">
+                        <h4>{{ dest.name }}</h4>
+                        <p>{{ dest.location }}</p>
+                        <span class="destination-price">Starting INR {{ dest.price_from }}</span>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="col-12 text-center py-4">
+                <p class="text-muted">No destinations available at the moment.</p>
+            </div>
+            {% endif %}
+        </div>
+        <div class="text-center mt-5" data-aos="fade-up">
+            <a href="{% url 'destinations' %}" class="btn btn-primary-custom">Explore All Destinations <i
+                    class="fas fa-arrow-right ms-2"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- Team Section -->
+<section id="team" class="team-section section-padding">
+    <div class="container">
+        <div class="text-center" data-aos="fade-up">
+            <h2 class="section-title">Our Leadership Team</h2>
+            <div class="title-underline"></div>
+            <p class="section-subtitle">Meet the experienced professionals driving our success.</p>
+        </div>
+        <div class="row g-4">
+            {% if leadership_team %}
+            {% for member in leadership_team %}
+            <div class="col-lg-3 col-md-6 col-sm-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00">
+                <div class="team-card-stable">
+                    <a href="{% url 'team' %}" class="d-block text-decoration-none">
+                        <div class="team-img-wrapper">
+                            {% if member.cover_image %}
+                            <img src="{{ member.cover_image }}" alt="{{ member.name }}">
+                            {% endif %}
+                        </div>
+                        <div class="team-info">
+                            <h5>{{ member.name }}</h5>
+                            <span>{{ member.role }}</span>
+                        </div>
+                    </a>
+                    <div class="team-social pb-3">
+                        {% if member.linkedin_url %}
+                        <a href="{{ member.linkedin_url }}" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        {% endif %}
+                        {% if member.twitter_url %}
+                        <a href="{{ member.twitter_url }}" target="_blank" rel="noopener" title="Twitter / X"><i class="fab fa-twitter"></i></a>
+                        {% endif %}
+                        {% if member.email %}
+                        <a href="mailto:{{ member.email }}" title="Email {{ member.name }}"><i class="fas fa-envelope"></i></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="col-12 text-center py-4">
+                <p class="text-muted">No team members to display.</p>
+            </div>
+            {% endif %}
+        </div>
+        <div class="text-center mt-5" data-aos="fade-up">
+            <a href="{% url 'team' %}" class="btn btn-primary-custom">Meet Our Full Team <i
+                    class="fas fa-arrow-right ms-2"></i></a>
+        </div>
+    </div>
+</section>
+
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        try {
+
+            // ===== HERO SLIDER =====
+            (function () {
+                var slides = document.querySelectorAll('.hs-slide');
+                var dots = document.querySelectorAll('.hs-dot');
+                var counterEl = document.getElementById('hsCurrentNum');
+                var progressEl = document.getElementById('hsProgress');
+
+                if (!slides.length || !counterEl || !progressEl) return;
+
+                var TOTAL = slides.length;
+                var DURATION = 5500;
+                var current = 0;
+                var timer = null;
+                var progTimer = null;
+
+                function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+                function goTo(idx) {
+                    slides[current].classList.remove('active');
+                    if (dots[current]) dots[current].classList.remove('active');
+
+                    current = (idx + TOTAL) % TOTAL;
+
+                    slides[current].classList.add('active');
+                    if (dots[current]) dots[current].classList.add('active');
+                    counterEl.textContent = pad(current + 1);
+
+                    startProgress();
+                }
+
+                function startProgress() {
+                    clearInterval(progTimer);
+                    progressEl.style.transition = 'none';
+                    progressEl.style.width = '0%';
+                    // Force reflow before starting transition
+                    void progressEl.offsetWidth;
+                    progressEl.style.transition = 'width ' + (DURATION / 1000) + 's linear';
+                    progressEl.style.width = '100%';
+                }
+
+                function startAuto() {
+                    clearInterval(timer);
+                    timer = setInterval(function () { goTo(current + 1); }, DURATION);
+                }
+
+                if (dots.length) {
+                    dots.forEach(function (d) {
+                        d.addEventListener('click', function () {
+                            goTo(+d.dataset.slide);
+                            startAuto();
+                        });
+                    });
+                }
+
+                // Keyboard support
+                document.addEventListener('keydown', function (e) {
+                    // Only trigger if hero is in viewport
+                    var heroRect = document.querySelector('.hero-section').getBoundingClientRect();
+                    if (heroRect.top > window.innerHeight || heroRect.bottom < 0) return;
+
+                    if (e.key === 'ArrowLeft') { goTo(current - 1); startAuto(); }
+                    if (e.key === 'ArrowRight') { goTo(current + 1); startAuto(); }
+                });
+
+                // Touch / swipe support
+                var tsX = 0;
+                var track = document.querySelector('.hs-track');
+                if (track) {
+                    track.addEventListener('touchstart', function (e) {
+                        tsX = e.touches[0].clientX;
+                    }, { passive: true });
+
+                    track.addEventListener('touchend', function (e) {
+                        var dx = e.changedTouches[0].clientX - tsX;
+                        if (Math.abs(dx) > 50) {
+                            goTo(dx < 0 ? current + 1 : current - 1);
+                            startAuto();
+                        }
+                    }, { passive: true });
+                }
+
+                // Pause on hover
+                var heroSection = document.querySelector('.hero-section');
+                if (heroSection) {
+                    heroSection.addEventListener('mouseenter', function () {
+                        clearInterval(timer);
+                        clearInterval(progTimer);
+                    });
+                    heroSection.addEventListener('mouseleave', function () {
+                        startProgress();
+                        startAuto();
+                    });
+                }
+
+                startProgress();
+                startAuto();
+            })();
+
+            // ===== COUNTER ANIMATION =====
+            (function () {
+                var counters = document.querySelectorAll('.stat-number');
+                if (!counters.length) return;
+
+                var animationStarted = false;
+
+                function animateCounters() {
+                    if (animationStarted) return;
+                    animationStarted = true;
+
+                    counters.forEach(function (counter) {
+                        var target = +counter.getAttribute('data-count');
+                        if (!target) return;
+
+                        var increment = target / 80;
+                        var current = 0;
+
+                        function updateCounter() {
+                            current += increment;
+                            if (current < target) {
+                                counter.innerText = Math.ceil(current);
+                                requestAnimationFrame(updateCounter);
+                            } else {
+                                var label = counter.parentElement.querySelector('.stat-label').innerText;
+                                if (label.includes('%')) {
+                                    counter.innerText = target + '%';
+                                } else if (target >= 1000) {
+                                    counter.innerText = target.toLocaleString() + '+';
+                                } else {
+                                    counter.innerText = target + '+';
+                                }
+                            }
+                        }
+
+                        updateCounter();
+                    });
+                }
+
+                var statsSection = document.querySelector('.stats-section');
+                if (statsSection) {
+                    var observer = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (entry) {
+                            if (entry.isIntersecting) {
+                                animateCounters();
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    }, { threshold: 0.4 });
+
+                    observer.observe(statsSection);
+                }
+            })();
+
+            // Note: AOS is already initialized in base.html, no need to re-init here.
+
+        } catch (error) {
+            console.debug("Home page behaviour was skipped.", error);
+        }
+    });
+</script>
+{% endblock extra_js %}

@@ -1,0 +1,810 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --flyway-navy: #1a2b4a;
+        --flyway-navy-dark: #0f1a2e;
+        --flyway-gold: #c9a227;
+        --flyway-gold-light: #e5c158;
+        --flyway-bg-light: #f4f6fa;
+        --flyway-text-main: #2c3e50;
+        --flyway-text-muted: #6c757d;
+    }
+
+    /* ==============================
+       SERVICE HERO — Split Left/Right
+       ============================== */
+    /* ==============================
+       SERVICE HERO — Split Left/Right
+       ============================== */
+    .service-hero {
+        position: relative;
+        min-height: 90vh;
+        min-height: 90dvh;
+        overflow: hidden;
+        background: var(--flyway-navy-dark);
+        display: flex;
+        align-items: center;
+    }
+
+    .service-hero .hs-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url("{% static 'images/legal/hero-1.png' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        transform: scale(1.08);
+        transition: transform 8s ease-out;
+        z-index: 0;
+    }
+
+    .service-hero.hero-loaded .hs-bg {
+        transform: scale(1);
+    }
+
+    .service-hero .hs-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, rgba(10, 17, 32, 0.97) 0%, rgba(15, 26, 46, 0.88) 55%, rgba(15, 26, 46, 0.55) 100%);
+        z-index: 1;
+    }
+
+    .service-hero .hs-overlay::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -80px;
+        width: 450px;
+        height: 450px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.12);
+        animation: floatRing 14s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .service-hero .hs-overlay::after {
+        content: '';
+        position: absolute;
+        bottom: -90px;
+        left: -70px;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.08);
+        animation: floatRing 11s ease-in-out infinite reverse;
+        pointer-events: none;
+    }
+
+    @keyframes floatRing {
+
+        0%,
+        100% {
+            transform: translateY(0) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-25px) rotate(6deg);
+        }
+    }
+
+    .service-hero .hs-content {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        padding-top: 100px;
+        padding-bottom: 50px;
+    }
+
+    .service-hero-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+        align-items: center;
+    }
+
+    .service-hero-text>* {
+        opacity: 0;
+        transform: translateY(22px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .service-hero.hero-loaded .service-hero-text>*:nth-child(1) {
+        transition-delay: 0.15s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .service-hero.hero-loaded .service-hero-text>*:nth-child(2) {
+        transition-delay: 0.30s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .service-hero.hero-loaded .service-hero-text>*:nth-child(3) {
+        transition-delay: 0.45s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .service-hero.hero-loaded .service-hero-text>*:nth-child(4) {
+        transition-delay: 0.60s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .service-hero .hs-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: transparent;
+        border: 1px solid rgba(201, 162, 39, 0.5);
+        color: var(--flyway-gold-light) !important;
+        padding: 8px 20px;
+        border-radius: 2px;
+        font-size: clamp(0.72rem, 1.8vw, 0.78rem);
+        font-weight: 600;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        margin-bottom: 1.2rem;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .service-hero h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2.2rem, 5vw, 3.8rem);
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.15;
+        letter-spacing: -0.5px;
+        margin-bottom: 1.2rem;
+    }
+
+    .service-hero h1 span {
+        background: linear-gradient(135deg, var(--flyway-gold-light) 0%, var(--flyway-gold) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .service-hero .hero-subtitle {
+        font-size: clamp(0.95rem, 2vw, 1.15rem);
+        color: rgba(255, 255, 255, 0.78);
+        line-height: 1.7;
+        max-width: 500px;
+        margin-bottom: 1.8rem;
+    }
+
+    .service-hero .breadcrumb-nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.45);
+        margin-top: 1.5rem;
+        letter-spacing: 0.5px;
+    }
+
+    .service-hero .breadcrumb-nav a {
+        color: var(--flyway-gold-light);
+        text-decoration: none;
+    }
+
+    .service-hero-visual {
+        position: relative;
+        opacity: 0;
+        transform: translateX(30px);
+        transition: opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s;
+    }
+
+    .service-hero.hero-loaded .service-hero-visual {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .service-hero-img-wrap {
+        position: relative;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(201, 162, 39, 0.2);
+    }
+
+    .service-hero-img-wrap img {
+        width: 100%;
+        height: 440px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .service-hero-img-wrap::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        z-index: 2;
+    }
+
+    .service-hero-stat {
+        position: absolute;
+        bottom: -20px;
+        left: -20px;
+        background: rgba(15, 26, 46, 0.92);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        border-radius: 4px;
+        padding: 16px 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 4;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .service-hero-stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold-light);
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .service-hero-stat-text span {
+        display: block;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--flyway-gold-light);
+        line-height: 1;
+    }
+
+    .service-hero-stat-text p {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin: 3px 0 0;
+    }
+
+    @media (max-width: 991.98px) {
+        .service-hero {
+            min-height: auto;
+            height: auto;
+            padding: 40px 0 50px;
+        }
+
+        .service-hero .hs-content {
+            padding-top: 40px;
+            padding-bottom: 30px;
+        }
+
+        .service-hero-grid {
+            grid-template-columns: 1fr;
+            gap: 36px;
+        }
+
+        .service-hero-visual {
+            order: 2;
+        }
+
+        .service-hero-text {
+            order: 1;
+        }
+
+        .service-hero-img-wrap img {
+            height: 300px;
+        }
+
+        .service-hero-stat {
+            bottom: -16px;
+            left: 10px;
+            padding: 12px 16px;
+        }
+
+        .policy-section {
+            padding: 28px 20px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .service-hero {
+            padding: 20px 0 35px;
+        }
+
+        .service-hero-img-wrap img {
+            height: 240px;
+        }
+
+        .policy-section {
+            padding: 20px 16px;
+        }
+    }
+
+    /* ==============================
+       STANDARD PAGE ELEMENTS
+       ============================== */
+    .section-padding {
+        padding: 90px 0;
+    }
+
+
+    /* ==============================
+       POLICY SIDEBAR
+       ============================== */
+    .policy-sidebar {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        padding: 30px;
+        position: sticky;
+        top: 100px;
+    }
+
+    .toc-label {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        display: block;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid var(--flyway-bg-light);
+    }
+
+    .policy-sidebar ul,
+    .other-policies {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 20px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .policy-sidebar ul li a,
+    .other-policies a {
+        color: var(--flyway-text-muted);
+        text-decoration: none;
+        font-size: 0.92rem;
+        transition: all 0.3s ease;
+        display: block;
+        padding: 6px 0;
+        border-left: 2px solid transparent;
+        padding-left: 12px;
+    }
+
+    .policy-sidebar ul li a:hover,
+    .other-policies a:hover {
+        color: var(--flyway-gold);
+        border-left-color: var(--flyway-gold);
+        padding-left: 16px;
+    }
+
+    /* ==============================
+       POLICY CONTENT
+       ============================== */
+    .last-updated {
+        font-size: 0.85rem;
+        color: var(--flyway-text-muted);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .policy-section {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        padding: 40px;
+        margin-bottom: 24px;
+    }
+
+    .policy-section h2 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 8px;
+    }
+
+    .gold-line {
+        width: 60px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        margin: 0 0 20px 0;
+        border-radius: 2px;
+    }
+
+    .policy-section h3 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--flyway-navy);
+        margin-bottom: 12px;
+        margin-top: 24px;
+    }
+
+    .policy-section p {
+        color: var(--flyway-text-main);
+        margin-bottom: 16px;
+        line-height: 1.8;
+    }
+
+    .policy-section ul,
+    .policy-section ol {
+        color: var(--flyway-text-main);
+        padding-left: 20px;
+        margin-bottom: 16px;
+    }
+
+    .policy-section li {
+        margin-bottom: 8px;
+    }
+
+    .policy-section a {
+        color: var(--flyway-gold);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .policy-section a:hover {
+        text-decoration: underline;
+    }
+
+    .highlight-box {
+        background: rgba(201, 162, 39, 0.05);
+        border-left: 3px solid var(--flyway-gold);
+        border-radius: 2px;
+        padding: 20px;
+        margin: 20px 0;
+    }
+
+    .highlight-box p {
+        margin: 0;
+    }
+
+
+    @media (max-width: 768px) {
+        .policy-sidebar {
+            position: relative;
+            top: 0;
+            margin-bottom: 30px;
+        }
+
+        .policy-section {
+            padding: 24px 20px;
+        }
+    }
+</style>
+{% endblock extra_css %}
+
+{% block title %}Disclaimer | Flyway India Pvt Ltd{% endblock %}
+{% block content %}
+<!-- Page Hero -->
+<section class="service-hero" id="serviceHero">
+    <div class="hs-bg"></div>
+    <div class="hs-overlay"></div>
+    <div class="hs-content">
+        <div class="container">
+            <div class="service-hero-grid">
+                <!-- LEFT: Text -->
+                <div class="service-hero-text">
+                    <div class="hs-tag"><i class="fas fa-exclamation-circle"></i> Important Information</div>
+                    <h1>Legal <span>Disclaimer</span></h1>
+                    <p class="hero-subtitle">
+                        Please read this disclaimer carefully before using our website or relying on any information
+                        provided by Flyway India.
+                    </p>
+                    <div class="breadcrumb-nav">
+                        <a href="{% url 'home' %}">Home</a>
+                        <span class="bc-sep"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i></span>
+                        <a href="{% url 'legal' %}">Legal</a>
+                        <span class="bc-sep"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i></span>
+                        <span
+                            style="color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 1px; font-size: 0.72rem; font-weight: 600;">Disclaimer</span>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Visual -->
+                <div class="service-hero-visual">
+                    <div class="service-hero-img-wrap">
+                        <img src="{% static 'images/legal/hero-1.1.png' %}"
+                            alt="Legal Disclaimer">
+                    </div>
+                    <div class="service-hero-stat">
+                        <div class="service-hero-stat-icon">
+                            <i class="fas fa-gavel"></i>
+                        </div>
+                        <div class="service-hero-stat-text">
+                            <span>Important Notice</span>
+                            <p>Please Read Carefully</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Content -->
+<section class="section-padding" style="background: var(--flyway-bg-light);">
+    <div class="container">
+        <div class="row g-5">
+
+            <!-- Sidebar -->
+            <div class="col-lg-3 d-none d-lg-block">
+                <div class="policy-sidebar">
+                    <span class="toc-label"><i class="fas fa-list-ul me-2"></i>Contents</span>
+                    <ul>
+                        <li><a href="#general">1. General Disclaimer</a></li>
+                        <li><a href="#no-warranty">2. No Warranty</a></li>
+                        <li><a href="#accuracy">3. Accuracy of Information</a></li>
+                        <li><a href="#third-party">4. Third-Party Services</a></li>
+                        <li><a href="#travel-advisory">5. Travel Advisories &amp; Safety</a></li>
+                        <li><a href="#visa-immigration">6. Visa &amp; Immigration</a></li>
+                        <li><a href="#pricing">7. Pricing &amp; Availability</a></li>
+                        <li><a href="#liability">8. Limitation of Liability</a></li>
+                        <li><a href="#external-links">9. External Links</a></li>
+                        <li><a href="#changes">10. Changes to This Disclaimer</a></li>
+                        <li><a href="#contact-d">11. Contact Us</a></li>
+                    </ul>
+                    <div class="other-policies">
+                        <span class="toc-label"><i class="fas fa-balance-scale me-2"></i>Other Policies</span>
+                        <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+                        <a href="{% url 'terms_conditions' %}">Terms &amp; Conditions</a>
+                        <a href="{% url 'cancellation_refund' %}">Cancellation &amp; Refund</a>
+                        <a href="{% url 'cookie_policy' %}">Cookie Policy</a>
+                        <a href="{% url 'legal' %}">Legal Information</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-9">
+                <div class="last-updated"><i class="fas fa-clock me-1"></i> <strong>Last Updated:</strong> February 21,
+                    2026 &nbsp;|&nbsp; <strong>Effective Date:</strong> February 21, 2026</div>
+
+                <div class="policy-section" id="general" data-aos="fade-up">
+                    <h2>1. General Disclaimer</h2>
+                    <div class="gold-line"></div>
+                    <p>The information provided on the Flyway India Pvt Ltd website
+                        (<strong>www.flywayindia.com</strong>) and through our services is intended for general
+                        informational purposes only. While we make every effort to keep the content accurate,
+                        up-to-date, and reliable, we make no representations or warranties of any kind — express or
+                        implied — regarding the completeness, accuracy, reliability, suitability, or availability of the
+                        information, products, services, or related graphics contained on the website.</p>
+                    <p>Your use of any information or materials on this website is entirely at your own risk. It is your
+                        responsibility to ensure that any products, services, or information available through this
+                        website meet your specific requirements.</p>
+                    <div class="highlight-box">
+                        <p><i class="fas fa-exclamation-circle me-2"></i>This disclaimer forms part of our full legal
+                            framework. Please also read our <a href="{% url 'terms_conditions' %}">Terms &amp;
+                                Conditions</a> and <a href="{% url 'privacy_policy' %}">Privacy Policy</a>.</p>
+                    </div>
+                </div>
+
+                <div class="policy-section" id="no-warranty" data-aos="fade-up">
+                    <h2>2. No Warranty</h2>
+                    <div class="gold-line"></div>
+                    <p>This website is provided on an "as is" and "as available" basis without any warranties of any
+                        kind. Flyway India Pvt Ltd expressly disclaims all warranties, whether express, implied,
+                        statutory, or otherwise, including but not limited to:</p>
+                    <ul>
+                        <li>Implied warranties of merchantability and fitness for a particular purpose</li>
+                        <li>Warranties that the website will be uninterrupted, timely, secure, or error-free</li>
+                        <li>Warranties regarding the accuracy or reliability of any results obtained from the use of the
+                            website</li>
+                        <li>Warranties that defects, if any, will be corrected</li>
+                    </ul>
+                    <p>We do not warrant that this website or the servers that make it available are free of viruses or
+                        other harmful components. You are responsible for ensuring your device has appropriate security
+                        software.</p>
+                </div>
+
+                <div class="policy-section" id="accuracy" data-aos="fade-up">
+                    <h2>3. Accuracy of Information</h2>
+                    <div class="gold-line"></div>
+                    <p>We endeavour to ensure that all information published on this website is correct at the time of
+                        publication. However, the travel industry is dynamic — flight schedules, fares, hotel
+                        availability, visa requirements, and destination policies can change without notice.</p>
+                    <h3>Content May Be Outdated</h3>
+                    <p>Destination guides, travel tips, regulatory information, and service descriptions are updated
+                        periodically but may not always reflect the most current situation. Always confirm critical
+                        details — such as visa requirements, health advisories, and entry conditions — directly with the
+                        relevant authorities before travel.</p>
+                    <h3>Typographical Errors</h3>
+                    <p>Flyway India reserves the right to correct any typographical, clerical, or other errors or
+                        omissions on the website, and to change or update information at any time without prior notice.
+                    </p>
+                    <div class="highlight-box">
+                        <p><i class="fas fa-info-circle me-2"></i>For confirmed, up-to-date travel information, always
+                            consult the official websites of airlines, embassies, and government travel authorities.</p>
+                    </div>
+                </div>
+
+                <div class="policy-section" id="third-party" data-aos="fade-up">
+                    <h2>4. Third-Party Services</h2>
+                    <div class="gold-line"></div>
+                    <p>Flyway India acts as an intermediary and booking agent for third-party service providers
+                        including airlines, hotels, car rental companies, tour operators, and visa processing agencies.
+                        We do not own, operate, or control these third-party services.</p>
+                    <p>We shall not be held responsible for:</p>
+                    <ul>
+                        <li>The quality, safety, or suitability of services provided by third-party operators</li>
+                        <li>Actions, omissions, or negligence by airlines, hotels, or any travel supplier</li>
+                        <li>Flight delays, cancellations, schedule changes, or overbooking by carriers</li>
+                        <li>Changes in hotel standards, room availability, or property descriptions</li>
+                        <li>The performance or reliability of third-party payment processors</li>
+                    </ul>
+                    <p>All third-party services are subject to the terms, conditions, and limitations of the respective
+                        service providers.</p>
+                </div>
+
+                <div class="policy-section" id="travel-advisory" data-aos="fade-up">
+                    <h2>5. Travel Advisories &amp; Safety</h2>
+                    <div class="gold-line"></div>
+                    <p>Travel to certain destinations may carry inherent risks including but not limited to political
+                        instability, natural disasters, health hazards, terrorism, crime, and other unforeseen
+                        circumstances. Flyway India does not assume any responsibility for traveller safety at any
+                        destination.</p>
+                    <p>We strongly recommend that all travellers:</p>
+                    <ul>
+                        <li>Regularly check the latest travel advisories issued by the Ministry of External Affairs,
+                            Government of India, and relevant foreign government authorities</li>
+                        <li>Register with the Indian embassy or consulate at their destination when travelling
+                            internationally</li>
+                        <li>Obtain comprehensive travel insurance that includes medical coverage, evacuation, and trip
+                            cancellation</li>
+                        <li>Research local laws, customs, and cultural norms of their destination country</li>
+                        <li>Consult a medical professional for recommended vaccinations and health precautions</li>
+                    </ul>
+                    <div class="highlight-box">
+                        <p><i class="fas fa-shield-alt me-2"></i>Flyway India strongly recommends purchasing
+                            comprehensive travel insurance for every trip. Insurance is not included in any of our
+                            packages unless explicitly confirmed in writing.</p>
+                    </div>
+                </div>
+
+                <div class="policy-section" id="visa-immigration" data-aos="fade-up">
+                    <h2>6. Visa &amp; Immigration</h2>
+                    <div class="gold-line"></div>
+                    <p>Flyway India provides visa assistance services to facilitate the application process. However, we
+                        are not a visa-issuing authority, and the granting of a visa is solely at the discretion of the
+                        relevant embassy, consulate, or immigration authority.</p>
+                    <p>We shall not be liable for:</p>
+                    <ul>
+                        <li>Rejection of visa applications by any government authority</li>
+                        <li>Delays in visa processing that affect travel plans</li>
+                        <li>Denial of entry at borders or ports of transit</li>
+                        <li>Changes in visa rules, entry requirements, or travel restrictions</li>
+                        <li>Losses incurred as a result of visa refusal, including non-refundable bookings</li>
+                    </ul>
+                    <p>It is the traveller's sole responsibility to obtain and carry all required travel documents,
+                        including valid passports, visas, health certificates, and any other entry documentation
+                        required for their itinerary.</p>
+                </div>
+
+                <div class="policy-section" id="pricing" data-aos="fade-up">
+                    <h2>7. Pricing &amp; Availability</h2>
+                    <div class="gold-line"></div>
+                    <p>All prices, fares, and package costs displayed on this website are indicative and subject to
+                        change without notice until a booking is confirmed and full payment is received. Prices are
+                        subject to:</p>
+                    <ul>
+                        <li>Airline fare fluctuations and dynamic pricing</li>
+                        <li>Currency exchange rate movements for international bookings</li>
+                        <li>Applicable government taxes, airport charges, and fuel surcharges</li>
+                        <li>Seasonal surcharges and special event premiums</li>
+                        <li>Availability at the time of booking confirmation</li>
+                    </ul>
+                    <p>In the event of a pricing error or system discrepancy, Flyway India reserves the right to cancel
+                        any affected booking and offer a full refund. We will inform you promptly if such a situation
+                        arises.</p>
+                </div>
+
+                <div class="policy-section" id="liability" data-aos="fade-up">
+                    <h2>8. Limitation of Liability</h2>
+                    <div class="gold-line"></div>
+                    <p>To the fullest extent permitted by applicable law, Flyway India Pvt Ltd, its directors,
+                        employees, agents, and partners shall not be liable for any direct, indirect, incidental,
+                        special, consequential, or punitive damages arising from or relating to:</p>
+                    <ul>
+                        <li>Your use of, or inability to use, this website or our services</li>
+                        <li>Errors, omissions, or inaccuracies in the website content</li>
+                        <li>Unauthorised access to or alteration of your data</li>
+                        <li>Loss or damage to personal belongings during travel</li>
+                        <li>Medical emergencies, illness, injuries, or death during travel</li>
+                        <li>Force majeure events — including pandemics, natural disasters, civil unrest, or geopolitical
+                            events — beyond our reasonable control</li>
+                        <li>Any third-party acts or omissions that affect your travel experience</li>
+                    </ul>
+                    <p>Our total aggregate liability to you in connection with any claim shall in no event exceed the
+                        amount actually paid by you to Flyway India for the relevant booking or service.</p>
+                    <div class="highlight-box">
+                        <p><i class="fas fa-gavel me-2"></i>Nothing in this disclaimer excludes or limits liability for
+                            death or personal injury caused by our negligence, fraud, or any other liability that cannot
+                            be excluded or limited under applicable Indian law.</p>
+                    </div>
+                </div>
+
+                <div class="policy-section" id="external-links" data-aos="fade-up">
+                    <h2>9. External Links</h2>
+                    <div class="gold-line"></div>
+                    <p>Our website may contain links to external websites for your convenience and reference. These
+                        links do not constitute an endorsement of the content, opinions, or services found on those
+                        sites. Flyway India has no control over the nature, content, and availability of those external
+                        sites.</p>
+                    <p>We are not responsible for:</p>
+                    <ul>
+                        <li>The content, accuracy, or privacy practices of any linked third-party website</li>
+                        <li>Any transactions you conduct on third-party platforms reached via our website</li>
+                        <li>Any loss or damage arising from your use of third-party websites</li>
+                    </ul>
+                    <p>We encourage you to read the terms of use and privacy policies of any third-party site you visit.
+                    </p>
+                </div>
+
+                <div class="policy-section" id="changes" data-aos="fade-up">
+                    <h2>10. Changes to This Disclaimer</h2>
+                    <div class="gold-line"></div>
+                    <p>Flyway India reserves the right to amend, update, or modify this Disclaimer at any time without
+                        prior notice. Changes will be effective immediately upon posting to the website. The "Last
+                        Updated" date at the top of this page indicates when the most recent revisions were made.</p>
+                    <p>We recommend reviewing this page periodically to stay informed of any updates. Your continued use
+                        of our website or services following any changes constitutes your acceptance of the revised
+                        Disclaimer.</p>
+                </div>
+
+                <div class="policy-section" id="contact-d" data-aos="fade-up">
+                    <h2>11. Contact Us</h2>
+                    <div class="gold-line"></div>
+                    <p>If you have any questions or concerns regarding this Disclaimer, please contact our legal team:
+                    </p>
+                    <div class="highlight-box">
+                        <p><strong>Flyway India Pvt Ltd — Legal Department</strong><br>
+                            123 Aviation Tower, Bangalore, Karnataka — 560001, India<br>
+                            <i class="fas fa-envelope me-1"></i> <a
+                                href="mailto:legal@flywayindia.com">legal@flywayindia.com</a><br>
+                            <i class="fas fa-phone me-1"></i> +91 80 4567 8900
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        try {
+            var serviceHero = document.getElementById('serviceHero');
+            if (serviceHero) {
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        serviceHero.classList.add('hero-loaded');
+                    });
+                });
+            }
+            AOS.init({ duration: 800, easing: 'ease-in-out', once: true });
+        } catch (error) {
+            console.debug("Disclaimer page behaviour was skipped.", error);
+        }
+    });
+</script>
+{% endblock extra_js %}

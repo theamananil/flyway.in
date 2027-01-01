@@ -1,0 +1,162 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Functional Sub-Departments Directory{% endblock %}
+
+{% block breadcrumbs %}
+    <span class="text-slate-600">/</span>
+    <span class="text-white font-medium">Sub-Departments</span>
+{% endblock %}
+
+{% block content %}
+    <div class="space-y-6 max-w-7xl mx-auto pb-12">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="heading-font text-3xl font-bold text-white flex items-center gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-400 text-base">
+                        <i class="fas fa-layer-group"></i>
+                    </span>
+                    <span>Functional Sub-Departments &amp; Units</span>
+                </h1>
+                <p class="text-xs text-slate-400 mt-1">Specialized functional operational units mapped directly to parent corporate divisions.</p>
+            </div>
+            {% if can_manage %}
+                <button onclick="document.getElementById('newSubModal').classList.remove('hidden')"
+                        class="btn-gold px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider self-start sm:self-auto">
+                    <i class="fas fa-plus text-xs"></i>
+                    <span>Add Sub-Department</span>
+                </button>
+            {% endif %}
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="surface-card p-4 rounded-2xl">
+            <form method="get" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+                <div class="sm:col-span-1">
+                    <input type="text"
+                           name="q"
+                           value="{{ search_query }}"
+                           placeholder="Search sub-departments..."
+                           class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-500">
+                </div>
+                <div>
+                    <select name="department" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        <option value="">All Corporate Departments</option>
+                        {% for d in departments %}
+                            <option value="{{ d.id }}" {% if current_department == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="submit"
+                            class="btn-gold flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                        Filter
+                    </button>
+                    <a href="{% url 'dashboard_sub_departments' %}"
+                       class="btn-glass px-4 py-2.5 rounded-xl text-slate-300 hover:text-white text-xs font-semibold">
+                        Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Sub-Departments Grid -->
+        {% if sub_departments %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for sub in sub_departments %}
+                    <div class="surface-card p-6 rounded-3xl flex flex-col justify-between space-y-4 hover:border-amber-400/40 transition duration-300 shadow-xl group">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 truncate max-w-[180px]">
+                                    {{ sub.department.name }}
+                                </span>
+                                <span class="text-[10px] mono-font font-bold px-2 py-0.5 rounded bg-amber-400/10 text-amber-300 border border-amber-400/20">{{ sub.code|default:"SUB" }}</span>
+                            </div>
+                            <h2 class="heading-font text-xl font-bold text-white mb-2">
+                                <a href="{% url 'dashboard_sub_department_detail' sub.id %}"
+                                   class="group-hover:text-amber-400 transition-colors">{{ sub.name }}</a>
+                            </h2>
+                            <p class="text-xs text-slate-300 line-clamp-2 leading-relaxed mb-4">
+                                {{ sub.description|default:"Functional sub-unit responsible for specialized operational delivery." }}
+                            </p>
+                        </div>
+                        <div class="pt-3.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                            <span class="mono-font text-[11px]"><i class="fas fa-people-group text-amber-400 me-1"></i>{{ sub.teams_count }} Teams</span>
+                            <span class="mono-font text-[11px]"><i class="fas fa-user-check text-emerald-400 me-1"></i>{{ sub.employees_count }} Staff</span>
+                            <a href="{% url 'dashboard_sub_department_detail' sub.id %}"
+                               class="btn-gold px-3 py-1 rounded-xl text-xs font-bold">
+                                Manage &rarr;
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="surface-card rounded-3xl p-16 text-center text-slate-400">
+                <i class="fas fa-layer-group text-4xl mb-3 text-amber-400/40 block"></i>
+                <h3 class="heading-font text-2xl font-bold text-white">No Sub-Departments Located</h3>
+                <p class="text-xs text-slate-400 mt-1">No functional units match your filter parameters.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Modal: Add Sub-Department -->
+    {% if can_manage %}
+        <div id="newSubModal"
+             class="fixed inset-0 z-50 bg-black/85 hidden flex items-center justify-center p-4">
+            <div class="surface-card rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5 border-amber-400/30">
+                <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                    <h3 class="heading-font text-2xl font-bold text-white flex items-center gap-2.5">
+                        <i class="fas fa-plus text-amber-400"></i>
+                        <span>Add Sub-Department</span>
+                    </h3>
+                    <button onclick="document.getElementById('newSubModal').classList.add('hidden')"
+                            class="text-slate-400 hover:text-white p-1">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Parent Department *</label>
+                        <select name="department_id" required class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                            <option value="">-- Select Parent Department --</option>
+                            {% for d in departments %}
+                                <option value="{{ d.id }}">{{ d.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Sub-Department Name *</label>
+                        <input type="text"
+                               name="name"
+                               required
+                               placeholder="e.g. Visa Services & Consular"
+                               class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Unit Code</label>
+                        <input type="text"
+                               name="code"
+                               placeholder="e.g. OPS-VSA"
+                               class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Description</label>
+                        <textarea name="description"
+                                  rows="2"
+                                  placeholder="Responsibilities and functional scope..."
+                                  class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-500"></textarea>
+                    </div>
+                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800/80">
+                        <button type="button"
+                                onclick="document.getElementById('newSubModal').classList.add('hidden')"
+                                class="btn-glass px-4 py-2 rounded-xl text-xs font-semibold text-slate-300">Cancel</button>
+                        <button type="submit"
+                                class="btn-gold px-6 py-2 rounded-xl text-xs font-bold uppercase tracking-wider">Save Sub-Dept</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

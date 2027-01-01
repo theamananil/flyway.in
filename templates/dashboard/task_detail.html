@@ -1,0 +1,239 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}{{ task.title }} | Task Dossier{% endblock %}
+
+{% block breadcrumbs %}
+    <span class="text-slate-600">/</span>
+    <a href="{% url 'dashboard_tasks' %}" class="hover:text-amber-400 text-slate-400">Tasks</a>
+    <span class="text-slate-600">/</span>
+    <span class="text-white truncate max-w-xs font-bold">{{ task.title }}</span>
+{% endblock %}
+
+{% block content %}
+    <div class="space-y-6 max-w-5xl mx-auto pb-12">
+        <!-- Header -->
+        <div class="surface-card p-6 sm:p-8 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-amber-400/25 shadow-2xl">
+            <div>
+                <div class="flex flex-wrap items-center gap-2.5 mb-2">
+                    <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full {{ task.get_status_badge_class }}">
+                        {{ task.get_status_display }}
+                    </span>
+                    <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-md {{ task.get_priority_badge_class }}">
+                        {{ task.get_priority_display }} Priority
+                    </span>
+                </div>
+                <h1 class="heading-font text-3xl font-bold text-white tracking-wide">{{ task.title }}</h1>
+                <p class="text-xs text-slate-400 mt-1.5 flex items-center gap-2">
+                    <span>Initiated by <strong class="text-slate-200">{{ task.assigned_by.get_full_name|default:task.assigned_by.username|default:"Autonomous Engine" }}</strong></span>
+                    <span class="text-slate-600">&bull;</span>
+                    <span>Created {{ task.created_at|date:"M d, Y \a\t H:i" }} IST</span>
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                {% if profile.role in 'super_admin admin' or task.assigned_by_id == request.user.id or profile.user.is_superuser %}
+                    <form method="post" onsubmit="return confirm('Permanently delete this task?');" class="inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete_task">
+                        <button type="submit"
+                                class="btn-glass px-4 py-2.5 rounded-xl text-xs font-bold text-rose-400 hover:border-rose-800">
+                            <i class="fas fa-trash-can"></i>
+                            <span>Delete</span>
+                        </button>
+                    </form>
+                {% endif %}
+                <a href="{% url 'dashboard_tasks' %}"
+                   class="btn-glass px-4 py-2.5 rounded-xl text-xs font-bold text-slate-300">
+                    &larr; Task Board
+                </a>
+            </div>
+        </div>
+
+        <!-- Main 2-Column Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left: Task Edit Form & Description -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Edit Card -->
+                <div class="surface-card p-6 sm:p-7 rounded-3xl space-y-5">
+                    <h2 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2 border-b border-slate-800/80 pb-4">
+                        <i class="fas fa-edit text-amber-400"></i>
+                        <span>Task Configuration &amp; Directives</span>
+                    </h2>
+                    <form method="post" class="space-y-4">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_task">
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Task Title *</label>
+                            <input type="text"
+                                   name="title"
+                                   value="{{ task.title }}"
+                                   required
+                                   class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Description &amp; Checklist Directives</label>
+                            <textarea name="description"
+                                      rows="5"
+                                      placeholder="Operational instructions, checklist, passenger flight details..."
+                                      class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">{{ task.description }}</textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Status</label>
+                                <select name="status" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                                    {% for s_val, s_lbl in status_choices %}
+                                        <option value="{{ s_val }}" {% if task.status == s_val %}selected{% endif %}>{{ s_lbl }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Priority</label>
+                                <select name="priority" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                                    {% for p_val, p_lbl in priority_choices %}
+                                        <option value="{{ p_val }}" {% if task.priority == p_val %}selected{% endif %}>{{ p_lbl }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Due Date</label>
+                                <input type="date"
+                                       name="due_date"
+                                       value="{{ task.due_date|date:'Y-m-d' }}"
+                                       class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Assigned Specialist</label>
+                            <select name="assigned_to_id" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                                <option value="">-- Unassigned --</option>
+                                {% for emp in assignable_employees %}
+                                    <option value="{{ emp.id }}" {% if task.assigned_to_id == emp.id %}selected{% endif %}>
+                                        {{ emp.user.get_full_name|default:emp.user.username }} ({{ emp.department.name|default:"General" }} &bull; {{ emp.get_role_display }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-800/80 flex items-center justify-end">
+                            <button type="submit"
+                                    class="btn-gold px-7 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                                Save Task Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Linked Customer Enquiry Card -->
+                {% if task.related_enquiry %}
+                    <div class="surface-card p-6 sm:p-7 rounded-3xl space-y-3 border-amber-400/25">
+                        <h3 class="text-xs font-bold text-amber-400 uppercase tracking-widest flex items-center gap-2">
+                            <i class="fas fa-link"></i>
+                            <span>Linked Client Case #{{ task.related_enquiry.enquiry_number }}</span>
+                        </h3>
+                        <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                            <div>
+                                <span class="text-white font-bold text-base block">{{ task.related_enquiry.full_name }}</span>
+                                <span class="text-slate-400">{{ task.related_enquiry.get_enquiry_type_display }} &bull; <span class="mono-font">{{ task.related_enquiry.phone }}</span></span>
+                            </div>
+                            <a href="{% url 'dashboard_enquiry_detail' id=task.related_enquiry.id %}"
+                               class="btn-gold px-4 py-2 rounded-xl text-xs font-bold shrink-0">
+                                Open Client Case &rarr;
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Right: Actions & Metadata -->
+            <div class="space-y-6">
+                <!-- Quick Status Transitions -->
+                <div class="surface-card p-6 rounded-3xl space-y-4">
+                    <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2 border-b border-slate-800/80 pb-4">
+                        <i class="fas fa-sliders text-amber-400"></i>
+                        <span>State Transitions</span>
+                    </h3>
+                    <div class="space-y-2.5">
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_task">
+                            <input type="hidden" name="title" value="{{ task.title }}">
+                            <input type="hidden" name="status" value="in_progress">
+                            <button type="submit"
+                                    class="w-full py-2.5 px-3 rounded-xl bg-amber-950/40 hover:bg-amber-900/60 text-amber-300 border border-amber-800/60 text-xs font-bold flex items-center justify-center gap-2 transition">
+                                <i class="fas fa-play text-[10px]"></i>
+                                <span>Mark In Progress</span>
+                            </button>
+                        </form>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_task">
+                            <input type="hidden" name="title" value="{{ task.title }}">
+                            <input type="hidden" name="status" value="review">
+                            <button type="submit"
+                                    class="w-full py-2.5 px-3 rounded-xl bg-sky-950/40 hover:bg-sky-900/60 text-sky-300 border border-sky-800/60 text-xs font-bold flex items-center justify-center gap-2 transition">
+                                <i class="fas fa-eye text-[10px]"></i>
+                                <span>Submit for Review</span>
+                            </button>
+                        </form>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_task">
+                            <input type="hidden" name="title" value="{{ task.title }}">
+                            <input type="hidden" name="status" value="completed">
+                            <button type="submit"
+                                    class="w-full py-2.5 px-3 rounded-xl bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-800/60 text-xs font-bold flex items-center justify-center gap-2 transition">
+                                <i class="fas fa-check text-[10px]"></i>
+                                <span>Mark as Completed</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Task Metadata Strip -->
+                <div class="surface-card p-6 rounded-3xl space-y-3">
+                    <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2 border-b border-slate-800/80 pb-4">
+                        <i class="fas fa-info-circle text-amber-400"></i>
+                        <span>Task Ledger Metadata</span>
+                    </h3>
+                    <div class="space-y-2 text-xs divide-y divide-slate-800/60">
+                        <div class="flex justify-between py-2">
+                            <span class="text-slate-400">Created:</span>
+                            <span class="text-slate-200 mono-font text-[11px]">{{ task.created_at|date:"M d, Y H:i" }}</span>
+                        </div>
+                        <div class="flex justify-between py-2">
+                            <span class="text-slate-400">Updated:</span>
+                            <span class="text-slate-200 mono-font text-[11px]">{{ task.updated_at|date:"M d, Y H:i" }}</span>
+                        </div>
+                        {% if task.completed_at %}
+                            <div class="flex justify-between py-2">
+                                <span class="text-emerald-400 font-bold">Closed:</span>
+                                <span class="text-emerald-300 mono-font text-[11px]">{{ task.completed_at|date:"M d, Y H:i" }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Danger Zone: Delete Task -->
+                <div class="surface-card p-6 rounded-3xl border-rose-900/50 space-y-3">
+                    <h3 class="text-xs font-bold text-rose-400 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        <span>Delete Task</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-400">Permanently remove this task from the operational schedule.</p>
+                    <form method="post" onsubmit="return confirm('Permanently delete this task?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete_task">
+                        <button type="submit"
+                                class="w-full py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-800 text-xs font-bold transition">
+                            Delete Task
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

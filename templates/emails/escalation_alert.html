@@ -1,0 +1,28 @@
+{% extends 'emails/base_email.html' %}
+{% block email_title %}Operational Escalation Alert{% endblock %}
+{% block email_content %}
+    <div class="badge badge-urgent">Executive Escalation</div>
+    <h1 class="email-title" style="color: #fb923c;">Operational Escalation Notice</h1>
+    <p>An operational issue or enquiry has been escalated to executive management:</p>
+    <div class="info-box"
+         style="border-color: #9a3412;
+                background-color: #1c0a05">
+        <div class="info-row">
+            <span class="info-label">Item / Subject</span>
+            <span class="info-value" style="color: #ffffff; font-weight: 700;">{{ target_label }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Escalated By</span>
+            <span class="info-value">{{ escalated_by.get_full_name|default:escalated_by.username }}</span>
+        </div>
+    </div>
+    <p>
+        <strong>Escalation Reason & Context:</strong>
+        <br>
+        <span style="color: #fed7aa;">{{ reason|default:"Immediate executive intervention requested." }}</span>
+    </p>
+    <a href="{{ action_url }}"
+       class="cta-button"
+       style="background-color: #ea580c;
+              color: #ffffff !important">Review Escalation in Workspace</a>
+{% endblock %}

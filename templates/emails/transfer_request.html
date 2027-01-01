@@ -1,0 +1,31 @@
+{% extends 'emails/base_email.html' %}
+{% block email_title %}Employee Transfer Request{% endblock %}
+{% block email_content %}
+    <div class="badge badge-info">Transfer Pending Review</div>
+    <h1 class="email-title">Department Transfer Request</h1>
+    <p>A departmental transfer request has been submitted and is awaiting your review:</p>
+    <div class="info-box">
+        <div class="info-row">
+            <span class="info-label">Employee</span>
+            <span class="info-value" style="color: #ffffff; font-weight: 700;">{{ employee_profile.user.get_full_name|default:employee_profile.user.username }} ({{ employee_profile.employee_id }})</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Current Department</span>
+            <span class="info-value">{{ employee_profile.department.name|default:"Unassigned" }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Target Department</span>
+            <span class="info-value" style="color: #38bdf8; font-weight: 700;">{{ target_department.name }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Requested By</span>
+            <span class="info-value">{{ requested_by.get_full_name|default:requested_by.username }}</span>
+        </div>
+    </div>
+    <p>
+        <strong>Transfer Justification / Reason:</strong>
+        <br>
+        {{ reason|default:"Standard organizational deployment." }}
+    </p>
+    <a href="{{ action_url }}" class="cta-button">Review Transfer Approval</a>
+{% endblock %}

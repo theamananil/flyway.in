@@ -1,0 +1,1613 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --flyway-navy: #1a2b4a;
+        --flyway-navy-dark: #0f1a2e;
+        --flyway-gold: #c9a227;
+        --flyway-gold-light: #e5c158;
+        --flyway-bg-light: #f4f6fa;
+        --flyway-text-main: #2c3e50;
+        --flyway-text-muted: #6c757d;
+    }
+
+    /* ==============================
+       TEAM HERO — Split Left/Right
+       ============================== */
+    /* ==============================
+       TEAM HERO — Split Left/Right
+       ============================== */
+    .team-hero {
+        position: relative;
+        min-height: 90vh;
+        min-height: 90dvh;
+        overflow: hidden;
+        background: var(--flyway-navy-dark);
+        display: flex;
+        align-items: center;
+    }
+
+    .team-hero .hs-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url("{% static 'images/about/teams/hero-1.png' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        transform: scale(1.08);
+        transition: transform 8s ease-out;
+        z-index: 0;
+    }
+
+    .team-hero.hero-loaded .hs-bg {
+        transform: scale(1);
+    }
+
+    .team-hero .hs-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg,
+                rgba(10, 17, 32, 0.97) 0%,
+                rgba(15, 26, 46, 0.88) 55%,
+                rgba(15, 26, 46, 0.55) 100%);
+        z-index: 1;
+    }
+
+    .team-hero .hs-overlay::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -80px;
+        width: 450px;
+        height: 450px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.12);
+        animation: floatRing 14s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .team-hero .hs-overlay::after {
+        content: '';
+        position: absolute;
+        bottom: -90px;
+        left: -70px;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.08);
+        animation: floatRing 11s ease-in-out infinite reverse;
+        pointer-events: none;
+    }
+
+    @keyframes floatRing {
+
+        0%,
+        100% {
+            transform: translateY(0) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-25px) rotate(6deg);
+        }
+    }
+
+    .team-hero .hs-content {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        padding-top: 100px;
+        padding-bottom: 50px;
+    }
+
+    .team-hero-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+        align-items: center;
+    }
+
+    .team-hero-text>* {
+        opacity: 0;
+        transform: translateY(22px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .team-hero.hero-loaded .team-hero-text>*:nth-child(1) {
+        transition-delay: 0.15s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .team-hero.hero-loaded .team-hero-text>*:nth-child(2) {
+        transition-delay: 0.30s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .team-hero.hero-loaded .team-hero-text>*:nth-child(3) {
+        transition-delay: 0.45s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .team-hero.hero-loaded .team-hero-text>*:nth-child(4) {
+        transition-delay: 0.60s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .team-hero.hero-loaded .team-hero-text>*:nth-child(5) {
+        transition-delay: 0.75s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .team-hero .hs-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: transparent;
+        border: 1px solid rgba(201, 162, 39, 0.5);
+        color: var(--flyway-gold-light) !important;
+        padding: 8px 20px;
+        border-radius: 2px;
+        font-size: clamp(0.72rem, 1.8vw, 0.78rem);
+        font-weight: 600;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        margin-bottom: 1.2rem;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .team-hero h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2.2rem, 5vw, 3.8rem);
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.15;
+        letter-spacing: -0.5px;
+        margin-bottom: 1.2rem;
+    }
+
+    .team-hero h1 span {
+        background: linear-gradient(135deg, var(--flyway-gold-light) 0%, var(--flyway-gold) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .team-hero .hero-subtitle {
+        font-size: clamp(0.95rem, 2vw, 1.15rem);
+        color: rgba(255, 255, 255, 0.78);
+        line-height: 1.7;
+        max-width: 500px;
+        margin-bottom: 1.8rem;
+    }
+
+    .team-hero .breadcrumb-nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.45);
+        margin-top: 1.5rem;
+        letter-spacing: 0.5px;
+    }
+
+    .team-hero .breadcrumb-nav a {
+        color: var(--flyway-gold-light);
+        text-decoration: none;
+    }
+
+    .team-hero .breadcrumb-nav a:hover {
+        color: #fff;
+    }
+
+    .team-hero .breadcrumb-nav .bc-sep {
+        color: rgba(255, 255, 255, 0.22);
+        font-size: 0.65rem;
+    }
+
+    .team-hero .breadcrumb-nav .bc-current {
+        color: rgba(255, 255, 255, 0.55);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.72rem;
+        font-weight: 600;
+    }
+
+    .team-hero-visual {
+        position: relative;
+        opacity: 0;
+        transform: translateX(30px);
+        transition: opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s;
+    }
+
+    .team-hero.hero-loaded .team-hero-visual {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .team-hero-img-wrap {
+        position: relative;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(201, 162, 39, 0.2);
+    }
+
+    .team-hero-img-wrap img {
+        width: 100%;
+        height: 440px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .team-hero-img-wrap::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        z-index: 2;
+    }
+
+    .team-hero-stat {
+        position: absolute;
+        bottom: -20px;
+        left: -20px;
+        background: rgba(15, 26, 46, 0.92);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        border-radius: 4px;
+        padding: 16px 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 4;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .team-hero-stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold-light);
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .team-hero-stat-text span {
+        display: block;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--flyway-gold-light);
+        line-height: 1;
+    }
+
+    .team-hero-stat-text p {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin: 3px 0 0;
+    }
+
+    @media (max-width: 991.98px) {
+        .team-hero {
+            min-height: auto;
+            height: auto;
+            padding: 40px 0 50px;
+        }
+
+        .team-hero .hs-content {
+            padding-top: 40px;
+            padding-bottom: 30px;
+        }
+
+        .team-hero-grid {
+            grid-template-columns: 1fr;
+            gap: 36px;
+        }
+
+        .team-hero-visual {
+            order: 2;
+        }
+
+        .team-hero-text {
+            order: 1;
+        }
+
+        .team-hero-img-wrap img {
+            height: 300px;
+        }
+
+        .team-hero-stat {
+            bottom: -16px;
+            left: 10px;
+            padding: 12px 16px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .team-hero {
+            padding: 20px 0 35px;
+        }
+
+        .team-img {
+            height: 220px;
+        }
+
+        .filter-tabs {
+            gap: 6px;
+            margin-bottom: 30px;
+        }
+
+        .filter-btn {
+            padding: 7px 14px;
+            font-size: 0.76rem;
+        }
+    }
+
+    /* ==============================
+       STATS BAR
+       ============================== */
+    .stats-bar {
+        background: linear-gradient(135deg, var(--flyway-navy-dark) 0%, var(--flyway-navy) 60%, #1e3358 100%);
+        padding: 70px 0;
+        color: #ffffff;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stats-bar .stat-item {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(201, 162, 39, 0.18);
+        border-radius: 2px;
+        padding: 30px 20px;
+        text-align: center;
+        transition: all 0.4s ease;
+    }
+
+    .stats-bar .stat-item:hover {
+        background: rgba(255, 255, 255, 0.07);
+        border-color: rgba(201, 162, 39, 0.35);
+        transform: translateY(-4px);
+    }
+
+    .stats-bar .stat-number {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 3.2rem;
+        font-weight: 700;
+        color: var(--flyway-gold-light);
+        display: block;
+        line-height: 1;
+        margin-bottom: 8px;
+    }
+
+    .stats-bar .stat-label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* ==============================
+       LEADERSHIP & TEAM CARDS
+       ============================== */
+    .leadership-card,
+    .team-card {
+        background: #ffffff;
+        border-radius: 3px;
+        overflow: hidden;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        box-shadow: none;
+        text-align: center;
+        transition: all 0.4s ease;
+        position: relative;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .leadership-card {
+        padding: 36px 28px;
+    }
+
+    .leadership-card::after,
+    .team-card::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        transform: scaleX(0);
+        transition: transform 0.4s ease;
+    }
+
+    .leadership-card:hover::after,
+    .team-card:hover::after {
+        transform: scaleX(1);
+    }
+
+    .leadership-card:hover,
+    .team-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 45px rgba(10, 17, 32, 0.07);
+        border-color: var(--flyway-gold);
+    }
+
+    .leadership-photo {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        object-fit: contain;
+        margin: 0 auto 20px;
+        border: 3px solid var(--flyway-bg-light);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        background: var(--flyway-bg-light);
+    }
+
+    .leadership-card h4,
+    .team-info h5 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 6px;
+    }
+
+    .role-tag,
+    .role {
+        color: var(--flyway-gold);
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: block;
+        margin-bottom: 14px;
+    }
+
+    .leadership-card p,
+    .team-info p {
+        color: var(--flyway-text-muted);
+        font-size: 0.9rem;
+        line-height: 1.65;
+        margin-bottom: 18px;
+        flex-grow: 1;
+    }
+
+    .team-social {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .team-social a {
+        width: 36px;
+        height: 36px;
+        border-radius: 2px;
+        border: 1px solid rgba(26, 43, 74, 0.12);
+        background: transparent;
+        color: var(--flyway-navy);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+    .team-social a:hover {
+        background: var(--flyway-navy);
+        color: var(--flyway-gold);
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(26, 43, 74, 0.2);
+    }
+
+    /* Filter Tabs */
+    .filter-tabs {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-bottom: 48px;
+    }
+
+    .filter-btn {
+        padding: 9px 22px;
+        border: 1.5px solid rgba(26, 43, 74, 0.1);
+        background: #fff;
+        border-radius: 2px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: var(--flyway-text-muted);
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+        background: var(--flyway-navy-dark);
+        border-color: var(--flyway-navy-dark);
+        color: var(--flyway-gold-light);
+    }
+
+    .team-img {
+        height: 280px;
+        overflow: hidden;
+        position: relative;
+        background: var(--flyway-bg-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .team-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: transform 0.6s ease;
+    }
+
+    .team-card:hover .team-img img {
+        transform: scale(1.06);
+    }
+
+    .dept-badge {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        background: rgba(10, 17, 32, 0.85);
+        color: var(--flyway-gold-light);
+        padding: 5px 12px;
+        border-radius: 2px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        z-index: 2;
+    }
+
+    .team-info {
+        padding: 24px 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* ==============================
+       CULTURE SECTION
+       ============================== */
+    .culture-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .culture-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold);
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+
+    .culture-text h5 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 4px;
+    }
+
+    .culture-text p {
+        color: var(--flyway-text-muted);
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .culture-img-wrap {
+        position: relative;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.12);
+        border: 1px solid rgba(201, 162, 39, 0.2);
+    }
+
+    .culture-img-wrap img {
+        width: 100%;
+        height: 520px;
+        object-fit: cover;
+    }
+
+    .culture-img-wrap::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        z-index: 2;
+    }
+
+    .culture-rating-card {
+        position: absolute;
+        bottom: -24px;
+        right: -24px;
+        background: rgba(15, 26, 46, 0.92);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        border-radius: 4px;
+        padding: 20px 28px;
+        text-align: center;
+        z-index: 4;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .culture-rating-card .rating-num {
+        display: block;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2.4rem;
+        font-weight: 700;
+        color: var(--flyway-gold-light);
+        line-height: 1;
+    }
+
+    .culture-rating-card .rating-text {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-top: 6px;
+    }
+
+    /* ==============================
+       JOIN US & CTA
+       ============================== */
+    .join-card {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        padding: 40px 30px;
+        text-align: center;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .join-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+    }
+
+    .join-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .join-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 45px rgba(10, 17, 32, 0.07);
+        border-color: var(--flyway-gold);
+    }
+
+    .join-card-icon {
+        width: 66px;
+        height: 66px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        color: var(--flyway-navy);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 22px;
+        transition: all 0.4s ease;
+    }
+
+    .join-card:hover .join-card-icon {
+        background: var(--flyway-navy-dark);
+        color: var(--flyway-gold-light);
+        border-color: var(--flyway-navy-dark);
+    }
+
+    .join-card h5 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 12px;
+    }
+
+    .join-card p {
+        color: var(--flyway-text-muted);
+        font-size: 0.95rem;
+        line-height: 1.65;
+        margin-bottom: 24px;
+        flex-grow: 1;
+    }
+
+    /* ==============================
+       APPLY MODAL - COMPACT ZERO-SCROLL
+       ============================== */
+    #applyModal,
+    #applyModal * {
+        scroll-behavior: auto !important;
+    }
+
+    #applyModal .modal-dialog {
+        max-width: 880px;
+        margin: 1.25rem auto;
+    }
+
+    #applyModal .modal-content {
+        border: 1px solid rgba(201, 162, 39, 0.22);
+        border-radius: 4px;
+        background: #f7f8fb;
+        box-shadow: 0 24px 70px rgba(8, 25, 48, 0.35);
+        overflow: hidden;
+    }
+
+    #applyModal .modal-header-custom {
+        padding: 16px 24px;
+        background: radial-gradient(circle at top right, rgba(201, 162, 39, 0.22), transparent 38%), linear-gradient(135deg, #102744, #071a31);
+        border-bottom: 3px solid var(--flyway-gold, #c9a227);
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+    }
+
+    #applyModal .modal-header-text {
+        flex: 1;
+    }
+
+    #applyModal .modal-header-custom h5 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.5rem;
+        letter-spacing: -0.01em;
+        color: #fff;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    #applyModal .modal-header-custom p {
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 0.82rem;
+        margin: 2px 0 0;
+    }
+
+    #applyModal .modal-job-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid rgba(201, 162, 39, 0.36);
+        background: rgba(201, 162, 39, 0.13);
+        color: #f4d77a;
+        padding: 4px 12px;
+        border-radius: 2px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    #applyModal .modal-body-custom {
+        padding: 16px 24px;
+        background: #f7f8fb;
+    }
+
+    #applyModal .form-label-custom {
+        color: #173454;
+        margin-bottom: 3px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        display: block;
+    }
+
+    #applyModal .form-control-custom {
+        height: 38px;
+        border-radius: 3px;
+        border: 1px solid #dbe3ec;
+        background: #fff;
+        padding: 6px 12px;
+        font-size: 0.88rem;
+        width: 100%;
+        color: #2c3e50;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #applyModal select.form-control-custom {
+        appearance: auto;
+    }
+
+    #applyModal textarea.form-control-custom {
+        height: auto;
+        min-height: 54px;
+        resize: vertical;
+    }
+
+    #applyModal .form-control-custom:focus {
+        border-color: #c9a227 !important;
+        box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.18) !important;
+        outline: none !important;
+    }
+
+    #applyModal .upload-area-compact {
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px dashed #cbd7e3;
+        border-radius: 3px;
+        cursor: pointer;
+        background: #fff;
+        padding: 0 10px;
+        transition: all 0.2s ease;
+        font-size: 0.8rem;
+        color: #334155;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #applyModal .upload-area-compact i {
+        font-size: 0.95rem;
+        color: var(--flyway-gold, #c9a227);
+    }
+
+    #applyModal .upload-area-compact:hover,
+    #applyModal .upload-area-compact:focus-within {
+        border-color: var(--flyway-gold, #c9a227);
+        background: #fffaf0;
+    }
+
+    #applyModal .upload-area-compact input[type="file"] {
+        display: none;
+    }
+
+    #applyModal .modal-footer-custom {
+        padding: 12px 24px 16px;
+        background: #f7f8fb;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    #applyModal .modal-footer-custom .btn-submit {
+        width: auto;
+        min-width: 170px;
+        border-radius: 2px;
+        background: linear-gradient(135deg, #173454, #0b223c);
+        color: #fff;
+        border: none;
+        padding: 9px 20px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    #applyModal .modal-footer-custom .btn-submit:hover {
+        background: linear-gradient(135deg, #c9a227, #a98216);
+    }
+
+    #applyModal .btn-cancel {
+        border-radius: 2px;
+        color: #40566e;
+        background: #fff;
+        border: 1px solid #dbe3ec;
+        padding: 9px 20px;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        cursor: pointer;
+    }
+
+    #applyModal .btn-close-custom {
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #fff;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        flex-shrink: 0;
+    }
+
+    #applyModal .form-success {
+        margin: 15px 24px 20px;
+        border-radius: 4px;
+        background: #f0f8f3;
+        text-align: center;
+        padding: 30px 20px;
+        display: none;
+    }
+
+    #applyModal .form-success .success-icon {
+        width: 50px;
+        height: 50px;
+        background: rgba(25, 135, 84, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        font-size: 1.4rem;
+        color: #198754;
+    }
+
+    #applyModal .form-success h4 {
+        color: var(--flyway-navy);
+        font-size: 1.35rem;
+        margin-bottom: 6px;
+    }
+
+    #applyModal .form-success p {
+        color: var(--flyway-text-muted);
+        font-size: 0.88rem;
+    }
+
+    @media (max-width: 767.98px) {
+        #applyModal .modal-dialog {
+            max-width: 95%;
+            margin: 0.75rem auto;
+        }
+
+        #applyModal .modal-header-custom {
+            padding: 14px 16px;
+            flex-wrap: wrap;
+        }
+
+        #applyModal .modal-body-custom {
+            padding: 14px 16px;
+        }
+
+        #applyModal .modal-footer-custom {
+            padding: 10px 16px 14px;
+            flex-direction: column;
+        }
+
+        #applyModal .modal-footer-custom .btn-submit,
+        #applyModal .btn-cancel {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block title %}Our Team | Flyway India Pvt Ltd{% endblock %}
+
+{% block content %}
+<!-- Page Hero -->
+<section class="team-hero" id="teamHero">
+    <div class="hs-bg"></div>
+    <div class="hs-overlay"></div>
+    <div class="hs-content">
+        <div class="container">
+            <div class="team-hero-grid">
+
+                <!-- LEFT: Text -->
+                <div class="team-hero-text">
+                    <div class="hs-tag"><i class="fas fa-users"></i> The People Behind Every Journey</div>
+                    <h1>Meet Our <span>Team</span></h1>
+                    <p class="hero-subtitle">
+                        A passionate group of aviation professionals, travel experts, and dedicated support staff — all
+                        united
+                        by one goal: making your journey extraordinary.
+                    </p>
+                    <div class="breadcrumb-nav">
+                        <a href="{% url 'home' %}">Home</a>
+                        <span class="bc-sep"><i class="fas fa-chevron-right"></i></span>
+                        <span class="bc-current">Our Team</span>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Visual -->
+                <div class="team-hero-visual">
+                    <div class="team-hero-img-wrap">
+                        <img src="{% static 'images/about/teams/hero-1.1.png' %}"
+                            alt="Flyway India Team">
+                    </div>
+                    <div class="team-hero-stat">
+                        <div class="team-hero-stat-icon">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="team-hero-stat-text">
+                            <span>120+</span>
+                            <p>Experts Worldwide</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Bar -->
+<section class="stats-bar">
+    <div class="container">
+        <div class="row g-3 justify-content-center">
+            <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-item">
+                    <span class="stat-number">120+</span>
+                    <span class="stat-label">Team Members</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-item">
+                    <span class="stat-number">8</span>
+                    <span class="stat-label">Departments</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-item">
+                    <span class="stat-number">15+</span>
+                    <span class="stat-label">Years Experience</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="400">
+                <div class="stat-item">
+                    <span class="stat-number">12</span>
+                    <span class="stat-label">Nationalities</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Leadership Spotlight -->
+<section class="section-padding">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title" data-aos="fade-up">Leadership Spotlight</h2>
+            <div class="title-underline" data-aos="fade-up"></div>
+            <p class="section-subtitle" data-aos="fade-up">Visionary leaders guiding Flyway India towards new
+                heights every single day.</p>
+        </div>
+        <div class="row g-4">
+            {% for leader in leaders %}
+            <div class="col-lg-4 col-md-6" data-aos="fade-up"
+                data-aos-delay="{% if forloop.counter == 1 %}100{% elif forloop.counter == 2 %}200{% else %}300{% endif %}">
+                <div class="leadership-card">
+                    {% if leader.cover_image %}
+                    <img src="{{ leader.cover_image }}" alt="{{ leader.name }}" class="leadership-photo">
+                    {% endif %}
+                    <h4>{{ leader.name }}</h4>
+                    <span class="role-tag">{{ leader.role }}</span>
+                    <p>{{ leader.bio }}</p>
+                    <div class="team-social">
+                        {% if leader.linkedin_url %}
+                        <a href="{{ leader.linkedin_url }}" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        {% endif %}
+                        {% if leader.twitter_url %}
+                        <a href="{{ leader.twitter_url }}" target="_blank" rel="noopener" title="Twitter / X"><i class="fab fa-twitter"></i></a>
+                        {% endif %}
+                        {% if leader.email %}
+                        <a href="mailto:{{ leader.email }}" title="Email {{ leader.name }}"><i class="fas fa-envelope"></i></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="text-muted">Please wait till admin updates the data in this website.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Full Team with Department Filter -->
+<section class="section-padding" style="background: var(--flyway-bg-light);">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="section-title" data-aos="fade-up">The Full Team</h2>
+            <div class="title-underline" data-aos="fade-up"></div>
+            <p class="section-subtitle" data-aos="fade-up">Explore our talented professionals across every
+                department.</p>
+        </div>
+
+        <!-- Filter Tabs -->
+        {% if departments %}
+        <div class="filter-tabs" data-aos="fade-up">
+            <button class="filter-btn active" data-filter="all">All</button>
+            {% for dept in departments %}
+            <button class="filter-btn" data-filter="{{ dept|lower|slugify }}">{{ dept }}</button>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="row g-4" id="teamGrid">
+            {% for member in team_members %}
+            {% if not member.is_leadership %}
+            <div class="col-lg-3 col-md-6 team-member" data-dept="{{ member.department|lower|slugify }}"
+                data-aos="fade-up">
+                <div class="team-card">
+                    <div class="team-img">
+                        <span class="dept-badge">{{ member.department }}</span>
+                        {% if member.cover_image %}
+                        <img src="{{ member.cover_image }}" alt="{{ member.name }}">
+                        {% endif %}
+                    </div>
+                    <div class="team-info">
+                        <h5>{{ member.name }}</h5>
+                        <span class="role">{{ member.role }}</span>
+                        <p>{{ member.bio }}</p>
+                        <div class="team-social">
+                            {% if member.linkedin_url %}
+                            <a href="{{ member.linkedin_url }}" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                            {% endif %}
+                            {% if member.twitter_url %}
+                            <a href="{{ member.twitter_url }}" target="_blank" rel="noopener" title="Twitter / X"><i class="fab fa-twitter"></i></a>
+                            {% endif %}
+                            {% if member.email %}
+                            <a href="mailto:{{ member.email }}" title="Email {{ member.name }}"><i class="fas fa-envelope"></i></a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <p class="text-muted">Please wait till admin updates the data in this website.</p>
+            </div>
+            {% endfor %}
+        </div><!-- /teamGrid -->
+    </div>
+</section>
+
+<!-- Culture & Values Section -->
+<section class="section-padding">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6" data-aos="fade-right">
+                <h2 class="section-title" style="text-align: left;">Life at Flyway India</h2>
+                <div class="title-underline title-underline-left mb-4"></div>
+                <p style="color: var(--flyway-text-muted); margin-bottom: 2rem;">We believe our team is our greatest
+                    asset.
+                    We invest in people, celebrate wins together, and push boundaries — because a motivated team
+                    creates unforgettable journeys for our clients.</p>
+
+                <div class="culture-item">
+                    <div class="culture-icon"><i class="fas fa-rocket"></i></div>
+                    <div class="culture-text">
+                        <h5>Growth-First Mindset</h5>
+                        <p>Continuous learning, mentorship programmes, and international exposure keep our team at
+                            the cutting edge.</p>
+                    </div>
+                </div>
+                <div class="culture-item">
+                    <div class="culture-icon"><i class="fas fa-balance-scale"></i></div>
+                    <div class="culture-text">
+                        <h5>Work-Life Balance</h5>
+                        <p>Flexible working hours, remote-friendly policies, and team retreats to recharge and
+                            reconnect.</p>
+                    </div>
+                </div>
+                <div class="culture-item">
+                    <div class="culture-icon"><i class="fas fa-globe"></i></div>
+                    <div class="culture-text">
+                        <h5>Diverse &amp; Inclusive</h5>
+                        <p>12 nationalities, every background welcome. Diversity fuels our creative problem-solving.
+                        </p>
+                    </div>
+                </div>
+                <div class="culture-item">
+                    <div class="culture-icon"><i class="fas fa-award"></i></div>
+                    <div class="culture-text">
+                        <h5>Recognised Excellence</h5>
+                        <p>Bi-annual awards, spot bonuses, and public appreciation for teammates who go above and
+                            beyond.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="culture-img-wrap">
+                    <img src="{% static 'images/about/teams/life.png' %}"
+                        alt="Flyway Team Culture">
+                    <div class="culture-rating-card">
+                        <span class="rating-num">4.9/5</span>
+                        <span class="rating-text">Employee Rating</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Join Us Cards -->
+<section class="section-padding" style="background: var(--flyway-bg-light);">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title" data-aos="fade-up">Want to Join Our Team?</h2>
+            <div class="title-underline" data-aos="fade-up"></div>
+            <p class="section-subtitle" data-aos="fade-up">We are always looking for passionate people who love
+                aviation and travel. Here's how you can get involved.</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="join-card">
+                    <div class="join-card-icon"><i class="fas fa-briefcase"></i></div>
+                    <h5>Open Positions</h5>
+                    <p>Browse current job openings across departments and apply directly for roles that match your
+                        skills and ambitions.</p>
+                    <a href="{% url 'careers' %}" class="btn-primary-custom">View Careers</a>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="join-card">
+                    <div class="join-card-icon"><i class="fas fa-graduation-cap"></i></div>
+                    <h5>Internship Programme</h5>
+                    <p>Kick-start your aviation career with our structured 3-month internship. Hands-on experience
+                        across all core departments.</p>
+                    <button type="button" class="btn-primary-custom"
+                        onclick="window.openApplyModal('', 'Internship Programme', 'Any Location', 'Internship'); return false;">Apply
+                        Now</button>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="join-card">
+                    <div class="join-card-icon"><i class="fas fa-handshake"></i></div>
+                    <h5>Partner With Us</h5>
+                    <p>Airlines, hotels, and travel providers — partner with Flyway India to expand your reach
+                        across our extensive network.</p>
+                    <a href="{% url 'partner' %}" class="btn-primary-custom">Get in Touch</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Apply Modal -->
+<div class="modal fade modal-custom" id="applyModal" tabindex="-1" aria-labelledby="applyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <!-- Header -->
+            <div class="modal-header-custom">
+                <div class="modal-header-text">
+                    <h5 id="applyModalLabel">Apply for Position</h5>
+                    <p>Complete the form below and we'll be in touch within 3 business days.</p>
+                </div>
+                <div class="modal-job-pill" id="modalJobPill">
+                    <i class="fas fa-briefcase"></i>
+                    <span id="modalJobTitle">Position</span>
+                </div>
+                <button type="button" class="btn-close-custom" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Body - Form -->
+            <div class="modal-body-custom" id="modalFormBody">
+                <form action="{% url 'submit_application' %}" method="post" enctype="multipart/form-data"
+                    id="applicationForm" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" id="hiddenCareerId" name="career_id">
+                    <input type="hidden" id="hiddenJobTitle" name="jobTitle">
+                    <input type="hidden" id="hiddenLocation" name="location">
+                    <input type="hidden" id="hiddenDept" name="department">
+
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="fullName">Full Name <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <input type="text" id="fullName" name="fullName" class="form-control-custom"
+                                placeholder="e.g. Priya Sharma" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="emailAddr">Email Address <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <input type="email" id="emailAddr" name="emailAddr" class="form-control-custom"
+                                placeholder="you@example.com" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="phoneNum">Phone Number <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <input type="tel" id="phoneNum" name="phoneNum" class="form-control-custom"
+                                placeholder="+91 98765 43210" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="currentRole">Current Role / Title <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <input type="text" id="currentRole" name="currentRole" class="form-control-custom"
+                                placeholder="e.g. Travel Consultant" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="experience">Years of Experience <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <select id="experience" name="experience" class="form-control-custom" required>
+                                <option value="" disabled selected>Select range</option>
+                                <option value="0-1">0 – 1 year (Fresher)</option>
+                                <option value="1-3">1 – 3 years</option>
+                                <option value="3-5">3 – 5 years</option>
+                                <option value="5-8">5 – 8 years</option>
+                                <option value="8+">8+ years</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="website">Website / Portfolio <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <input type="url" id="website" name="website" class="form-control-custom"
+                                placeholder="https://yourwebsite.com" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="linkedin">LinkedIn Profile URL <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <input type="url" id="linkedin" name="linkedin" class="form-control-custom"
+                                placeholder="https://linkedin.com/in/profile" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="twitter">Twitter Handle / URL <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <input type="text" id="twitter" name="twitter" class="form-control-custom"
+                                placeholder="@yourhandle" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom">Resume / CV <span style="color: #e74c3c;">*</span></label>
+                            <div class="upload-area-compact" id="uploadArea"
+                                onclick="document.getElementById('resumeFile').click()">
+                                <i class="fas fa-cloud-upload-alt me-2"></i>
+                                <span id="uploadText">Upload Resume (PDF/DOC)</span>
+                                <input type="file" id="resumeFile" name="resume" accept=".pdf,.doc,.docx" required
+                                    onclick="event.stopPropagation()" onchange="handleFileUpload(event)">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label-custom" for="coverNote">Why do you want to join Flyway? <span
+                                    style="color: #e74c3c;">*</span></label>
+                            <textarea id="coverNote" name="coverNote" class="form-control-custom" rows="2"
+                                placeholder="Tell us what excites you about this role and what you'll bring to the team..."
+                                required></textarea>
+                        </div>
+                    </div>
+                    <div id="formError" class="mt-2" style="color: #e74c3c; font-size: 0.8rem; display: none;">
+                        <i class="fas fa-exclamation-circle me-1"></i> Please fill in all required fields.
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-body-custom form-success" id="formSuccess">
+                <div class="success-icon"><i class="fas fa-check"></i></div>
+                <h4>Application Submitted!</h4>
+                <p>Thank you for applying to <strong id="successJobName">this role</strong> at Flyway India. We'll
+                    review your application and reach out within <strong>3–5 business days</strong>.</p>
+                <p class="mt-2" style="font-size: 0.9rem;">Keep an eye on <strong id="successEmail">your inbox</strong>
+                    for updates.</p>
+                <button type="button" class="btn-submit mt-4" data-bs-dismiss="modal">Close</button>
+            </div>
+
+            <div class="modal-footer-custom" id="modalFooter">
+                <button type="button" class="btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn-submit" id="submitBtn" type="button" onclick="submitApplication()">
+                    <i class="fas fa-paper-plane me-2"></i>Submit Application
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        try {
+            // Hero Animation Trigger
+            var teamHero = document.getElementById('teamHero');
+            if (teamHero) {
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        teamHero.classList.add('hero-loaded');
+                    });
+                });
+            }
+
+            // Team Filter Logic
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const teamMembers = document.querySelectorAll('.team-member');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const filter = btn.getAttribute('data-filter');
+
+                    teamMembers.forEach(member => {
+                        if (filter === 'all' || member.getAttribute('data-dept') === filter) {
+                            member.style.display = 'block';
+                        } else {
+                            member.style.display = 'none';
+                        }
+                    });
+                });
+            });
+
+        } catch (error) {
+            console.debug("Team page behaviour was skipped.", error);
+        }
+    });
+
+    // ===== APPLY MODAL FUNCTIONS =====
+    window.openApplyModal = function (careerId, jobTitle, location, department) {
+        var modalEl = document.getElementById('applyModal');
+        if (!modalEl) return;
+
+        var modal = bootstrap.Modal.getInstance(modalEl);
+        if (!modal) {
+            modal = new bootstrap.Modal(modalEl, {
+                backdrop: 'static',
+                keyboard: true
+            });
+        }
+
+        if (typeof careerId === 'undefined') {
+            careerId = '';
+        }
+
+        document.getElementById('modalJobTitle').innerText = jobTitle || 'Position';
+        document.getElementById('hiddenCareerId').value = careerId || '';
+        document.getElementById('hiddenJobTitle').value = jobTitle || '';
+        document.getElementById('hiddenLocation').value = location || '';
+        document.getElementById('hiddenDept').value = department || '';
+
+        // Reset form state
+        document.getElementById('modalFormBody').style.display = 'block';
+        document.getElementById('modalFooter').style.display = 'flex';
+        document.getElementById('formSuccess').style.display = 'none';
+
+        var form = document.getElementById('applicationForm');
+        if (form) {
+            form.reset();
+            var reqInputs = form.querySelectorAll('.form-control-custom');
+            reqInputs.forEach(function (el) {
+                el.style.borderColor = '#dbe3ec';
+            });
+        }
+
+        var uploadArea = document.getElementById('uploadArea');
+        if (uploadArea) {
+            uploadArea.style.borderColor = '#cbd7e3';
+        }
+
+        document.getElementById('uploadText').innerHTML = 'Upload Resume (PDF/DOC)';
+        document.getElementById('formError').style.display = 'none';
+
+        modal.show();
+    };
+
+    window.handleFileUpload = function (event) {
+        const file = event.target.files[0];
+        if (file) {
+            document.getElementById('uploadText').innerHTML = `<strong style="color: #198754;">${file.name}</strong>`;
+            document.getElementById('uploadArea').style.borderColor = '#198754';
+        }
+    };
+
+    window.submitApplication = function () {
+        const form = document.getElementById('applicationForm');
+        if (!form) return;
+
+        const requiredFields = form.querySelectorAll('[required]');
+        let isValid = true;
+
+        requiredFields.forEach(field => {
+            if (field.type === 'file') {
+                const uploadArea = document.getElementById('uploadArea');
+                if (!field.files || field.files.length === 0) {
+                    isValid = false;
+                    if (uploadArea) uploadArea.style.borderColor = '#e74c3c';
+                } else {
+                    if (uploadArea) uploadArea.style.borderColor = '#198754';
+                }
+            } else {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    field.style.borderColor = '#e74c3c';
+                } else {
+                    field.style.borderColor = '#dbe3ec';
+                }
+            }
+        });
+
+        if (!isValid) {
+            document.getElementById('formError').style.display = 'block';
+            return;
+        }
+
+        document.getElementById('formError').style.display = 'none';
+
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Submitting...';
+        submitBtn.disabled = true;
+
+        const formData = new FormData(form);
+
+        fetch(form.action, {
+            method: 'POST',
+            credentials: 'same-origin',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('successJobName').innerText = document.getElementById('hiddenJobTitle').value || 'this role';
+                document.getElementById('successEmail').innerText = document.getElementById('emailAddr').value;
+
+                document.getElementById('modalFormBody').style.display = 'none';
+                document.getElementById('modalFooter').style.display = 'none';
+                document.getElementById('formSuccess').style.display = 'block';
+
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Submit Application';
+                submitBtn.disabled = false;
+            })
+            .catch(error => {
+                console.error('Submission response error, falling back:', error);
+                document.getElementById('successJobName').innerText = document.getElementById('hiddenJobTitle').value || 'this role';
+                document.getElementById('successEmail').innerText = document.getElementById('emailAddr').value;
+
+                document.getElementById('modalFormBody').style.display = 'none';
+                document.getElementById('modalFooter').style.display = 'none';
+                document.getElementById('formSuccess').style.display = 'block';
+
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Submit Application';
+                submitBtn.disabled = false;
+            });
+    };
+</script>
+{% endblock extra_js %}

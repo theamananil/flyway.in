@@ -1,0 +1,1824 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    /* =========================================================
+       FLYWAY INDIA - ABOUT PAGE STYLES
+       Matches base.html glassmorphism + gold accent design
+       ========================================================= */
+
+    :root {
+        --flyway-navy: #1a2b4a;
+        --flyway-navy-dark: #0f1a2e;
+        --flyway-gold: #c9a227;
+        --flyway-gold-light: #e5c158;
+        --flyway-gold-glow: rgba(201, 162, 39, 0.25);
+        --flyway-bg-light: #f4f6fa;
+        --flyway-text-main: #2c3e50;
+        --flyway-text-muted: #6c757d;
+    }
+
+    /* ==============================
+       HERO SECTION — Matches Home/Contact
+       ============================== */
+    /* ==============================
+       ABOUT HERO — Split Left/Right
+       ============================== */
+    .about-hero {
+        position: relative;
+        height: 92vh;
+        min-height: 680px;
+        overflow: hidden;
+        background: var(--flyway-navy-dark);
+        display: flex;
+        align-items: center;
+    }
+
+    .about-hero .hs-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url("{% static 'images/about/hero-1.png' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        transform: scale(1.08);
+        transition: transform 8s ease-out;
+        z-index: 0;
+    }
+
+    .about-hero.hero-loaded .hs-bg {
+        transform: scale(1);
+    }
+
+    .about-hero .hs-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg,
+                rgba(10, 17, 32, 0.97) 0%,
+                rgba(15, 26, 46, 0.92) 50%,
+                rgba(15, 26, 46, 0.6) 100%);
+        z-index: 1;
+    }
+
+    /* decorative rings */
+    .about-hero .hs-overlay::before {
+        content: '';
+        position: absolute;
+        bottom: -120px;
+        left: -80px;
+        width: 420px;
+        height: 420px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.07);
+        animation: aboutHeroFloat 13s ease-in-out infinite;
+    }
+
+    .about-hero .hs-overlay::after {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -60px;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.05);
+        animation: aboutHeroFloat 10s ease-in-out infinite reverse;
+    }
+
+    @keyframes aboutHeroFloat {
+
+        0%,
+        100% {
+            transform: translateY(0) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-28px) rotate(5deg);
+        }
+    }
+
+    .about-hero .hs-content {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        padding-top: 120px;
+        padding-bottom: 50px;
+        color: #fff;
+    }
+
+    /* split grid */
+    .about-hero-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        align-items: center;
+    }
+
+    /* ---- LEFT TEXT SIDE ---- */
+    .about-hero-text .hs-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: transparent;
+        border: 1px solid rgba(201, 162, 39, 0.5);
+        color: var(--flyway-gold-light) !important;
+        padding: 9px 22px;
+        border-radius: 2px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        margin-bottom: 1.4rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .about-hero-text h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2.8rem, 4.5vw, 4.2rem);
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.1;
+        letter-spacing: -0.5px;
+        margin-bottom: 1.2rem;
+    }
+
+    .about-hero-text h1 span {
+        background: linear-gradient(135deg, var(--flyway-gold-light) 0%, var(--flyway-gold) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .about-hero-text .hero-subtitle {
+        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.78);
+        line-height: 1.75;
+        max-width: 500px;
+        margin-bottom: 2rem;
+    }
+
+    /* breadcrumb */
+    .about-hero-text .breadcrumb-nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.45);
+        margin-top: 2rem;
+        letter-spacing: 0.5px;
+    }
+
+    .about-hero-text .breadcrumb-nav a {
+        color: var(--flyway-gold-light);
+        text-decoration: none;
+    }
+
+    .about-hero-text .breadcrumb-nav a:hover {
+        color: #fff;
+    }
+
+    .about-hero-text .breadcrumb-nav .bc-sep {
+        color: rgba(255, 255, 255, 0.22);
+        font-size: 0.65rem;
+    }
+
+    .about-hero-text .breadcrumb-nav .bc-current {
+        color: rgba(255, 255, 255, 0.55);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.72rem;
+        font-weight: 600;
+    }
+
+    /* ---- RIGHT IMAGE SIDE ---- */
+    .about-hero-image {
+        position: relative;
+    }
+
+    .about-hero-img-wrap {
+        position: relative;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(201, 162, 39, 0.2);
+    }
+
+    .about-hero-img-wrap img {
+        width: 100%;
+        height: 460px;
+        object-fit: cover;
+        display: block;
+        transition: transform 8s ease-out;
+        transform: scale(1.06);
+    }
+
+    .about-hero.hero-loaded .about-hero-img-wrap img {
+        transform: scale(1);
+    }
+
+    /* gold corner accent */
+    .about-hero-img-wrap::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        z-index: 2;
+    }
+
+    /* floating stat card */
+    .about-hero-stat {
+        position: absolute;
+        bottom: -24px;
+        left: -28px;
+        background: rgba(15, 26, 46, 0.92);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        border-radius: 4px;
+        padding: 18px 24px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        z-index: 4;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .about-hero-stat-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold-light);
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+
+    .about-hero-stat-text span {
+        display: block;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--flyway-gold-light);
+        line-height: 1;
+    }
+
+    .about-hero-stat-text p {
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin: 4px 0 0;
+    }
+
+    /* second floating badge top-right */
+    .about-hero-badge {
+        position: absolute;
+        top: -20px;
+        right: -22px;
+        background: var(--flyway-gold);
+        color: var(--flyway-navy-dark);
+        border-radius: 4px;
+        padding: 12px 18px;
+        text-align: center;
+        z-index: 4;
+        box-shadow: 0 8px 28px rgba(201, 162, 39, 0.35);
+    }
+
+    .about-hero-badge span {
+        display: block;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .about-hero-badge p {
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin: 3px 0 0;
+    }
+
+    /* responsive */
+    @media (max-width: 991.98px) {
+        .about-hero {
+            height: 78vh;
+            min-height: 580px;
+        }
+
+        .about-hero-grid {
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+
+        .about-hero .hs-content {
+            padding-top: 100px;
+            padding-bottom: 40px;
+        }
+
+        .about-hero-image {
+            order: -1;
+        }
+
+        .about-hero-img-wrap img {
+            height: 320px;
+        }
+
+        .about-hero-stat {
+            bottom: -20px;
+            left: 10px;
+        }
+
+        .about-hero-badge {
+            top: -16px;
+            right: 10px;
+        }
+
+        .about-hero-text h1 {
+            font-size: 2.5rem;
+        }
+    }
+
+    /* Staggered entrance */
+    .hero-section .hs-content>.container>* {
+        opacity: 0;
+        transform: translateY(25px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .hero-section.hero-loaded .hs-content>.container>*:nth-child(1) {
+        transition-delay: 0.15s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .hero-section.hero-loaded .hs-content>.container>*:nth-child(2) {
+        transition-delay: 0.3s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .hero-section.hero-loaded .hs-content>.container>*:nth-child(3) {
+        transition-delay: 0.45s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .hero-section.hero-loaded .hs-content>.container>*:nth-child(4) {
+        transition-delay: 0.6s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .hero-section.hero-loaded .hs-content>.container>*:nth-child(5) {
+        transition-delay: 0.75s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .hero-section.hero-loaded .hs-content>.container>*:nth-child(6) {
+        transition-delay: 0.9s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .hs-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: transparent;
+        border: 1px solid rgba(201, 162, 39, 0.5);
+        color: var(--flyway-gold-light) !important;
+        padding: 9px 22px;
+        border-radius: 2px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        margin-bottom: 1.4rem;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .hs-tag i {
+        font-size: 0.75rem;
+    }
+
+    .hero-section .hs-content h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 3.8rem;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 1rem;
+        line-height: 1.12;
+        letter-spacing: -0.5px;
+    }
+
+    .hero-section .hs-content h1 span {
+        background: linear-gradient(135deg, var(--flyway-gold-light) 0%, var(--flyway-gold) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero-subtitle {
+        font-size: 1.15rem;
+        color: rgba(255, 255, 255, 0.82);
+        max-width: 640px;
+        margin: 0 auto 1.5rem;
+        line-height: 1.7;
+    }
+
+    .breadcrumb-nav {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.5);
+        margin-top: 1rem;
+        letter-spacing: 0.5px;
+    }
+
+    .breadcrumb-nav a {
+        color: var(--flyway-gold-light);
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .breadcrumb-nav a:hover {
+        color: #ffffff;
+    }
+
+    .breadcrumb-nav .bc-sep {
+        color: rgba(255, 255, 255, 0.25);
+        font-size: 0.7rem;
+    }
+
+    .breadcrumb-nav .bc-current {
+        color: rgba(255, 255, 255, 0.65);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* Hero Scroll Indicator */
+    .hero-scroll {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid rgba(201, 162, 39, 0.35);
+        border-radius: 50%;
+        margin-top: 2.5rem;
+        color: var(--flyway-gold-light);
+        font-size: 0.8rem;
+        animation: heroScrollBounce 2s ease-in-out infinite;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .hero-scroll:hover {
+        background: var(--flyway-gold);
+        color: var(--flyway-navy-dark);
+        border-color: var(--flyway-gold);
+        transform: scale(1.1);
+    }
+
+    @keyframes heroScrollBounce {
+
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(8px);
+        }
+    }
+
+    /* Animated Plane Icon */
+    .hero-animation {
+        position: absolute;
+        top: 18%;
+        right: 8%;
+        font-size: 3rem;
+        color: rgba(201, 162, 39, 0.08);
+        animation: heroPlaneFly 18s linear infinite;
+        z-index: 2;
+        pointer-events: none;
+    }
+
+    @keyframes heroPlaneFly {
+        0% {
+            transform: translate(0, 0) rotate(-15deg);
+            opacity: 0;
+        }
+
+        10% {
+            opacity: 1;
+        }
+
+        50% {
+            transform: translate(-200px, -80px) rotate(-15deg);
+            opacity: 0.15;
+        }
+
+        90% {
+            opacity: 1;
+        }
+
+        100% {
+            transform: translate(-400px, -160px) rotate(-15deg);
+            opacity: 0;
+        }
+    }
+
+    /* Hero Bottom Bar — Same visual as home/contact */
+    .page-hero .hs-bar {
+        position: absolute;
+        bottom: 40px;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 60px;
+    }
+
+    .page-hero .hs-counter {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.4);
+        flex-shrink: 0;
+        min-width: 80px;
+    }
+
+    .page-hero .hs-counter span:first-child {
+        font-size: 2.2rem;
+        color: var(--flyway-gold-light);
+        line-height: 1;
+    }
+
+    .page-hero .hs-counter span:last-child {
+        font-size: 1rem;
+        margin-left: 4px;
+    }
+
+    .page-hero .hs-progress-wrap {
+        flex: 1;
+        max-width: 420px;
+        margin: 0 30px;
+    }
+
+    .page-hero .hs-progress {
+        width: 0%;
+        height: 2px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        border-radius: 2px;
+        margin-bottom: 14px;
+    }
+
+    .page-hero .hs-dots {
+        display: flex;
+        gap: 6px;
+    }
+
+    .page-hero .hs-dot {
+        padding: 6px 16px;
+        border-radius: 2px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(255, 255, 255, 0.35);
+        cursor: default;
+        transition: all 0.35s ease;
+        border: 1px solid transparent;
+        border-bottom: 1px solid transparent;
+        user-select: none;
+    }
+
+    .page-hero .hs-dot.active {
+        color: var(--flyway-gold-light);
+        background: transparent;
+        border-color: transparent;
+        border-bottom: 1px solid var(--flyway-gold);
+    }
+
+    /* ==============================
+       ABOUT INTRO SECTION
+       ============================== */
+    .about-intro {
+        background: linear-gradient(180deg, #ffffff 0%, var(--flyway-bg-light) 100%);
+        position: relative;
+    }
+
+    .about-intro::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 350px;
+        height: 350px;
+        background: radial-gradient(circle, rgba(201, 162, 39, 0.04) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .about-intro-img {
+        position: relative;
+        border-radius: 3px;
+        overflow: hidden;
+        box-shadow: none;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+    }
+
+    .about-intro-img img {
+        width: 100%;
+        height: 480px;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.6s ease;
+    }
+
+    .about-intro-img:hover img {
+        transform: scale(1.03);
+    }
+
+    .about-intro-img::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background: linear-gradient(transparent, rgba(244, 246, 250, 0.8));
+        pointer-events: none;
+    }
+
+    .about-content-area h2 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2.4rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 0.5rem;
+        line-height: 1.2;
+    }
+
+    .about-content-area .intro-text {
+        font-size: 1.05rem;
+        color: var(--flyway-text-main);
+        line-height: 1.85;
+        margin-bottom: 16px;
+    }
+
+    /* Feature highlights below intro text */
+    .intro-highlights {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin: 28px 0 0;
+    }
+
+    .intro-highlight-card {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-left: 3px solid var(--flyway-gold);
+        border-radius: 2px;
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--flyway-navy);
+        box-shadow: none;
+        transition: all 0.3s ease;
+    }
+
+    .intro-highlight-card:hover {
+        transform: translateX(4px);
+        box-shadow: 0 4px 16px rgba(201, 162, 39, 0.1);
+        border-left-color: var(--flyway-gold-light);
+    }
+
+    .intro-highlight-card i {
+        color: var(--flyway-gold);
+        font-size: 1rem;
+    }
+
+    /* ==============================
+       MISSION & VISION CARDS
+       ============================== */
+    .mv-section {
+        background: #ffffff;
+        position: relative;
+    }
+
+    .mv-section::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(201, 162, 39, 0.2), transparent);
+    }
+
+    .mv-card {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        padding: 42px 32px;
+        box-shadow: none;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .mv-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+    }
+
+    .mv-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .mv-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 45px rgba(10, 17, 32, 0.07);
+        border-color: var(--flyway-gold);
+    }
+
+    .mv-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: transparent;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        color: var(--flyway-navy);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        margin-bottom: 24px;
+        transition: all 0.4s ease;
+    }
+
+    .mv-card:hover .mv-icon {
+        background: var(--flyway-navy-dark);
+        color: var(--flyway-gold-light);
+        border-color: var(--flyway-navy-dark);
+    }
+
+    .mv-card h4 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 14px;
+    }
+
+    .mv-card p {
+        color: var(--flyway-text-muted);
+        font-size: 0.95rem;
+        line-height: 1.8;
+        margin: 0;
+        flex-grow: 1;
+    }
+
+    /* ==============================
+       TIMELINE / HISTORY
+       ============================== */
+    .timeline-section {
+        background: var(--flyway-bg-light);
+        position: relative;
+    }
+
+    .timeline {
+        position: relative;
+        padding: 20px 0;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(180deg, transparent, rgba(201, 162, 39, 0.3), rgba(201, 162, 39, 0.3), transparent);
+        transform: translateX(-50%);
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 50px;
+        padding: 0 0 0 60%;
+    }
+
+    .timeline-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .timeline-item:nth-child(even) {
+        padding: 0 60% 0 0;
+        text-align: right;
+    }
+
+    .timeline-content {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        padding: 28px 26px;
+        box-shadow: none;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .timeline-content::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+    }
+
+    .timeline-item:nth-child(even) .timeline-content::before {
+        transform-origin: right;
+    }
+
+    .timeline-content:hover::before {
+        transform: scaleX(1);
+    }
+
+    .timeline-content:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 40px rgba(10, 17, 32, 0.07);
+        border-color: rgba(201, 162, 39, 0.3);
+    }
+
+    .timeline-year {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--flyway-gold);
+        margin-bottom: 8px;
+        display: block;
+        line-height: 1;
+    }
+
+    .timeline-content h4 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 10px;
+    }
+
+    .timeline-content p {
+        color: var(--flyway-text-muted);
+        font-size: 0.93rem;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: 50%;
+        top: 28px;
+        width: 18px;
+        height: 18px;
+        background: var(--flyway-navy-dark);
+        border-radius: 50%;
+        transform: translateX(-50%);
+        border: 3px solid var(--flyway-gold);
+        box-shadow: 0 0 0 4px rgba(201, 162, 39, 0.15);
+        transition: all 0.3s ease;
+        z-index: 2;
+    }
+
+    .timeline-item:hover .timeline-dot {
+        background: var(--flyway-gold);
+        border-color: var(--flyway-navy-dark);
+        box-shadow: 0 0 0 6px rgba(201, 162, 39, 0.2);
+        transform: translateX(-50%) scale(1.15);
+    }
+
+    /* ==============================
+       CORE VALUES SECTION
+       ============================== */
+    .values-section {
+        background: #ffffff;
+        position: relative;
+    }
+
+    .values-section::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(201, 162, 39, 0.2), transparent);
+    }
+
+    .value-card {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        padding: 36px 24px;
+        text-align: center;
+        height: 100%;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .value-card::before {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        transform: scaleX(0);
+        transition: transform 0.4s ease;
+    }
+
+    .value-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .value-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 45px rgba(10, 17, 32, 0.07);
+        border-color: var(--flyway-gold);
+    }
+
+    .value-icon {
+        width: 66px;
+        height: 66px;
+        border-radius: 50%;
+        background: transparent;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        color: var(--flyway-navy);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin: 0 auto 20px;
+        transition: all 0.4s ease;
+    }
+
+    .value-card:hover .value-icon {
+        background: var(--flyway-navy-dark);
+        color: var(--flyway-gold-light);
+        border-color: var(--flyway-navy-dark);
+    }
+
+    .value-card h4 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 12px;
+    }
+
+    .value-card p {
+        color: var(--flyway-text-muted);
+        font-size: 0.93rem;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    /* ==============================
+       TEAM SECTION — Matches Home Page
+       ============================== */
+    .team-section-about {
+        background: linear-gradient(180deg, var(--flyway-bg-light) 0%, #ffffff 100%);
+    }
+
+    .team-card {
+        background: #ffffff;
+        border-radius: 3px;
+        overflow: hidden;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        box-shadow: none;
+        text-align: center;
+        transition: all 0.4s ease;
+        position: relative;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .team-card::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        transform: scaleX(0);
+        transition: transform 0.4s ease;
+    }
+
+    .team-card:hover::after {
+        transform: scaleX(1);
+    }
+
+    .team-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 40px rgba(10, 17, 32, 0.08);
+        border-color: var(--flyway-gold);
+    }
+
+    .team-img {
+        height: 280px;
+        overflow: hidden;
+        position: relative;
+        background: var(--flyway-bg-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .team-img::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 40px;
+        background: linear-gradient(transparent, #ffffff);
+        pointer-events: none;
+    }
+
+    .team-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: transform 0.6s ease;
+    }
+
+    .team-card:hover .team-img img {
+        transform: scale(1.06);
+    }
+
+    .team-info {
+        padding: 18px 16px 24px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .team-info h5 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 3px;
+    }
+
+    .team-info span {
+        color: var(--flyway-gold);
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    .team-info .small.text-muted {
+        font-size: 0.85rem;
+        color: var(--flyway-text-muted) !important;
+        line-height: 1.6;
+        margin-bottom: 14px;
+        flex-grow: 1;
+    }
+
+    .team-social {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .team-social a {
+        width: 36px;
+        height: 36px;
+        border-radius: 2px;
+        border: 1px solid rgba(26, 43, 74, 0.12);
+        background: transparent;
+        color: var(--flyway-navy);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+    .team-social a:hover {
+        background: var(--flyway-navy);
+        color: var(--flyway-gold);
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(26, 43, 74, 0.2);
+    }
+
+    /* ==============================
+       PARTNERS SECTION
+       ============================== */
+    .partners-section {
+        background: #ffffff;
+    }
+
+    .partner-logo-item {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.08);
+        border-radius: 3px;
+        box-shadow: none;
+        transition: all 0.4s ease;
+        height: 100px;
+    }
+
+    .partner-logo-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 30px rgba(10, 17, 32, 0.06);
+        border-color: rgba(201, 162, 39, 0.3);
+    }
+
+    .partner-logo-item img {
+        max-height: 50px;
+        max-width: 100%;
+        object-fit: contain;
+        filter: grayscale(100%) opacity(0.5);
+        transition: all 0.4s ease;
+    }
+
+    .partner-logo-item:hover img {
+        filter: grayscale(0%) opacity(1);
+    }
+
+    /* ==============================
+       CTA BANNER (Page-level, matches Home Page)
+       ============================== */
+    .cta-banner {
+        background: linear-gradient(135deg, var(--flyway-navy-dark) 0%, var(--flyway-navy) 50%, #1e3358 100%);
+        padding: 90px 0;
+        color: #ffffff;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        border-top: 1px solid rgba(201, 162, 39, 0.25);
+    }
+
+    .cta-banner::before {
+        content: '';
+        position: absolute;
+        top: -60%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(201, 162, 39, 0.08) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .cta-banner::after {
+        content: '';
+        position: absolute;
+        bottom: -70%;
+        right: -6%;
+        width: 340px;
+        height: 340px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.12);
+        pointer-events: none;
+    }
+
+    .cta-banner h2 {
+        font-family: 'Cormorant Garamond', serif;
+        color: #ffffff;
+        font-size: 2.8rem;
+        font-weight: 700;
+        margin-bottom: 14px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .cta-banner p {
+        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.8);
+        max-width: 650px;
+        margin: 0 auto 30px;
+        position: relative;
+        z-index: 1;
+        line-height: 1.7;
+    }
+
+    .cta-banner .btn-primary-custom {
+        border-color: var(--flyway-gold);
+        color: var(--flyway-gold-light);
+        padding: 14px 36px;
+    }
+
+    .cta-banner .btn-primary-custom::before {
+        background: var(--flyway-gold);
+    }
+
+    .cta-banner .btn-primary-custom:hover {
+        color: var(--flyway-navy-dark);
+        transform: translateY(-2px);
+    }
+
+    .cta-banner .btn-outline-gold {
+        border: 1.5px solid rgba(255, 255, 255, 0.3);
+        color: rgba(255, 255, 255, 0.9);
+        padding: 14px 36px;
+        border-radius: 2px;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        transition: all 0.35s ease;
+        text-decoration: none;
+    }
+
+    .cta-banner .btn-outline-gold:hover {
+        border-color: var(--flyway-gold);
+        color: var(--flyway-navy-dark);
+        transform: translateY(-2px);
+    }
+
+    /* =========================================================
+       RESPONSIVE BREAKPOINTS (About Page Devices)
+       ========================================================= */
+
+    @media (max-width: 991.98px) {
+        .about-hero {
+            min-height: auto;
+            height: auto;
+            padding: 40px 0 50px;
+        }
+
+        .about-hero .hs-content {
+            padding-top: 40px;
+            padding-bottom: 30px;
+        }
+
+        .about-hero-grid {
+            grid-template-columns: 1fr;
+            gap: 36px;
+        }
+
+        .about-hero-image {
+            order: 2;
+        }
+
+        .about-hero-text {
+            order: 1;
+        }
+
+        .about-hero-img-wrap img {
+            height: 300px;
+        }
+
+        .about-hero-stat {
+            bottom: -16px;
+            left: 10px;
+            padding: 12px 16px;
+        }
+
+        .about-hero-badge {
+            top: -14px;
+            right: 10px;
+            padding: 10px 14px;
+        }
+
+        .about-intro-img img {
+            height: 360px;
+        }
+
+        .about-content-area h2 {
+            font-size: 2rem;
+        }
+
+        .cta-banner h2 {
+            font-size: 2.2rem;
+        }
+
+        .hero-animation {
+            display: none;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .hero-subtitle {
+            font-size: 1rem;
+        }
+
+        .timeline::before {
+            left: 20px;
+        }
+
+        .timeline-item,
+        .timeline-item:nth-child(even) {
+            padding: 0 0 0 55px;
+            text-align: left;
+        }
+
+        .timeline-item:nth-child(even) .timeline-content::before {
+            transform-origin: left;
+        }
+
+        .timeline-dot {
+            left: 20px;
+        }
+
+        .timeline-item:hover .timeline-dot {
+            transform: translateX(-50%) scale(1.15);
+        }
+
+        .intro-highlights {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .about-hero {
+            padding: 20px 0 35px;
+        }
+
+        .about-hero-text h1 {
+            font-size: clamp(2rem, 6vw, 2.8rem);
+        }
+
+        .about-intro-img img {
+            height: 260px;
+        }
+
+        .about-content-area h2 {
+            font-size: 1.7rem;
+        }
+
+        .cta-banner {
+            padding: 50px 0;
+        }
+
+        .cta-banner .d-flex {
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .cta-banner .btn-primary-custom,
+        .cta-banner .btn-outline-gold {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .cta-banner h2 {
+            font-size: 1.8rem;
+        }
+    }
+
+    @media (max-width: 374.98px) {
+        .about-hero-stat {
+            padding: 8px 12px;
+            left: 6px;
+            bottom: -10px;
+        }
+
+        .about-hero-stat-icon {
+            width: 34px;
+            height: 34px;
+            font-size: 0.9rem;
+        }
+
+        .about-hero-badge {
+            display: none;
+        }
+    }
+</style>
+{% endblock extra_css %}
+
+{% block title %}About Us | Flyway India Pvt Ltd{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section — Split Left Text / Right Image -->
+<section class="about-hero" id="aboutHero">
+    <div class="hs-bg"></div>
+    <div class="hs-overlay"></div>
+    <div class="hs-content">
+        <div class="container">
+            <div class="about-hero-grid">
+
+                <!-- LEFT: Text -->
+                <div class="about-hero-text" data-aos="fade-right">
+                    <div class="hs-tag"><i class="fas fa-book-open"></i> Our Story</div>
+                    <h1>About <span>Flyway India</span></h1>
+                    <p class="hero-subtitle">
+                        Connecting dreams to destinations since 2009. Discover the passion, expertise,
+                        and commitment that makes us India's most trusted travel partner.
+                    </p>
+                    <div class="breadcrumb-nav">
+                        <a href="{% url 'home' %}">Home</a>
+                        <span class="bc-sep"><i class="fas fa-chevron-right"></i></span>
+                        <span class="bc-current">About Us</span>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Image -->
+                <div class="about-hero-image" data-aos="fade-left" data-aos-delay="150">
+                    <div class="about-hero-img-wrap">
+                        <img src="{% static 'images/about/hero-1.1.png' %}"
+                            alt="Flyway India — Trusted Travel Partner">
+                    </div>
+                    <!-- floating stat card -->
+                    <div class="about-hero-stat">
+                        <div class="about-hero-stat-icon">
+                            <i class="fas fa-award"></i>
+                        </div>
+                        <div class="about-hero-stat-text">
+                            <span>15+ Yrs</span>
+                            <p>Of Excellence</p>
+                        </div>
+                    </div>
+                    <!-- floating year badge -->
+                    <div class="about-hero-badge">
+                        <span>50K+</span>
+                        <p>Travellers</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Introduction Section -->
+<section class="about-intro section-padding">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 mb-5 mb-lg-0" data-aos="fade-right">
+                <div class="about-intro-img">
+                    <img src="{% static 'images/about/about.png' %}"
+                        alt="Flyway Office">
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="about-content-area">
+                    <h2 class="section-title">The Sky Is Not The Limit, It's Our Beginning</h2>
+                    <div class="title-underline title-underline-left"></div>
+                    <p class="intro-text mt-4">Founded in 2009, Flyway India Pvt Ltd began with a singular vision: to
+                        transform the way India travels. Starting as a small travel desk in Bangalore, we have grown
+                        into a comprehensive aviation and travel solutions provider with a pan-India presence.</p>
+                    <p class="intro-text">Our journey has been defined by a relentless pursuit of excellence and a deep
+                        commitment to our
+                        clients. Whether it's a complex corporate travel itinerary or a dream holiday for a family, we
+                        approach every booking with the same level of dedication and precision that has become our
+                        hallmark.</p>
+                    <p class="intro-text">We believe that travel is more than just moving from point A to point B; it is
+                        about the
+                        experience, the memories, and the seamless execution. This philosophy drives us to innovate and
+                        improve our services continually.</p>
+
+                    <div class="intro-highlights">
+                        <div class="intro-highlight-card"><i class="fas fa-check-circle"></i> IATA Accredited Agency
+                        </div>
+                        <div class="intro-highlight-card"><i class="fas fa-check-circle"></i> ISO 9001:2015 Certified
+                        </div>
+                        <div class="intro-highlight-card"><i class="fas fa-check-circle"></i> 24/7 Customer Support
+                        </div>
+                        <div class="intro-highlight-card"><i class="fas fa-check-circle"></i> PAN India Network</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Mission & Vision -->
+<section class="mv-section section-padding">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <h2 class="section-title">Mission & Vision</h2>
+            <div class="title-underline"></div>
+            <p class="section-subtitle">The principles that guide every decision we make.</p>
+        </div>
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="mv-card">
+                    <div class="mv-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <h4>Our Mission</h4>
+                    <p>To provide reliable, efficient, and personalized travel and aviation services that exceed
+                        client expectations. We strive to be the bridge that connects people to their destinations
+                        with safety, comfort, and unparalleled customer care.</p>
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="mv-card">
+                    <div class="mv-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <h4>Our Vision</h4>
+                    <p>To be India's most trusted and innovative travel partner, recognized globally for our
+                        operational excellence, sustainable practices, and contribution to the aviation industry. We
+                        envision a future where travel is accessible, seamless, and inspiring for everyone.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Timeline / History -->
+<section class="timeline-section section-padding">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title" data-aos="fade-up">Our Journey</h2>
+            <div class="title-underline" data-aos="fade-up"></div>
+            <p class="section-subtitle" data-aos="fade-up">Key milestones that defined our growth over the years.</p>
+        </div>
+
+        <div class="timeline">
+            <!-- Item 1 -->
+            <div class="timeline-item" data-aos="fade-up">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">2009</span>
+                    <h4>The Beginning</h4>
+                    <p>Flyway India was established in Bangalore with a team of 3 passionate travel experts and a
+                        single office.</p>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="timeline-item" data-aos="fade-up" data-aos-delay="100">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">2012</span>
+                    <h4>IATA Accreditation</h4>
+                    <p>We achieved IATA accreditation, allowing us to issue tickets directly for all major airlines,
+                        enhancing our service speed.</p>
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="timeline-item" data-aos="fade-up" data-aos-delay="200">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">2015</span>
+                    <h4>Cargo Division Launch</h4>
+                    <p>Expanded services to include air cargo and logistics, partnering with global freight carriers
+                        to offer comprehensive solutions.</p>
+                </div>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="timeline-item" data-aos="fade-up" data-aos-delay="300">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">2019</span>
+                    <h4>Decade of Excellence</h4>
+                    <p>Celebrated 10 years with 50,000+ happy clients and ISO 9001:2015 certification for quality
+                        management systems.</p>
+                </div>
+            </div>
+
+            <!-- Item 5 -->
+            <div class="timeline-item" data-aos="fade-up" data-aos-delay="400">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">2024</span>
+                    <h4>Digital Transformation</h4>
+                    <p>Launched our advanced digital booking platform and mobile app, bringing our expert services
+                        to the fingertips of travelers worldwide.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Core Values -->
+<section class="values-section section-padding">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title" data-aos="fade-up">Our Core Values</h2>
+            <div class="title-underline" data-aos="fade-up"></div>
+            <p class="section-subtitle" data-aos="fade-up">The foundation of everything we do at Flyway India.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h4>Integrity</h4>
+                    <p>We conduct our business with the highest ethical standards, ensuring transparency in every
+                        transaction.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h4>Commitment</h4>
+                    <p>We are dedicated to fulfilling our promises and delivering results that matter to our
+                        clients.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h4>Innovation</h4>
+                    <p>We embrace technology and creative solutions to make travel planning smarter and more
+                        efficient.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h4>Empathy</h4>
+                    <p>We listen to our clients' needs and treat every travel requirement with personal care and
+                        attention.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Extended Team Section -->
+<section class="team-section-about section-padding">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title" data-aos="fade-up">Leadership Team</h2>
+            <div class="title-underline" data-aos="fade-up"></div>
+            <p class="section-subtitle" data-aos="fade-up">The visionaries and experts steering Flyway India towards
+                new horizons.</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            {% for member in team_members %}
+            <div class="col-lg-3 col-md-6" data-aos="fade-up"
+                data-aos-delay="{% if forloop.counter == 1 %}100{% elif forloop.counter == 2 %}200{% elif forloop.counter == 3 %}300{% else %}400{% endif %}">
+                <div class="team-card">
+                    <div class="team-img">
+                        {% if member.cover_image %}
+                        <img src="{{ member.cover_image }}" alt="{{ member.name }}" />
+                        {% endif %}
+                    </div>
+                    <div class="team-info">
+                        <h5>{{ member.name }}</h5>
+                        <span>{{ member.role }}</span>
+                        <p class="small text-muted">{{ member.bio }}</p>
+                        <div class="team-social">
+                            {% if member.linkedin_url %}
+                            <a href="{{ member.linkedin_url }}" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                            {% endif %}
+                            {% if member.twitter_url %}
+                            <a href="{{ member.twitter_url }}" target="_blank" rel="noopener" title="Twitter / X"><i class="fab fa-twitter"></i></a>
+                            {% endif %}
+                            {% if member.email %}
+                            <a href="mailto:{{ member.email }}" title="Email {{ member.name }}"><i class="fas fa-envelope"></i></a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="text-muted">Please wait till admin updates the data in this website.</p>
+            </div>
+            {% endfor %}
+
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'team' %}" class="btn btn-primary-custom" data-aos="fade-up" data-aos-delay="100">View Full
+                Team</a>
+        </div>
+    </div>
+</section>
+
+<!-- Partners Section -->
+<section class="partners-section section-padding">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title" data-aos="fade-up">Our Partners</h2>
+            <div class="title-underline" data-aos="fade-up"></div>
+            <p class="section-subtitle" data-aos="fade-up">Proudly working with the world's leading airlines and
+                service providers.</p>
+        </div>
+        <div class="row align-items-center justify-content-center g-4">
+            <div class="col-6 col-md-2" data-aos="fade-up" data-aos-delay="100">
+                <div class="partner-logo-item">
+                    <img src="{% static 'images/about/partner/hero-1.png' %}"
+                        alt="Emirates" class="img-fluid">
+                </div>
+            </div>
+            <div class="col-6 col-md-2" data-aos="fade-up" data-aos-delay="200">
+                <div class="partner-logo-item">
+                    <img src="{% static 'images/about/partner/hero-1.1.png' %}"
+                        alt="Lufthansa" class="img-fluid">
+                </div>
+            </div>
+            <div class="col-6 col-md-2" data-aos="fade-up" data-aos-delay="300">
+                <div class="partner-logo-item">
+                    <img src="{% static 'images/about/hero-1.png' %}"
+                        alt="Qatar" class="img-fluid">
+                </div>
+            </div>
+            <div class="col-6 col-md-2" data-aos="fade-up" data-aos-delay="400">
+                <div class="partner-logo-item">
+                    <img src="{% static 'images/about/hero-1.1.png' %}"
+                        alt="Partner" class="img-fluid">
+                </div>
+            </div>
+            <div class="col-6 col-md-2" data-aos="fade-up" data-aos-delay="500">
+                <div class="partner-logo-item">
+                    <img src="{% static 'images/about/about.png' %}"
+                        alt="Partner" class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        try {
+
+            // ===== HERO ENTRANCE ANIMATION =====
+            // Same staggered animation pattern as home/contact pages
+            var aboutHero = document.getElementById('aboutHero');
+            if (aboutHero) {
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        aboutHero.classList.add('hero-loaded');
+                    });
+                });
+
+                // Progress bar animation (one-time fill, single "slide")
+                var heroProgress = document.getElementById('aboutHeroProgress');
+                if (heroProgress) {
+                    setTimeout(function () {
+                        heroProgress.style.transition = 'width 4s linear';
+                        heroProgress.style.width = '100%';
+                    }, 400);
+                }
+            }
+
+        } catch (error) {
+            console.debug("About page behaviour was skipped.", error);
+        }
+    });
+</script>
+{% endblock extra_js %}

@@ -1,0 +1,715 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Operational Analytics & Executive Intelligence{% endblock %}
+
+{% block breadcrumbs %}
+    <span class="text-slate-600">/</span>
+    <span class="text-white font-medium">Reports &amp; Analytics</span>
+{% endblock %}
+
+{% block content %}
+    <div class="space-y-8 max-w-7xl mx-auto pb-12">
+        <!-- Top Hero Ribbon -->
+        <div class="surface-card p-6 lg:p-8 rounded-3xl relative overflow-hidden">
+            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 relative z-10">
+                <div class="max-w-3xl space-y-3">
+                    <div class="flex items-center gap-2">
+                        <span class="mono-font px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-amber-400/10 text-amber-400 border border-amber-400/30">
+                            Analytics Flight Tower
+                        </span>
+                        <span class="pulse-live"></span>
+                    </div>
+                    <h1 class="heading-font text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight">
+                        Executive Intelligence &amp; <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-500">Aviation Metrics</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
+                        Comprehensive cross-departmental telemetry: case conversion funnels, autonomous workload distribution, transfer velocity, and agent capacity utilization.
+                    </p>
+                </div>
+
+                <!-- 3 Mini KPIs -->
+                <div class="grid grid-cols-3 gap-3 w-full lg:max-w-md shrink-0">
+                    <div class="surface-card metric-card p-4 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Resolution</span>
+                        <span class="text-2xl font-black text-emerald-400 mono-font mt-1 block">{{ completion_rate|default:0 }}%</span>
+                        <span class="text-[10px] text-slate-400">{{ completed_enquiries|default:0 }} resolved</span>
+                    </div>
+                    <div class="surface-card metric-card p-4 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Auto-Route</span>
+                        <span class="text-2xl font-black text-sky-400 mono-font mt-1 block">{{ assignment_stats.auto_pct|default:0 }}%</span>
+                        <span class="text-[10px] text-slate-400">{{ assignment_stats.automatic|default:0 }} auto</span>
+                    </div>
+                    <div class="surface-card metric-card p-4 rounded-2xl">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Approvals</span>
+                        <span class="text-2xl font-black text-amber-400 mono-font mt-1 block">{{ transfer_stats.approval_rate|default:0 }}%</span>
+                        <span class="text-[10px] text-slate-400">{{ transfer_stats.pending|default:0 }} queued</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Toolbar & Export Actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <!-- Time Range Selector -->
+            <div class="flex items-center bg-slate-950/80 border border-amber-400/20 rounded-2xl p-1.5 text-xs shadow-inner">
+                <a href="?range=all{% if current_department %}&amp;department={{ current_department }}{% endif %}{% if current_team %}&amp;team={{ current_team }}{% endif %}{% if current_type %}&amp;type={{ current_type }}{% endif %}{% if current_status %}&amp;status={{ current_status }}{% endif %}"
+                   class="px-4 py-2 rounded-xl font-bold transition-all {% if current_range == 'all' or not current_range %}btn-gold text-slate-950{% else %}text-slate-400 hover:text-white{% endif %}">
+                    Lifetime
+                </a>
+                <a href="?range=30d{% if current_department %}&amp;department={{ current_department }}{% endif %}{% if current_team %}&amp;team={{ current_team }}{% endif %}{% if current_type %}&amp;type={{ current_type }}{% endif %}{% if current_status %}&amp;status={{ current_status }}{% endif %}"
+                   class="px-4 py-2 rounded-xl font-bold transition-all {% if current_range == '30d' %}btn-gold text-slate-950{% else %}text-slate-400 hover:text-white{% endif %}">
+                    30 Days
+                </a>
+                <a href="?range=7d{% if current_department %}&amp;department={{ current_department }}{% endif %}{% if current_team %}&amp;team={{ current_team }}{% endif %}{% if current_type %}&amp;type={{ current_type }}{% endif %}{% if current_status %}&amp;status={{ current_status }}{% endif %}"
+                   class="px-4 py-2 rounded-xl font-bold transition-all {% if current_range == '7d' %}btn-gold text-slate-950{% else %}text-slate-400 hover:text-white{% endif %}">
+                    7 Days
+                </a>
+                <a href="?range=today{% if current_department %}&amp;department={{ current_department }}{% endif %}{% if current_team %}&amp;team={{ current_team }}{% endif %}{% if current_type %}&amp;type={{ current_type }}{% endif %}{% if current_status %}&amp;status={{ current_status }}{% endif %}"
+                   class="px-4 py-2 rounded-xl font-bold transition-all {% if current_range == 'today' %}btn-gold text-slate-950{% else %}text-slate-400 hover:text-white{% endif %}">
+                    Today
+                </a>
+            </div>
+
+            <!-- Export Button -->
+            <a href="?range={{ current_range|default:'all' }}&amp;export=csv{% if current_department %}&amp;department={{ current_department }}{% endif %}{% if current_team %}&amp;team={{ current_team }}{% endif %}{% if current_type %}&amp;type={{ current_type }}{% endif %}{% if current_status %}&amp;status={{ current_status }}{% endif %}"
+               class="btn-glass px-4 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:text-white border-amber-400/30 shadow-md">
+                <i class="fas fa-file-arrow-down text-amber-400 text-sm"></i>
+                <span>Export Telemetry (CSV)</span>
+            </a>
+        </div>
+
+        <!-- Predictive SLA Risk & Resolution CSAT Intelligence -->
+        <div class="grid gap-6 lg:grid-cols-4">
+            <div class="surface-card p-5 rounded-2xl border border-slate-800">
+                <div class="flex items-center justify-between text-xs text-slate-400 mb-2 font-semibold uppercase tracking-wider">
+                    <span>SLA Compliance Rate</span>
+                    <i class="fa-solid fa-stopwatch text-amber-400"></i>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span class="text-3xl font-black {% if sla_forecast.compliance_rate >= 90 %}text-emerald-400{% elif sla_forecast.compliance_rate >= 75 %}text-amber-400{% else %}text-rose-400{% endif %} mono-font">
+                        {{ sla_forecast.compliance_rate }}%
+                    </span>
+                    <span class="text-xs text-slate-400">on-time resolution</span>
+                </div>
+                <div class="mt-3 w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                    <div class="sla-compliance-meter bg-gradient-to-r from-emerald-500 to-amber-500 h-1.5 rounded-full" data-width="{{ sla_forecast.compliance_rate|default:0 }}"></div>
+                </div>
+            </div>
+
+            <div class="surface-card p-5 rounded-2xl border border-slate-800">
+                <div class="flex items-center justify-between text-xs text-slate-400 mb-2 font-semibold uppercase tracking-wider">
+                    <span>Imminent SLA Risk</span>
+                    <i class="fa-solid fa-triangle-exclamation text-rose-400"></i>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span class="text-3xl font-black {% if sla_forecast.at_risk_count > 0 %}text-amber-400 animate-pulse{% else %}text-slate-300{% endif %} mono-font">
+                        {{ sla_forecast.at_risk_count }}
+                    </span>
+                    <span class="text-xs text-slate-400">cases &lt;25% SLA left</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-2">
+                    {{ sla_forecast.breached_count }} already breached
+                </p>
+            </div>
+
+            <div class="surface-card p-5 rounded-2xl border border-slate-800">
+                <div class="flex items-center justify-between text-xs text-slate-400 mb-2 font-semibold uppercase tracking-wider">
+                    <span>Avg Turnaround Speed</span>
+                    <i class="fa-solid fa-clock-rotate-left text-sky-400"></i>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span class="text-3xl font-black text-sky-400 mono-font">
+                        {{ speed_and_csat.avg_resolution_display }}
+                    </span>
+                    <span class="text-xs text-slate-400">intake to closure</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-2">
+                    Across {{ speed_and_csat.total_completed }} completed inquiries
+                </p>
+            </div>
+
+            <div class="surface-card p-5 rounded-2xl border border-slate-800">
+                <div class="flex items-center justify-between text-xs text-slate-400 mb-2 font-semibold uppercase tracking-wider">
+                    <span>Client Satisfaction (CSAT)</span>
+                    <i class="fa-solid fa-star text-amber-400"></i>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span class="text-3xl font-black text-amber-400 mono-font">
+                        {{ speed_and_csat.csat_display }}
+                    </span>
+                    <span class="text-xs text-emerald-400 font-bold">Excellent</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-2">
+                    {{ speed_and_csat.repeat_customers_count }} repeat / VIP clients
+                </p>
+            </div>
+        </div>
+
+        <!-- Monthly Agent Performance & KPI Leaderboard -->
+        {% if kpi_leaderboard %}
+        <div class="surface-card rounded-3xl overflow-hidden border border-slate-800 shadow-xl">
+            <div class="px-6 py-5 border-b border-slate-800 bg-slate-950/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Agent Performance Metrics</span>
+                    <h2 class="heading-font text-xl font-bold text-white">Monthly Operational Agent Leaderboard</h2>
+                </div>
+                <span class="text-xs text-slate-400 font-medium">
+                    Weighted: 45% Conversion &bull; 35% Resolution Speed &bull; 20% Case Volume
+                </span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-slate-800 bg-slate-950/30 uppercase tracking-wider text-slate-400 font-semibold">
+                            <th class="py-3.5 px-4 text-center w-16">Rank</th>
+                            <th class="py-3.5 px-4">Agent Specialist</th>
+                            <th class="py-3.5 px-4">Department / Desk</th>
+                            <th class="py-3.5 px-4 text-center">Handled</th>
+                            <th class="py-3.5 px-4 text-center">Completed</th>
+                            <th class="py-3.5 px-4 text-center">Conversion</th>
+                            <th class="py-3.5 px-4 text-center">Avg Speed</th>
+                            <th class="py-3.5 px-4 text-center">Workload</th>
+                            <th class="py-3.5 px-4 text-right">Composite KPI</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/60">
+                        {% for agent in kpi_leaderboard|slice:":10" %}
+                        <tr class="hover:bg-slate-800/30 transition">
+                            <td class="py-3.5 px-4 text-center text-base {{ agent.rank_style }}">
+                                {{ agent.rank_badge }}
+                            </td>
+                            <td class="py-3.5 px-4">
+                                <div class="font-bold text-white text-sm">{{ agent.user.get_full_name|default:agent.user.username }}</div>
+                                <div class="text-[11px] text-slate-400">{{ agent.job_title }}</div>
+                            </td>
+                            <td class="py-3.5 px-4 text-slate-300">
+                                {{ agent.department_name }}
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-mono text-slate-300">
+                                {{ agent.total_handled }}
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-mono font-bold text-emerald-400">
+                                {{ agent.completed_count }}
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold {% if agent.conversion_rate >= 70 %}bg-emerald-950/60 text-emerald-400 border border-emerald-800{% else %}bg-slate-800 text-slate-300{% endif %}">
+                                    {{ agent.conversion_rate }}%
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-mono text-sky-400">
+                                {{ agent.avg_speed }} hrs
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                <span class="px-2 py-0.5 rounded text-[11px] font-semibold {{ agent.profile.get_workload_badge_class }}">
+                                    {{ agent.workload_score }}%
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-right">
+                                <span class="text-sm font-black text-amber-400 font-mono">
+                                    {{ agent.composite_score }} / 100
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Charts Grid 1: Lifecycle & Strategy -->
+        <div class="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+            <!-- Lifecycle Trend Chart -->
+            <div class="surface-card p-6 rounded-3xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Case Velocity</span>
+                        <h2 class="heading-font text-2xl font-bold text-white">Lifecycle Throughput</h2>
+                    </div>
+                    <span class="mono-font px-2.5 py-1 rounded-md text-[10px] font-bold bg-amber-400/10 text-amber-400 border border-amber-400/30">
+                        {{ total_enquiries|default:0 }} Total Records
+                    </span>
+                </div>
+                <div class="h-72 relative">
+                    <canvas id="reportsOverviewChart"
+                            data-total-enquiries="{{ total_enquiries|default:0 }}"
+                            data-active-enquiries="{{ active_enquiries|default:0 }}"
+                            data-completed-enquiries="{{ completed_enquiries|default:0 }}"
+                            data-follow-ups-pending="{{ follow_ups_pending|default:0 }}"
+                            data-urgent-cases="{{ urgent_cases|default:0 }}"
+                            data-transfers-pending="{{ transfer_stats.pending|default:0 }}"
+                            data-transfers-approved="{{ transfer_stats.approved|default:0 }}"
+                            data-follow-ups-total="{{ follow_ups_total|default:0 }}">
+                    </canvas>
+                </div>
+            </div>
+
+            <!-- Strategy Doughnut Chart -->
+            <div class="surface-card p-6 rounded-3xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Routing Engine</span>
+                        <h2 class="heading-font text-2xl font-bold text-white">Assignment Mix</h2>
+                    </div>
+                    <span class="text-xs text-sky-400 mono-font font-bold">
+                        {{ assignment_stats.auto_pct|default:0 }}% Automatic
+                    </span>
+                </div>
+                <div class="h-72 relative">
+                    <canvas id="assignmentMixChart"
+                            data-automatic="{{ assignment_stats.automatic|default:0 }}"
+                            data-manual="{{ assignment_stats.manual|default:0 }}"
+                            data-override="{{ assignment_stats.override|default:0 }}"
+                            data-transfer="{{ assignment_stats.transfer|default:0 }}">
+                    </canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Grid 2: Demand Polar Area & Department Curves -->
+        <div class="grid gap-6 lg:grid-cols-2">
+            <!-- Service Type Distribution -->
+            <div class="surface-card p-6 rounded-3xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Travel Product Share</span>
+                        <h2 class="heading-font text-2xl font-bold text-white">Service Segment Demand</h2>
+                    </div>
+                    <span class="text-xs text-slate-400 font-medium">
+                        {{ total_enquiries|default:0 }} Enquiries
+                    </span>
+                </div>
+                <div class="h-64 relative">
+                    <canvas id="serviceDistributionChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Department Utilization Curves -->
+            <div class="surface-card p-6 rounded-3xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Division Workload Curve</span>
+                        <h2 class="heading-font text-2xl font-bold text-white">Capacity vs Active Load</h2>
+                    </div>
+                    <span class="text-xs text-slate-400 font-medium">
+                        {{ dept_workloads|length }} Departments
+                    </span>
+                </div>
+                <div class="h-64 relative">
+                    <canvas id="departmentCapacityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Department Workload Meters & Team Distribution -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Department Workload Meters -->
+            <div class="surface-card p-6 rounded-3xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                    <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                        <i class="fas fa-sitemap text-amber-400"></i>
+                        <span>Department Capacity &amp; Headroom</span>
+                    </h3>
+                    <span class="text-xs text-slate-500 mono-font">{{ dept_workloads|length }} Divisions</span>
+                </div>
+                <div class="space-y-3.5">
+                    {% for dw in dept_workloads %}
+                        <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold text-white">
+                                    {% if dw.department %}{{ dw.department.name }}{% else %}General Operations{% endif %}
+                                </span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-slate-400">{{ dw.active_cases|default:0 }} active / {{ dw.total_capacity|default:0 }} cap</span>
+                                    <span class="font-bold mono-font {% if dw.utilization_pct >= 90 %}text-rose-400{% elif dw.utilization_pct >= 70 %}text-amber-400{% else %}text-emerald-400{% endif %}">
+                                        {{ dw.utilization_pct|default:0 }}%
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                                  <div class="workload-meter h-full rounded-full transition-all duration-500 {% if dw.utilization_pct >= 90 %}bg-rose-500{% elif dw.utilization_pct >= 70 %}bg-amber-400{% else %}bg-emerald-500{% endif %}"
+                                      data-width="{{ dw.utilization_pct|default:0 }}"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-slate-400">
+                                <span><i class="fas fa-users text-amber-400/80 me-1"></i>{{ dw.staff_count|default:0 }} Assigned Personnel</span>
+                                <span><i class="fas fa-cubes text-emerald-400/80 me-1"></i>{{ dw.available_slots|default:0 }} Free Slots</span>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="text-xs text-slate-500 italic py-6 text-center">No department metrics available.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Team Workload Distribution -->
+            <div class="surface-card p-6 rounded-3xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                    <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                        <i class="fas fa-people-group text-sky-400"></i>
+                        <span>Team Load Distribution</span>
+                    </h3>
+                    <span class="text-xs text-slate-500 mono-font">{{ team_workloads|length }} Teams</span>
+                </div>
+                <div class="space-y-3.5">
+                    {% for tw in team_workloads %}
+                        <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold text-white">{% if tw.team %}{{ tw.team.name }}{% else %}General Team{% endif %}</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-slate-400">{{ tw.active_cases|default:0 }} active</span>
+                                    <span class="font-bold mono-font {% if tw.utilization_pct >= 90 %}text-rose-400{% elif tw.utilization_pct >= 70 %}text-amber-400{% else %}text-sky-400{% endif %}">
+                                        {{ tw.utilization_pct|default:0 }}%
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                                  <div class="workload-meter h-full rounded-full transition-all duration-500 {% if tw.utilization_pct >= 90 %}bg-rose-500{% elif tw.utilization_pct >= 70 %}bg-amber-400{% else %}bg-sky-500{% endif %}"
+                                      data-width="{{ tw.utilization_pct|default:0 }}"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-slate-400">
+                                <span><i class="fas fa-user-tie text-sky-400/80 me-1"></i>{{ tw.staff_count|default:0 }} Team Members</span>
+                                <span><i class="fas fa-layer-group text-amber-400/80 me-1"></i>{{ tw.available_slots|default:0 }} Available Slots</span>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="text-xs text-slate-500 italic py-6 text-center">No team metrics available.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Staff Capacity Roster Table -->
+        <div class="surface-card rounded-3xl overflow-hidden shadow-2xl">
+            <div class="p-6 border-b border-slate-800/80 flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Workforce Utilization</span>
+                    <h3 class="heading-font text-2xl font-bold text-white">Staff Roster &amp; Load Headroom Matrix</h3>
+                </div>
+                <span class="mono-font px-3 py-1 rounded-md text-xs font-bold bg-amber-400/10 text-amber-400 border border-amber-400/30">
+                    Live Score
+                </span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr>
+                            <th>Personnel</th>
+                            <th>Department &amp; Desk</th>
+                            <th>Status</th>
+                            <th>Active Cases / Cap</th>
+                            <th>Available Slots</th>
+                            <th>Workload Ratio</th>
+                            <th class="text-right">State</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/60">
+                        {% for row in staff_roster %}
+                            <tr class="hover:bg-slate-900/40 transition-colors">
+                                <td>
+                                    {% if row.employee and row.employee.user %}
+                                        <span class="font-bold text-white block">{{ row.employee.user.get_full_name|default:row.employee.user.username }}</span>
+                                        <span class="text-[10px] text-slate-400">{{ row.employee.job_title|default:row.employee.get_role_display }}</span>
+                                    {% else %}
+                                        <span class="font-bold text-white block">{{ row.employee|default:"Staff Member" }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-slate-300">
+                                    {% if row.employee and row.employee.department %}
+                                        {{ row.employee.department.name }}
+                                    {% else %}
+                                        General Operations
+                                    {% endif %}
+                                    {% if row.employee.team %}&bull; <span class="text-slate-400">{{ row.employee.team.name }}</span>{% endif %}
+                                </td>
+                                <td class="whitespace-nowrap">
+                                    {% if row.employee %}
+                                        <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider {{ row.employee.get_availability_badge_class }}">
+                                            {{ row.employee.get_availability_status_display }}
+                                        </span>
+                                    {% else %}
+                                        <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-800 text-slate-400">Offline</span>
+                                    {% endif %}
+                                </td>
+                                <td class="mono-font font-bold text-white">
+                                    {{ row.active_count|default:0 }} / {{ row.capacity|default:0 }}
+                                </td>
+                                <td class="mono-font font-bold {% if row.headroom > 0 %}text-emerald-400{% else %}text-rose-400{% endif %}">
+                                    {{ row.headroom|default:0 }} slots
+                                </td>
+                                <td class="mono-font font-bold text-amber-400">{{ row.score|default:0 }}%</td>
+                                <td class="text-right whitespace-nowrap">
+                                    {% if row.is_overloaded %}
+                                        <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-md bg-rose-950/70 text-rose-400 border border-rose-800">Overloaded</span>
+                                    {% elif row.is_at_capacity %}
+                                        <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-md bg-amber-950/70 text-amber-400 border border-amber-800">At Ceiling</span>
+                                    {% else %}
+                                        <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-md bg-emerald-950/70 text-emerald-400 border border-emerald-800">Optimal</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="7" class="py-8 text-center text-slate-500 italic">No employee data found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script type="application/json" id="reportsServiceChartData">
+        {
+            "labels": [
+                {% for tb in type_breakdown %}
+                    "{{ tb.label|escapejs }}"{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ],
+            "values": [
+                {% for tb in type_breakdown %}
+                    {{ tb.count|default:0 }}{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ]
+        }
+    </script>
+
+    <script type="application/json" id="reportsDepartmentChartData">
+        {
+            "labels": [
+                {% for dw in dept_workloads %}
+                    "{% if dw.department %}{{ dw.department.name|escapejs }}{% else %}General Operations{% endif %}"{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ],
+            "utilization": [
+                {% for dw in dept_workloads %}
+                    {{ dw.utilization_pct|default:0 }}{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ],
+            "activeCases": [
+                {% for dw in dept_workloads %}
+                    {{ dw.active_cases|default:0 }}{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ]
+        }
+    </script>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.workload-meter').forEach(function (meter) {
+                const width = Number(meter.dataset.width);
+                meter.style.width = `${Math.max(0, Math.min(100, Number.isFinite(width) ? width : 0))}%`;
+            });
+
+            if (typeof Chart === 'undefined') return;
+
+            const chartValue = (element, attributeName, fallback = 0) => {
+                const value = Number(element.dataset[attributeName]);
+                return Number.isFinite(value) ? value : fallback;
+            };
+
+            // Overview Lifecycle Bar & Line Chart
+            const reportsOverviewCanvas = document.getElementById('reportsOverviewChart');
+            if (reportsOverviewCanvas) {
+                new Chart(reportsOverviewCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Total Enquiries', 'In-Flight', 'Resolved', 'Urgent SLA'],
+                        datasets: [
+                            {
+                                type: 'bar',
+                                label: 'Volume Cases',
+                                data: [
+                                    chartValue(reportsOverviewCanvas, 'totalEnquiries'),
+                                    chartValue(reportsOverviewCanvas, 'activeEnquiries'),
+                                    chartValue(reportsOverviewCanvas, 'completedEnquiries'),
+                                    chartValue(reportsOverviewCanvas, 'followUpsPending')
+                                ],
+                                backgroundColor: [
+                                    'rgba(243, 202, 89, 0.85)',
+                                    'rgba(56, 189, 248, 0.85)',
+                                    'rgba(16, 185, 129, 0.85)',
+                                    'rgba(244, 63, 94, 0.85)'
+                                ],
+                                borderColor: ['#f3ca59', '#38bdf8', '#10b981', '#f43f5e'],
+                                borderWidth: 1,
+                                borderRadius: 8,
+                                maxBarThickness: 36
+                            },
+                            {
+                                type: 'line',
+                                label: 'Critical Threshold',
+                                data: [
+                                    chartValue(reportsOverviewCanvas, 'urgentCases'),
+                                    chartValue(reportsOverviewCanvas, 'transfersPending'),
+                                    chartValue(reportsOverviewCanvas, 'transfersApproved'),
+                                    chartValue(reportsOverviewCanvas, 'followUpsTotal')
+                                ],
+                                borderColor: '#f3ca59',
+                                backgroundColor: 'rgba(243, 202, 89, 0.15)',
+                                fill: true,
+                                tension: 0.4,
+                                pointBackgroundColor: '#f3ca59',
+                                pointBorderColor: '#ffffff',
+                                pointRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: { color: '#94a3b8', font: { size: 11, weight: '600' }, usePointStyle: true }
+                            }
+                        },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
+                            y: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(255, 255, 255, 0.06)' } }
+                        }
+                    }
+                });
+            }
+
+            // Assignment Mix Doughnut
+            const assignmentCanvas = document.getElementById('assignmentMixChart');
+            if (assignmentCanvas) {
+                new Chart(assignmentCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Autonomous', 'Manual Assign', 'Manager Override', 'Transfer Route'],
+                        datasets: [{
+                            data: [
+                                chartValue(assignmentCanvas, 'automatic'),
+                                chartValue(assignmentCanvas, 'manual'),
+                                chartValue(assignmentCanvas, 'override'),
+                                chartValue(assignmentCanvas, 'transfer')
+                            ],
+                            backgroundColor: ['#f3ca59', '#38bdf8', '#c084fc', '#10b981'],
+                            borderColor: '#0a1120',
+                            borderWidth: 3,
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '68%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#94a3b8',
+                                    font: { size: 10, weight: '600' },
+                                    usePointStyle: true,
+                                    pointStyle: 'circle',
+                                    padding: 12
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Polar Area Service Distribution
+            const serviceChartData = JSON.parse(document.getElementById('reportsServiceChartData').textContent);
+            const serviceLabels = serviceChartData.labels;
+            const serviceData = serviceChartData.values;
+
+            const serviceCanvas = document.getElementById('serviceDistributionChart');
+            if (serviceCanvas && serviceLabels.length) {
+                new Chart(serviceCanvas, {
+                    type: 'polarArea',
+                    data: {
+                        labels: serviceLabels,
+                        datasets: [{
+                            data: serviceData,
+                            backgroundColor: [
+                                'rgba(243, 202, 89, 0.8)',
+                                'rgba(56, 189, 248, 0.8)',
+                                'rgba(16, 185, 129, 0.8)',
+                                'rgba(192, 132, 252, 0.8)',
+                                'rgba(244, 63, 94, 0.8)',
+                                'rgba(129, 140, 248, 0.8)',
+                                'rgba(251, 146, 60, 0.8)'
+                            ],
+                            borderColor: '#0a1120',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#94a3b8',
+                                    font: { size: 10, weight: '600' },
+                                    usePointStyle: true,
+                                    padding: 10
+                                }
+                            }
+                        },
+                        scales: {
+                            r: {
+                                grid: { color: 'rgba(255, 255, 255, 0.08)' },
+                                angleLines: { color: 'rgba(255, 255, 255, 0.08)' },
+                                ticks: { backdropColor: 'transparent', color: '#94a3b8' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Department Capacity Curves Line Chart
+            const deptCapacityCanvas = document.getElementById('departmentCapacityChart');
+            if (deptCapacityCanvas) {
+                const departmentChartData = JSON.parse(document.getElementById('reportsDepartmentChartData').textContent);
+
+                new Chart(deptCapacityCanvas, {
+                    type: 'line',
+                    data: {
+                        labels: departmentChartData.labels,
+                        datasets: [
+                            {
+                                label: 'Utilization %',
+                                data: departmentChartData.utilization,
+                                borderColor: '#f3ca59',
+                                backgroundColor: 'rgba(243, 202, 89, 0.15)',
+                                fill: true,
+                                tension: 0.4,
+                                pointBackgroundColor: '#f3ca59',
+                                pointBorderColor: '#ffffff',
+                                pointRadius: 4
+                            },
+                            {
+                                label: 'Active Enquiries',
+                                data: departmentChartData.activeCases,
+                                borderColor: '#38bdf8',
+                                backgroundColor: 'transparent',
+                                borderDash: [4, 4],
+                                tension: 0.4,
+                                pointRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: { color: '#94a3b8', font: { size: 10, weight: '600' }, usePointStyle: true }
+                            }
+                        },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+                            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(255, 255, 255, 0.06)' } }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+{% endblock %}

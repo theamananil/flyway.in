@@ -1,0 +1,481 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Case Transfers &amp; Supervisory Approvals{% endblock %}
+
+{% block breadcrumbs %}
+    <span class="text-slate-600">/</span>
+    <span class="text-white font-medium">Approvals &amp; Transfers</span>
+{% endblock %}
+
+{% block content %}
+    <div class="space-y-6 max-w-7xl mx-auto pb-12">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="heading-font text-3xl font-bold text-white flex items-center gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-400 text-base">
+                        <i class="fas fa-check-double"></i>
+                    </span>
+                    <span>Case Transfers &amp; Supervisory Approvals</span>
+                </h1>
+                <p class="text-xs text-slate-400 mt-1">Supervisory authorization for inter-team handovers, overload escalations, and automated redistribution.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="document.getElementById('newTransferModal').classList.remove('hidden')"
+                        class="btn-gold px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                    <i class="fas fa-paper-plane text-xs"></i>
+                    <span>Request Case Transfer</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 4-Stat Metric Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <!-- 1. Pending Approvals -->
+            <div class="surface-card metric-card p-5 rounded-2xl space-y-1">
+                <span class="text-[10px] uppercase tracking-widest font-bold text-amber-400 block">Pending Action</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <span class="text-2xl font-black text-amber-300 mono-font">{{ pending_count }}</span>
+                    <span class="text-[10px] text-slate-400">cases</span>
+                </div>
+                <span class="text-[10px] text-slate-400 block">Awaiting review</span>
+            </div>
+            <!-- 2. Approved Transfers -->
+            <div class="surface-card metric-card p-5 rounded-2xl space-y-1">
+                <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-400 block">Approved History</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <span class="text-2xl font-black text-emerald-300 mono-font">{{ approved_history|length }}</span>
+                    <span class="text-[10px] text-slate-400">transferred</span>
+                </div>
+                <span class="text-[10px] text-slate-400 block">Reassigned successfully</span>
+            </div>
+            <!-- 3. Rejected Requests -->
+            <div class="surface-card metric-card p-5 rounded-2xl space-y-1">
+                <span class="text-[10px] uppercase tracking-widest font-bold text-rose-400 block">Declined Requests</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <span class="text-2xl font-black text-rose-300 mono-font">{{ rejected_history|length }}</span>
+                    <span class="text-[10px] text-slate-400">declined</span>
+                </div>
+                <span class="text-[10px] text-slate-400 block">Maintained at source</span>
+            </div>
+            <!-- 4. My Submissions -->
+            <div class="surface-card metric-card p-5 rounded-2xl space-y-1">
+                <span class="text-[10px] uppercase tracking-widest font-bold text-slate-400 block">My Requests</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <span class="text-2xl font-black text-white mono-font">{{ my_requests|length }}</span>
+                    <span class="text-[10px] text-slate-400">submitted</span>
+                </div>
+                <span class="text-[10px] text-slate-400 block">Initiated by you</span>
+            </div>
+        </div>
+
+        <!-- Manager-Assisted Workload Redistribution Desk -->
+        {% if is_manager_or_admin and overloaded_staff_list %}
+            <div class="surface-card p-6 sm:p-7 rounded-3xl border-amber-400/30 space-y-4 shadow-2xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+                    <div class="space-y-0.5">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Capacity Guard</span>
+                        <h3 class="heading-font text-2xl font-bold text-white flex items-center gap-2.5">
+                            <i class="fas fa-arrows-split-up-and-left text-amber-400"></i>
+                            <span>Manager-Assisted Workload Redistribution Desk</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">Specialists currently overloaded (&ge; 100% cap), on leave, or offline with active cases.</p>
+                    </div>
+                    <span class="mono-font text-xs text-amber-400 bg-amber-400/10 px-3 py-1 rounded-md border border-amber-400/30">
+                        {{ overloaded_staff_list|length }} Actionable Specialists
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-2">
+                    {% for o_emp in overloaded_staff_list %}
+                        <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800/80 flex items-center justify-between gap-3">
+                            <div class="overflow-hidden">
+                                <strong class="text-white text-xs block font-bold truncate">{{ o_emp.user.get_full_name|default:o_emp.user.username }}</strong>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider {{ o_emp.get_availability_badge_class }}">
+                                        {{ o_emp.get_availability_status_display }}
+                                    </span>
+                                    <span class="text-[10px] text-amber-400 mono-font font-bold">{{ o_emp.active_cases_count }} active</span>
+                                </div>
+                            </div>
+                            <form method="post" onsubmit="return confirm('Trigger automated redistribution of active cases from {{ o_emp.user.username|escapejs }}?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="redistribute_staff">
+                                <input type="hidden" name="source_employee_id" value="{{ o_emp.id }}">
+                                <button type="submit"
+                                        class="btn-gold px-3.5 py-1.5 rounded-xl font-bold text-xs shrink-0 uppercase tracking-wider">
+                                    Redistribute
+                                </button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Pending Transfer Requests Queue -->
+        <div class="surface-card rounded-3xl overflow-hidden shadow-2xl">
+            <div class="p-5 border-b border-slate-800/80 flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Queue Authorization</span>
+                    <h3 class="heading-font text-2xl font-bold text-white flex items-center gap-2.5">
+                        <i class="fas fa-hourglass-half text-amber-400"></i>
+                        <span>Pending Transfer Authorization Queue</span>
+                    </h3>
+                </div>
+                <span class="mono-font text-xs text-slate-400">{{ pending_requests|length }} Requests</span>
+            </div>
+
+            {% if pending_requests %}
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr>
+                                <th>Case / Priority</th>
+                                <th>Requesting Specialist</th>
+                                <th>Transfer Reason</th>
+                                <th>Requested Target</th>
+                                <th>Submitted</th>
+                                <th class="text-right">Decision</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60">
+                            {% for req in pending_requests %}
+                                <tr class="hover:bg-slate-900/40 transition-colors">
+                                    <!-- Case & Priority -->
+                                    <td class="py-3.5">
+                                        <a href="{% url 'dashboard_enquiry_detail' req.enquiry.id %}"
+                                           class="font-bold text-amber-400 hover:underline font-mono block">
+                                            {{ req.enquiry.enquiry_number }}
+                                        </a>
+                                        <div class="flex items-center gap-2 mt-1">
+                                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider {{ req.enquiry.get_priority_badge_class }}">
+                                                {{ req.get_priority_display }}
+                                            </span>
+                                            <span class="text-[10px] text-slate-400">{{ req.enquiry.get_enquiry_type_display }}</span>
+                                        </div>
+                                    </td>
+                                    <!-- Requesting Staff -->
+                                    <td>
+                                        <strong class="text-white block font-bold">{{ req.current_employee.user.get_full_name|default:req.current_employee.user.username }}</strong>
+                                        <span class="text-[10px] text-slate-400">{{ req.current_employee.department.name|default:"General" }}{% if req.current_employee.team %} &bull; {{ req.current_employee.team.name }}{% endif %}</span>
+                                    </td>
+                                    <!-- Reason -->
+                                    <td class="max-w-xs">
+                                        <p class="text-slate-300 text-xs line-clamp-2" title="{{ req.reason }}">{{ req.reason }}</p>
+                                    </td>
+                                    <!-- Target -->
+                                    <td>
+                                        {% if req.target_employee %}
+                                            <strong class="text-amber-400 block font-semibold">{{ req.target_employee.user.get_full_name|default:req.target_employee.user.username }}</strong>
+                                            <span class="text-[10px] text-slate-400">{{ req.target_employee.job_title|default:"Specialist" }}</span>
+                                        {% elif req.target_department %}
+                                            <strong class="text-amber-400 block font-semibold">{{ req.target_department.name }}</strong>
+                                            <span class="text-[10px] text-slate-400">Department Unit Reassignment</span>
+                                        {% else %}
+                                            <span class="text-slate-400 italic">Open Engine Match</span>
+                                        {% endif %}
+                                    </td>
+                                    <!-- Timestamp -->
+                                    <td class="mono-font text-slate-400 whitespace-nowrap text-[11px]">{{ req.created_at|date:"M d, H:i" }} IST</td>
+                                    <!-- Actions -->
+                                    <td class="text-right whitespace-nowrap">
+                                        {% if req.user_can_action %}
+                                            <div class="flex items-center justify-end gap-2">
+                                                <button type="button"
+                                                        data-request-id="{{ req.id }}"
+                                                        data-enquiry-number="{{ req.enquiry.enquiry_number|escape }}"
+                                                        data-target-employee-id="{{ req.target_employee_id|default:'' }}"
+                                                        onclick="openApproveModal(this.dataset.requestId, this.dataset.enquiryNumber, this.dataset.targetEmployeeId)"
+                                                        class="px-3 py-1.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 text-emerald-400 border border-emerald-800 text-xs font-bold transition">
+                                                    Approve
+                                                </button>
+                                                <button type="button"
+                                                        data-request-id="{{ req.id }}"
+                                                        data-enquiry-number="{{ req.enquiry.enquiry_number|escape }}"
+                                                        onclick="openRejectModal(this.dataset.requestId, this.dataset.enquiryNumber)"
+                                                        class="px-3 py-1.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-400 border border-rose-800 text-xs font-bold transition">
+                                                    Reject
+                                                </button>
+                                            </div>
+                                        {% else %}
+                                            <span class="text-[10px] text-amber-400/80 font-bold uppercase tracking-wider">Pending Supervisory Action</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-16 text-slate-400">
+                    <i class="fas fa-circle-check text-4xl mb-3 text-emerald-400/40 block"></i>
+                    <h3 class="heading-font text-2xl font-bold text-white">No Pending Transfer Requests</h3>
+                    <p class="text-xs text-slate-400 mt-1">All workload reallocations and transfer authorizations are up to date.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Approved & Rejected Transfer History -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Approved History -->
+            <div class="surface-card rounded-3xl p-6 space-y-4 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                    <h3 class="text-xs font-bold uppercase text-emerald-400 tracking-widest flex items-center gap-2">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Approved Transfer Ledger</span>
+                    </h3>
+                    <span class="mono-font text-xs text-slate-400">{{ approved_history|length }} logs</span>
+                </div>
+                {% if approved_history %}
+                    <div class="space-y-3">
+                        {% for app_req in approved_history %}
+                            <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800/80 text-xs space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <a href="{% url 'dashboard_enquiry_detail' app_req.enquiry.id %}"
+                                       class="font-bold text-amber-400 font-mono hover:underline">
+                                        {{ app_req.enquiry.enquiry_number }}
+                                    </a>
+                                    <span class="mono-font text-[10px] text-slate-400">{{ app_req.actioned_at|date:"M d, H:i" }}</span>
+                                </div>
+                                <p class="text-slate-300">
+                                    <span class="text-slate-400">From:</span> <strong class="text-white">{{ app_req.current_employee.user.username }}</strong>
+                                    <i class="fas fa-arrow-right text-[10px] mx-2 text-amber-400"></i>
+                                    <span class="text-slate-400">To:</span> <strong class="text-emerald-400">{{ app_req.target_employee.user.username|default:"Reassigned" }}</strong>
+                                </p>
+                                <span class="text-[10px] text-slate-400 block font-semibold">Authorized by {{ app_req.approver.username|default:"Manager" }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-xs text-slate-500 italic py-4 text-center">No approved transfer records logged.</p>
+                {% endif %}
+            </div>
+
+            <!-- Rejected History -->
+            <div class="surface-card rounded-3xl p-6 space-y-4 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                    <h3 class="text-xs font-bold uppercase text-rose-400 tracking-widest flex items-center gap-2">
+                        <i class="fas fa-ban"></i>
+                        <span>Declined Transfer Ledger</span>
+                    </h3>
+                    <span class="mono-font text-xs text-slate-400">{{ rejected_history|length }} logs</span>
+                </div>
+                {% if rejected_history %}
+                    <div class="space-y-3">
+                        {% for rej_req in rejected_history %}
+                            <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800/80 text-xs space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <a href="{% url 'dashboard_enquiry_detail' rej_req.enquiry.id %}"
+                                       class="font-bold text-amber-400 font-mono hover:underline">
+                                        {{ rej_req.enquiry.enquiry_number }}
+                                    </a>
+                                    <span class="mono-font text-[10px] text-slate-400">{{ rej_req.actioned_at|date:"M d, H:i" }}</span>
+                                </div>
+                                <p class="text-slate-300">
+                                    <span class="text-slate-400">Requester:</span> <strong class="text-white">{{ rej_req.current_employee.user.username }}</strong>
+                                </p>
+                                <p class="text-rose-400 text-[11px] bg-rose-950/40 p-2 rounded-xl border border-rose-900/60 mt-1">
+                                    <strong>Rationale:</strong> {{ rej_req.rejection_reason|default:"Declined by supervisor." }}
+                                </p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-xs text-slate-500 italic py-4 text-center">No declined transfer records logged.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 1: Approve Transfer -->
+    <div id="approveModal"
+         class="fixed inset-0 z-50 bg-black/85 hidden flex items-center justify-center p-4">
+        <div class="surface-card rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5 border-emerald-500/30">
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                <h3 class="heading-font text-2xl font-bold text-white flex items-center gap-2.5">
+                    <i class="fas fa-check-circle text-emerald-400"></i>
+                    <span id="approveModalTitle">Approve Work Transfer</span>
+                </h3>
+                <button onclick="document.getElementById('approveModal').classList.add('hidden')"
+                        class="text-slate-400 hover:text-white p-1">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="approve_transfer">
+                <input type="hidden" name="transfer_request_id" id="approveReqId" value="">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Assign Target Specialist</label>
+                    <select name="target_employee_id" id="approveTargetSelect" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        <option value="">-- Use Requested / Auto-match --</option>
+                        {% for emp in all_eligible_staff %}
+                            <option value="{{ emp.id }}">
+                                {{ emp.user.get_full_name|default:emp.user.username }} ({{ emp.department.name|default:"General" }} &bull; {{ emp.get_active_assignments_count }}/{{ emp.max_capacity }} cap)
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Supervisor Decision Notes</label>
+                    <textarea name="notes"
+                              rows="2"
+                              placeholder="Optional approval context notes..."
+                              class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-500"></textarea>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1">
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                        <input type="checkbox"
+                               name="force_override"
+                               value="true"
+                               class="rounded bg-slate-900 border-slate-700 text-amber-400 focus:ring-0">
+                        <span class="text-xs font-bold text-amber-400">Force Manager Override</span>
+                    </label>
+                    <p class="text-[10px] text-slate-400 ps-6">Allows assignment even if target specialist is currently operating at capacity limit.</p>
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800/80">
+                    <button type="button"
+                            onclick="document.getElementById('approveModal').classList.add('hidden')"
+                            class="btn-glass px-4 py-2 rounded-xl text-xs font-semibold text-slate-300">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase shadow-lg shadow-emerald-500/20">
+                        Confirm Approval
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Reject Transfer -->
+    <div id="rejectModal"
+         class="fixed inset-0 z-50 bg-black/85 hidden flex items-center justify-center p-4">
+        <div class="surface-card rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5 border-rose-500/30">
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                <h3 class="heading-font text-2xl font-bold text-white flex items-center gap-2.5">
+                    <i class="fas fa-ban text-rose-400"></i>
+                    <span id="rejectModalTitle">Decline Transfer Request</span>
+                </h3>
+                <button onclick="document.getElementById('rejectModal').classList.add('hidden')"
+                        class="text-slate-400 hover:text-white p-1">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="reject_transfer">
+                <input type="hidden" name="transfer_request_id" id="rejectReqId" value="">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Rejection Feedback *</label>
+                    <textarea name="rejection_reason"
+                              rows="3"
+                              required
+                              placeholder="Mandatory justification why this transfer request is declined..."
+                              class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-500"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800/80">
+                    <button type="button"
+                            onclick="document.getElementById('rejectModal').classList.add('hidden')"
+                            class="btn-glass px-4 py-2 rounded-xl text-xs font-semibold text-slate-300">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase shadow-lg shadow-rose-600/25">
+                        Decline Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Initiate New Transfer Request -->
+    <div id="newTransferModal"
+         class="fixed inset-0 z-50 bg-black/85 hidden flex items-center justify-center p-4">
+        <div class="surface-card rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5 border-amber-400/30">
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                <h3 class="heading-font text-2xl font-bold text-white flex items-center gap-2.5">
+                    <i class="fas fa-paper-plane text-amber-400"></i>
+                    <span>Submit Work Transfer Request</span>
+                </h3>
+                <button onclick="document.getElementById('newTransferModal').classList.add('hidden')"
+                        class="text-slate-400 hover:text-white p-1">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="request_transfer">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Select Active Case *</label>
+                    <select name="enquiry_id" required class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        {% for enq in profile.assigned_enquiries.all %}
+                            <option value="{{ enq.id }}">{{ enq.enquiry_number }} &bull; {{ enq.full_name }} ({{ enq.get_enquiry_type_display }})</option>
+                        {% empty %}
+                            <option value="" disabled>No active enquiries currently assigned</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Transfer Priority</label>
+                    <select name="priority" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        <option value="medium" selected>Medium Priority</option>
+                        <option value="low">Low Priority</option>
+                        <option value="high">High Priority</option>
+                        <option value="urgent">Urgent / VIP</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Reason for Transfer *</label>
+                    <textarea name="reason"
+                              rows="3"
+                              required
+                              placeholder="Detail why transfer is required (e.g. language fluency, ticketing certification, leave coverage)..."
+                              class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-500"></textarea>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Requested Specialist (Optional)</label>
+                    <select name="target_employee_id" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        <option value="">-- Let Supervisor / Intelligent Engine Route --</option>
+                        {% for emp in all_eligible_staff %}
+                            {% if emp.id != profile.id %}
+                                <option value="{{ emp.id }}">{{ emp.user.get_full_name|default:emp.user.username }} ({{ emp.department.name|default:"General" }})</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800/80">
+                    <button type="button"
+                            onclick="document.getElementById('newTransferModal').classList.add('hidden')"
+                            class="btn-glass px-4 py-2 rounded-xl text-xs font-semibold text-slate-300">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="btn-gold px-6 py-2 rounded-xl text-xs font-bold uppercase tracking-wider">
+                        Submit Transfer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    function openApproveModal(reqId, enqNumber, targetEmpId) {
+        document.getElementById('approveModalTitle').textContent = 'Approve Transfer: ' + enqNumber;
+        document.getElementById('approveReqId').value = reqId;
+        if (targetEmpId) {
+            document.getElementById('approveTargetSelect').value = targetEmpId;
+        } else {
+            document.getElementById('approveTargetSelect').value = '';
+        }
+        document.getElementById('approveModal').classList.remove('hidden');
+    }
+
+    function openRejectModal(reqId, enqNumber) {
+        document.getElementById('rejectModalTitle').textContent = 'Decline Transfer: ' + enqNumber;
+        document.getElementById('rejectReqId').value = reqId;
+        document.getElementById('rejectModal').classList.remove('hidden');
+    }
+    </script>
+{% endblock %}

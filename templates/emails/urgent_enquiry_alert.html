@@ -1,0 +1,43 @@
+{% extends 'emails/base_email.html' %}
+{% block email_title %}URGENT VIP ALERT: Enquiry #{{ enquiry.enquiry_number }}{% endblock %}
+{% block email_content %}
+    <div class="badge badge-urgent">Priority Urgent / VIP</div>
+    <h1 class="email-title" style="color: #f43f5e;">Urgent Customer Enquiry Alert</h1>
+    <p>A high-priority inbound customer enquiry has been flagged in the system requiring immediate operational attention:</p>
+    <div class="info-box"
+         style="border-color: #9f1239;
+                background-color: #1a050b">
+        <div class="info-row">
+            <span class="info-label">Enquiry Ref</span>
+            <span class="info-value"
+                  style="color: #fbbf24;
+                         font-family: monospace;
+                         font-weight: 700">{{ enquiry.enquiry_number }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Client Name</span>
+            <span class="info-value" style="color: #ffffff; font-weight: 700;">{{ enquiry.full_name }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Contact Details</span>
+            <span class="info-value">{{ enquiry.phone }} &bull; {{ enquiry.email }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Priority</span>
+            <span class="info-value" style="color: #f43f5e; font-weight: 800;">URGENT</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Category / Service</span>
+            <span class="info-value">{{ enquiry.related_service|default:enquiry.get_enquiry_type_display }}</span>
+        </div>
+    </div>
+    <p>
+        <strong>Client Requirement Message:</strong>
+        <br>
+        <span style="color: #fed7aa;">{{ enquiry.message }}</span>
+    </p>
+    <a href="{{ action_url }}"
+       class="cta-button"
+       style="background-color: #f43f5e;
+              color: #ffffff !important">Attend to Case Immediately</a>
+{% endblock %}

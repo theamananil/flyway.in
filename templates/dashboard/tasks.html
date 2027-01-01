@@ -1,0 +1,539 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Operational Tasks &amp; Action Items{% endblock %}
+
+{% block breadcrumbs %}
+    <span class="text-slate-600">/</span>
+    <span class="text-white font-medium">Task Management</span>
+{% endblock %}
+
+{% block content %}
+    <div class="space-y-6 max-w-7xl mx-auto pb-12">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="heading-font text-3xl font-bold text-white flex items-center gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-400 text-base">
+                        <i class="fas fa-list-check"></i>
+                    </span>
+                    <span>Operational Tasks &amp; Action Items</span>
+                </h1>
+                <p class="text-xs text-slate-400 mt-1">Operational task delegations, duty scheduling, sub-task checklists, and SLA deadlines.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="document.getElementById('createTaskModal').classList.remove('hidden')"
+                        class="btn-gold px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                    <i class="fas fa-plus text-xs"></i>
+                    <span>Create Action Task</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 5-Stat Metric Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
+            <div class="surface-card metric-card p-4 rounded-2xl space-y-1">
+                <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-widest">Total Scope</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <span class="text-2xl font-black text-white mono-font">{{ stats.total }}</span>
+                    <span class="text-[10px] text-slate-400">tasks</span>
+                </div>
+            </div>
+            <div class="surface-card metric-card p-4 rounded-2xl space-y-1">
+                <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-widest">To Do</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <span class="text-2xl font-black text-slate-200 mono-font">{{ stats.todo }}</span>
+                    <span class="text-[10px] text-slate-400">pending</span>
+                </div>
+            </div>
+            <div class="surface-card metric-card p-4 rounded-2xl space-y-1">
+                <span class="text-[10px] uppercase font-bold text-amber-400 block tracking-widest">In Progress</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <span class="text-2xl font-black text-amber-300 mono-font">{{ stats.in_progress }}</span>
+                    <span class="text-[10px] text-amber-400/80">executing</span>
+                </div>
+            </div>
+            <div class="surface-card metric-card p-4 rounded-2xl space-y-1">
+                <span class="text-[10px] uppercase font-bold text-sky-400 block tracking-widest">Under Review</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <span class="text-2xl font-black text-sky-300 mono-font">{{ stats.review }}</span>
+                    <span class="text-[10px] text-sky-400/80">review</span>
+                </div>
+            </div>
+            <div class="surface-card metric-card p-4 rounded-2xl space-y-1">
+                <span class="text-[10px] uppercase font-bold text-emerald-400 block tracking-widest">Fulfilled</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <span class="text-2xl font-black text-emerald-300 mono-font">{{ stats.completed }}</span>
+                    <span class="text-[10px] text-emerald-400/80">closed</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search & Filter Bar with Layout Switcher -->
+        <div class="surface-card p-4 rounded-2xl space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+                <div class="flex items-center bg-slate-950/80 border border-amber-400/20 rounded-xl p-1 text-xs">
+                    <a href="?layout=list{% if current_status %}&amp;status={{ current_status }}{% endif %}{% if current_priority %}&amp;priority={{ current_priority }}{% endif %}{% if search_query %}&amp;q={{ search_query }}{% endif %}"
+                       class="px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 {% if current_layout == 'list' or not current_layout %}btn-gold text-slate-950{% else %}text-slate-400 hover:text-white{% endif %}">
+                        <i class="fa-solid fa-list text-xs"></i> <span>Table View</span>
+                    </a>
+                    <a href="?layout=kanban{% if current_status %}&amp;status={{ current_status }}{% endif %}{% if current_priority %}&amp;priority={{ current_priority }}{% endif %}{% if search_query %}&amp;q={{ search_query }}{% endif %}"
+                       class="px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 {% if current_layout == 'kanban' %}btn-gold text-slate-950{% else %}text-slate-400 hover:text-white{% endif %}">
+                        <i class="fa-solid fa-table-columns text-xs"></i> <span>Kanban Board</span>
+                    </a>
+                    <a href="?layout=calendar{% if current_status %}&amp;status={{ current_status }}{% endif %}{% if current_priority %}&amp;priority={{ current_priority }}{% endif %}{% if search_query %}&amp;q={{ search_query }}{% endif %}"
+                       class="px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 {% if current_layout == 'calendar' %}btn-gold text-slate-950{% else %}text-slate-400 hover:text-white{% endif %}">
+                        <i class="fa-regular fa-calendar-days text-xs"></i> <span>Calendar Schedule</span>
+                    </a>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    {% if current_status or current_priority or search_query or current_view %}
+                        <a href="{% url 'dashboard_tasks' %}?layout={{ current_layout|default:'list' }}"
+                           class="btn-glass px-3 py-1.5 rounded-xl text-xs font-bold text-rose-400 hover:border-rose-800">
+                            Reset Filters
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <form method="get" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <input type="hidden" name="layout" value="{{ current_layout|default:'list' }}">
+                <div class="sm:col-span-2">
+                    <input type="text"
+                           name="q"
+                           value="{{ search_query }}"
+                           placeholder="Search tasks by title, instructions, linked case, or assignee..."
+                           class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-500">
+                </div>
+                <div>
+                    <select name="status" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        <option value="">All Workflow Statuses</option>
+                        {% for s_val, s_lbl in status_choices %}
+                            <option value="{{ s_val }}" {% if current_status == s_val %}selected{% endif %}>{{ s_lbl }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select name="priority" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        <option value="">All Priorities</option>
+                        {% for p_val, p_lbl in priority_choices %}
+                            <option value="{{ p_val }}" {% if current_priority == p_val %}selected{% endif %}>{{ p_lbl }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn-gold px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                        Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        {% if current_layout == 'kanban' %}
+        <!-- Visual Interactive Kanban Board View -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+            <!-- 1. To Do Column -->
+            <div class="surface-card rounded-2xl p-4 flex flex-col space-y-3 bg-slate-950/60 border-t-4 border-t-slate-500">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                        <h3 class="font-bold text-white text-sm">To Do</h3>
+                    </div>
+                    <span class="text-xs font-bold font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">{{ kanban_tasks.todo|length }}</span>
+                </div>
+                <div class="space-y-3 flex-1 min-h-[300px]">
+                    {% for t in kanban_tasks.todo %}
+                    <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800/90 hover:border-amber-400/40 transition shadow-lg space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-full {{ t.get_priority_badge_class }}">{{ t.get_priority_display }}</span>
+                            <span class="text-[10px] text-slate-400 font-mono">{{ t.due_date|default:"No deadline" }}</span>
+                        </div>
+                        <a href="{% url 'dashboard_task_detail' t.id %}" class="font-bold text-white hover:text-amber-400 text-xs block line-clamp-2">
+                            {{ t.title }}
+                        </a>
+                        {% if t.related_enquiry %}
+                        <span class="text-[10px] text-amber-400 font-mono block truncate">
+                            <i class="fa-solid fa-link text-[8px]"></i> {{ t.related_enquiry.enquiry_number }}
+                        </span>
+                        {% endif %}
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
+                            <span class="text-[11px] text-slate-300 truncate max-w-[120px]">{{ t.assigned_to.user.username|default:"Unassigned" }}</span>
+                            <form method="post" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="quick_status">
+                                <input type="hidden" name="task_id" value="{{ t.id }}">
+                                <input type="hidden" name="status" value="in_progress">
+                                <button type="submit" title="Start Task" class="text-amber-400 hover:text-amber-300 text-xs font-bold flex items-center gap-1 bg-amber-400/10 px-2 py-0.5 rounded">
+                                    Start &rarr;
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-6 text-center text-slate-600 text-xs italic">No tasks in To Do</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- 2. In Progress Column -->
+            <div class="surface-card rounded-2xl p-4 flex flex-col space-y-3 bg-slate-950/60 border-t-4 border-t-amber-500">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        <h3 class="font-bold text-white text-sm">In Progress</h3>
+                    </div>
+                    <span class="text-xs font-bold font-mono px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300">{{ kanban_tasks.in_progress|length }}</span>
+                </div>
+                <div class="space-y-3 flex-1 min-h-[300px]">
+                    {% for t in kanban_tasks.in_progress %}
+                    <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800/90 hover:border-amber-400/40 transition shadow-lg space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-full {{ t.get_priority_badge_class }}">{{ t.get_priority_display }}</span>
+                            <span class="text-[10px] text-amber-300 font-mono">{{ t.due_date|default:"Executing" }}</span>
+                        </div>
+                        <a href="{% url 'dashboard_task_detail' t.id %}" class="font-bold text-white hover:text-amber-400 text-xs block line-clamp-2">
+                            {{ t.title }}
+                        </a>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
+                            <span class="text-[11px] text-slate-300 truncate max-w-[120px]">{{ t.assigned_to.user.username|default:"Unassigned" }}</span>
+                            <form method="post" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="quick_status">
+                                <input type="hidden" name="task_id" value="{{ t.id }}">
+                                <input type="hidden" name="status" value="review">
+                                <button type="submit" title="Send to Review" class="text-sky-400 hover:text-sky-300 text-xs font-bold flex items-center gap-1 bg-sky-400/10 px-2 py-0.5 rounded">
+                                    Review &rarr;
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-6 text-center text-slate-600 text-xs italic">No tasks in Progress</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- 3. In Review Column -->
+            <div class="surface-card rounded-2xl p-4 flex flex-col space-y-3 bg-slate-950/60 border-t-4 border-t-sky-500">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                        <h3 class="font-bold text-white text-sm">Under Review</h3>
+                    </div>
+                    <span class="text-xs font-bold font-mono px-2 py-0.5 rounded-full bg-sky-400/20 text-sky-300">{{ kanban_tasks.review|length }}</span>
+                </div>
+                <div class="space-y-3 flex-1 min-h-[300px]">
+                    {% for t in kanban_tasks.review %}
+                    <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800/90 hover:border-sky-400/40 transition shadow-lg space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-full {{ t.get_priority_badge_class }}">{{ t.get_priority_display }}</span>
+                            <span class="text-[10px] text-sky-300 font-mono">{{ t.due_date|default:"Awaiting sign-off" }}</span>
+                        </div>
+                        <a href="{% url 'dashboard_task_detail' t.id %}" class="font-bold text-white hover:text-sky-400 text-xs block line-clamp-2">
+                            {{ t.title }}
+                        </a>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
+                            <span class="text-[11px] text-slate-300 truncate max-w-[120px]">{{ t.assigned_to.user.username|default:"Unassigned" }}</span>
+                            <form method="post" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="quick_status">
+                                <input type="hidden" name="task_id" value="{{ t.id }}">
+                                <input type="hidden" name="status" value="completed">
+                                <button type="submit" title="Complete Task" class="text-emerald-400 hover:text-emerald-300 text-xs font-bold flex items-center gap-1 bg-emerald-400/10 px-2 py-0.5 rounded">
+                                    Done &check;
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-6 text-center text-slate-600 text-xs italic">No tasks in Review</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- 4. Completed Column -->
+            <div class="surface-card rounded-2xl p-4 flex flex-col space-y-3 bg-slate-950/60 border-t-4 border-t-emerald-500">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        <h3 class="font-bold text-white text-sm">Completed</h3>
+                    </div>
+                    <span class="text-xs font-bold font-mono px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300">{{ kanban_tasks.completed|length }}</span>
+                </div>
+                <div class="space-y-3 flex-1 min-h-[300px]">
+                    {% for t in kanban_tasks.completed|slice:":10" %}
+                    <div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/60 opacity-80 hover:opacity-100 transition space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] text-emerald-400 font-bold flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Fulfilled</span>
+                            <span class="text-[10px] text-slate-500 font-mono">{{ t.completed_at|date:"M d" }}</span>
+                        </div>
+                        <a href="{% url 'dashboard_task_detail' t.id %}" class="font-semibold text-slate-300 hover:text-white text-xs block line-through">
+                            {{ t.title }}
+                        </a>
+                    </div>
+                    {% empty %}
+                    <div class="p-6 text-center text-slate-600 text-xs italic">No completed tasks</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        {% elif current_layout == 'calendar' %}
+        <!-- Calendar Schedule & Departure Planning View -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Scheduled Task Deadlines -->
+            <div class="surface-card rounded-3xl p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h3 class="font-bold text-white text-base flex items-center gap-2">
+                        <i class="fa-regular fa-calendar-check text-amber-400"></i>
+                        Upcoming Task Deadlines
+                    </h3>
+                    <span class="text-xs font-mono text-slate-400">{{ calendar_tasks|length }} scheduled</span>
+                </div>
+                <div class="divide-y divide-slate-800/70">
+                    {% for ct in calendar_tasks %}
+                    <div class="py-3 flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <span class="text-xs font-bold text-white block">{{ ct.title }}</span>
+                            <span class="text-[11px] text-slate-400">Assignee: {{ ct.assigned_to.user.username|default:"Unassigned" }}</span>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-400/10 text-amber-400 border border-amber-400/30 text-xs font-bold font-mono">
+                                {{ ct.due_date|date:"M d, Y" }}
+                            </span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="py-8 text-center text-slate-500 text-xs">No scheduled task deadlines</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Active Passenger Travel & Flight Departures -->
+            <div class="surface-card rounded-3xl p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h3 class="font-bold text-white text-base flex items-center gap-2">
+                        <i class="fa-solid fa-plane-departure text-sky-400"></i>
+                        Customer Travel Dates &amp; Departures
+                    </h3>
+                    <span class="text-xs font-mono text-slate-400">{{ calendar_departures|length }} departures</span>
+                </div>
+                <div class="divide-y divide-slate-800/70">
+                    {% for cd in calendar_departures %}
+                    <div class="py-3 flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <span class="text-xs font-bold text-white block">{{ cd.full_name }} &bull; {{ cd.destination|default:"Travel Booking" }}</span>
+                            <span class="text-[11px] font-mono text-gold-400">#{{ cd.enquiry_number }} ({{ cd.get_enquiry_type_display }})</span>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="px-2.5 py-1 rounded-lg bg-sky-400/10 text-sky-400 border border-sky-400/30 text-xs font-bold font-mono">
+                                {{ cd.travel_date|date:"M d, Y" }}
+                            </span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="py-8 text-center text-slate-500 text-xs">No upcoming client departures</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+        <!-- Table List View -->
+        <div class="surface-card rounded-3xl overflow-hidden shadow-2xl">
+            <div class="p-5 border-b border-slate-800/80 flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Duty Queue</span>
+                    <h3 class="heading-font text-2xl font-bold text-white">Active Tasks &amp; Actions ({{ tasks|length }})</h3>
+                </div>
+                <span class="mono-font px-3 py-1 rounded-md text-xs font-bold bg-amber-400/10 text-amber-400 border border-amber-400/30">
+                    Live Status
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr>
+                            <th>Task Objective &amp; Case Link</th>
+                            <th>Assignee</th>
+                            <th>Priority</th>
+                            <th>Status Control</th>
+                            <th>Target Deadline</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/60">
+                        {% for t in tasks %}
+                            <tr class="hover:bg-slate-900/40 transition-colors">
+                                <td class="py-3.5">
+                                    <a href="{% url 'dashboard_task_detail' id=t.id %}"
+                                       class="font-bold text-white hover:text-amber-400 transition-colors block text-sm">
+                                        {{ t.title }}
+                                    </a>
+                                    {% if t.description %}
+                                        <p class="text-[11px] text-slate-400 truncate max-w-md mt-0.5">{{ t.description }}</p>
+                                    {% endif %}
+                                    {% if t.related_enquiry %}
+                                        <a href="{% url 'dashboard_enquiry_detail' id=t.related_enquiry.id %}"
+                                           class="inline-flex items-center gap-1.5 text-[10px] text-amber-400 hover:underline mt-1 font-mono">
+                                            <i class="fas fa-link text-[9px]"></i> Case #{{ t.related_enquiry.enquiry_number }} ({{ t.related_enquiry.full_name }})
+                                        </a>
+                                    {% endif %}
+                                </td>
+                                <td class="whitespace-nowrap">
+                                    {% if t.assigned_to %}
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 font-bold text-slate-950 flex items-center justify-center text-[10px] shrink-0">
+                                                {{ t.assigned_to.user.username|slice:":2"|upper }}
+                                            </div>
+                                            <div>
+                                                <span class="text-white font-bold block">{{ t.assigned_to.user.get_full_name|default:t.assigned_to.user.username }}</span>
+                                                <span class="text-[10px] text-slate-400 block">{{ t.assigned_to.job_title|default:t.assigned_to.get_role_display }}</span>
+                                            </div>
+                                        </div>
+                                    {% else %}
+                                        <span class="text-slate-500 italic mono-font text-[11px]">Unassigned</span>
+                                    {% endif %}
+                                </td>
+                                <td class="whitespace-nowrap">
+                                    <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full {{ t.get_priority_badge_class }}">
+                                        {{ t.get_priority_display }}
+                                    </span>
+                                </td>
+                                <td class="whitespace-nowrap">
+                                    <form method="post" class="inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="quick_status">
+                                        <input type="hidden" name="task_id" value="{{ t.id }}">
+                                        <select name="status"
+                                                onchange="this.form.submit()"
+                                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white cursor-pointer">
+                                            {% for s_val, s_lbl in status_choices %}
+                                                <option value="{{ s_val }}" {% if t.status == s_val %}selected{% endif %}>{{ s_lbl }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </form>
+                                </td>
+                                <td class="whitespace-nowrap mono-font">
+                                    {% if t.due_date %}
+                                        <span class="text-xs text-slate-200 flex items-center gap-1.5 font-semibold">
+                                            <i class="far fa-calendar text-amber-400 text-[10px]"></i>
+                                            <span>{{ t.due_date|date:"M d, Y" }}</span>
+                                        </span>
+                                    {% else %}
+                                        <span class="text-slate-500 text-[11px]">No deadline</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-right whitespace-nowrap">
+                                    <a href="{% url 'dashboard_task_detail' id=t.id %}"
+                                       class="btn-gold px-3.5 py-1.5 rounded-xl text-xs font-bold">
+                                        <span>Manage</span>
+                                        <i class="fas fa-arrow-right text-[10px]"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="py-16 text-center text-slate-500 italic">
+                                    <i class="fas fa-list-check text-4xl mb-3 block text-amber-400/30"></i>
+                                    <h3 class="heading-font text-2xl font-bold text-white">No Tasks In Current View</h3>
+                                    <p class="text-xs text-slate-400 max-w-sm mx-auto mt-1">All action items matching your active filter criteria have been fulfilled or clear.</p>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Modal: Create Task -->
+    <div id="createTaskModal"
+         class="fixed inset-0 z-50 bg-black/85 hidden flex items-center justify-center p-4">
+        <div class="surface-card rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-5 border-amber-400/30">
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                <h3 class="heading-font text-2xl font-bold text-white flex items-center gap-2.5">
+                    <i class="fas fa-plus-circle text-amber-400"></i>
+                    <span>Create Operational Task</span>
+                </h3>
+                <button onclick="document.getElementById('createTaskModal').classList.add('hidden')"
+                        class="text-slate-400 hover:text-white p-1">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_task">
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Task Title *</label>
+                    <input type="text"
+                           name="title"
+                           required
+                           placeholder="e.g. Verify Swiss Visa biometric schedule..."
+                           class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-500">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Instructions &amp; Directives</label>
+                    <textarea name="description"
+                              rows="3"
+                              placeholder="Detail step-by-step checklist, flight numbers, client constraints..."
+                              class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-500"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Assign To</label>
+                        <select name="assigned_to_id" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                            <option value="">-- Assign to Me / Unassigned --</option>
+                            {% for emp in assignable_employees %}
+                                <option value="{{ emp.id }}" {% if emp.id == profile.id %}selected{% endif %}>
+                                    {{ emp.user.get_full_name|default:emp.user.username }} ({{ emp.department.name|default:"General" }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Priority</label>
+                        <select name="priority" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                            {% for p_val, p_lbl in priority_choices %}
+                                <option value="{{ p_val }}" {% if p_val == 'medium' %}selected{% endif %}>{{ p_lbl }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Due Date</label>
+                        <input type="date"
+                               name="due_date"
+                               class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Linked Client Case</label>
+                        <select name="related_enquiry_id" class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                            <option value="">-- Standalone Duty --</option>
+                            {% for enq in active_enquiries %}
+                                <option value="{{ enq.id }}">{{ enq.enquiry_number }} - {{ enq.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800/80">
+                    <button type="button"
+                            onclick="document.getElementById('createTaskModal').classList.add('hidden')"
+                            class="btn-glass px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-300">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="btn-gold px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                        Commit Task
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

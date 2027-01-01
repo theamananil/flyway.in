@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tax Invoice & Itinerary — {{ invoice_number }} | Flyway India</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .heading-font { font-family: 'Outfit', sans-serif; }
+        
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; color: #0f172a !important; }
+            .print-clean { background: #ffffff !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; color: #0f172a !important; }
+            .print-table th { background: #f1f5f9 !important; color: #0f172a !important; }
+            .print-table td { border-color: #e2e8f0 !important; color: #1e293b !important; }
+            .print-border { border-color: #cbd5e1 !important; }
+            .print-gold { color: #b45309 !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+
+    <!-- Top Action Bar (hidden when printing) -->
+    <div class="max-w-4xl mx-auto mb-6 flex items-center justify-between no-print">
+        <a href="{% url 'dashboard_enquiry_detail' enquiry.enquiry_number %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 transition text-sm font-medium">
+            <i class="fa-solid fa-arrow-left text-xs"></i> Back to Enquiry
+        </a>
+        <div class="flex items-center gap-3">
+            <button onclick="window.print()" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-bold shadow-lg shadow-amber-500/20 transition text-sm">
+                <i class="fa-solid fa-print"></i> Print / Save as PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Printable Invoice Card -->
+    <div class="max-w-4xl mx-auto bg-slate-900 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl print-clean">
+        
+        <!-- Header & Branding -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-8 gap-6 print-border">
+            <div>
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-2xl font-black tracking-widest heading-font bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 bg-clip-text text-transparent print-gold">
+                        FLYWAY INDIA
+                    </span>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold uppercase tracking-wider">
+                        Aviation & Travel
+                    </span>
+                </div>
+                <p class="text-xs text-slate-400">Flyway India Private Limited</p>
+                <p class="text-xs text-slate-400">Aviation Towers, Central Business District, Bengaluru 560001</p>
+                <p class="text-xs text-slate-400">GSTIN: <span class="font-mono text-slate-300">29AAACF1234F1Z8</span> | PAN: <span class="font-mono text-slate-300">AAACF1234F</span></p>
+            </div>
+            <div class="sm:text-right">
+                <h1 class="text-2xl font-bold uppercase tracking-wider heading-font text-white mb-1">
+                    Tax Invoice
+                </h1>
+                <p class="text-sm font-mono text-amber-400 font-bold">{{ invoice_number }}</p>
+                <div class="mt-2 text-xs text-slate-400 space-y-0.5">
+                    <p>Date: <span class="text-slate-200 font-medium">{{ invoice_date|date:"F d, Y" }}</span></p>
+                    <p>Due Date: <span class="text-slate-200 font-medium">{{ due_date|date:"F d, Y" }}</span></p>
+                    <p>Booking Ref: <span class="text-amber-400 font-mono font-semibold">{{ enquiry.enquiry_number }}</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bill To & Traveler Metadata -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 py-8 border-b border-slate-800 print-border text-sm">
+            <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Billed To (Client Details):</h3>
+                <p class="text-base font-bold text-white mb-1">{{ enquiry.full_name }}</p>
+                {% if enquiry.company_name %}
+                <p class="text-slate-300 font-medium">{{ enquiry.company_name }}</p>
+                {% endif %}
+                <p class="text-slate-400">{{ enquiry.email }}</p>
+                <p class="text-slate-400">{{ enquiry.phone }}</p>
+                {% if enquiry.city_country %}
+                <p class="text-slate-400">{{ enquiry.city_country }}</p>
+                {% endif %}
+                {% if customer %}
+                <span class="inline-block mt-2 text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold">
+                    Client ID: {{ customer.customer_number }} &bull; {{ customer.get_vip_tier_display }}
+                </span>
+                {% endif %}
+            </div>
+            <div class="sm:text-right">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Service & Travel Summary:</h3>
+                <p class="text-slate-300"><span class="text-slate-400">Service Category:</span> <strong class="text-white">{{ enquiry.get_enquiry_type_display }}</strong></p>
+                {% if enquiry.destination %}
+                <p class="text-slate-300"><span class="text-slate-400">Destination / Route:</span> <strong class="text-amber-400">{{ enquiry.destination }}</strong></p>
+                {% endif %}
+                {% if enquiry.travel_date %}
+                <p class="text-slate-300"><span class="text-slate-400">Travel Date:</span> <strong class="text-white">{{ enquiry.travel_date|date:"F d, Y" }}</strong></p>
+                {% endif %}
+                <p class="text-slate-300"><span class="text-slate-400">Total Travelers:</span> <strong class="text-white">{{ travelers_count }} Passenger{{ travelers_count|pluralize }}</strong></p>
+                <p class="text-slate-300"><span class="text-slate-400">Assigned Desk:</span> <strong class="text-slate-200">{{ enquiry.target_department.name|default:"Operations Desk" }}</strong></p>
+            </div>
+        </div>
+
+        <!-- Itemized Financial Breakdown Table -->
+        <div class="py-8 border-b border-slate-800 print-border">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Itemized Charges & Taxes</h3>
+            <table class="w-full text-left border-collapse print-table">
+                <thead>
+                    <tr class="border-b border-slate-800 bg-slate-950/50 text-xs uppercase tracking-wider text-slate-400">
+                        <th class="py-3 px-4 font-semibold">Description</th>
+                        <th class="py-3 px-4 font-semibold text-center">Qty / Pax</th>
+                        <th class="py-3 px-4 font-semibold text-right">Unit Rate (INR)</th>
+                        <th class="py-3 px-4 font-semibold text-right">Net Amount (INR)</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80 text-sm">
+                    <tr>
+                        <td class="py-4 px-4">
+                            <p class="font-bold text-white">{{ enquiry.get_enquiry_type_display }} — {{ enquiry.destination|default:"Standard Luxury Itinerary" }}</p>
+                            <p class="text-xs text-slate-400 mt-0.5">{{ enquiry.message|truncatewords:15 }}</p>
+                        </td>
+                        <td class="py-4 px-4 text-center font-mono text-slate-300">{{ travelers_count }}</td>
+                        <td class="py-4 px-4 text-right font-mono text-slate-300">₹{{ base_rate|floatformat:2 }}</td>
+                        <td class="py-4 px-4 text-right font-mono font-bold text-white">₹{{ subtotal|floatformat:2 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Totals Calculation -->
+            <div class="mt-6 flex justify-end">
+                <div class="w-72 space-y-2 text-sm">
+                    <div class="flex justify-between text-slate-400">
+                        <span>Subtotal:</span>
+                        <span class="font-mono text-slate-200">₹{{ subtotal|floatformat:2 }}</span>
+                    </div>
+                    <div class="flex justify-between text-slate-400">
+                        <span>CGST (9%):</span>
+                        <span class="font-mono text-slate-200">₹{{ cgst|floatformat:2 }}</span>
+                    </div>
+                    <div class="flex justify-between text-slate-400">
+                        <span>SGST (9%):</span>
+                        <span class="font-mono text-slate-200">₹{{ sgst|floatformat:2 }}</span>
+                    </div>
+                    <div class="flex justify-between border-t border-slate-700 pt-2 text-base font-bold text-white print-border">
+                        <span class="text-amber-400 print-gold">Grand Total:</span>
+                        <span class="font-mono text-amber-400 font-bold print-gold">₹{{ grand_total|floatformat:2 }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Curated Travel Itinerary Days -->
+        <div class="py-8 border-b border-slate-800 print-border">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Day-by-Day Travel Schedule & Service Milestones</h3>
+            <div class="space-y-4">
+                {% for day in itinerary_days %}
+                <div class="flex items-start gap-4 p-3.5 rounded-xl bg-slate-950/40 border border-slate-800/60 print-clean">
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-bold font-mono shrink-0">
+                        DAY {{ day.day }}
+                    </span>
+                    <div>
+                        <h4 class="text-sm font-bold text-white">{{ day.title }}</h4>
+                        <p class="text-xs text-slate-400 mt-1">{{ day.desc }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Payment Instructions & Terms -->
+        <div class="pt-8 grid grid-cols-1 sm:grid-cols-2 gap-8 text-xs text-slate-400">
+            <div>
+                <h4 class="font-bold text-slate-300 uppercase tracking-wider mb-2">Bank Remittance Details:</h4>
+                <p>Bank: <strong class="text-slate-200">HDFC Bank Ltd</strong></p>
+                <p>Account Name: <strong class="text-slate-200">Flyway India Pvt Ltd</strong></p>
+                <p>Account Number: <strong class="text-slate-200 font-mono">50200089123456</strong></p>
+                <p>IFSC Code: <strong class="text-slate-200 font-mono">HDFC0000240</strong></p>
+                <p>SWIFT Code: <strong class="text-slate-200 font-mono">HDFCINBBXXX</strong></p>
+            </div>
+            <div>
+                <h4 class="font-bold text-slate-300 uppercase tracking-wider mb-2">Terms & Conditions:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li>Payments must reference invoice number <span class="font-mono text-amber-400">{{ invoice_number }}</span>.</li>
+                    <li>Flight tickets and hotel vouchers issued upon full settlement.</li>
+                    <li>Cancellations subject to airline and carrier regulatory policies.</li>
+                    <li>For inquiries, contact <strong>{{ system_setting.support_email }}</strong>.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Official Sign-off & Stamp -->
+        <div class="mt-8 pt-6 border-t border-slate-800 flex justify-between items-end print-border">
+            <div class="text-[11px] text-slate-500">
+                This is a computer-generated tax invoice and verified electronic itinerary.
+            </div>
+            <div class="text-right">
+                <div class="text-xs text-slate-400 font-semibold mb-6">Authorized Signatory</div>
+                <div class="text-xs text-amber-400 font-bold font-mono">Flyway Operations Desk</div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Sign In | Flyway Workspace</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        amber: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            800: '#92400e',
+                            900: '#78350f',
+                            950: '#451a03'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Source Sans 3', 'system-ui', 'sans-serif'],
+                        display: ['Cormorant Garamond', 'serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --flyway-gold: #c9a227;
+            --flyway-gold-light: #f3ca59;
+            --flyway-navy: #0a1120;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: #050811;
+            background-image:
+                radial-gradient(ellipse at 85% 10%, rgba(201, 162, 39, 0.14) 0%, transparent 45%),
+                radial-gradient(ellipse at 10% 90%, rgba(26, 43, 74, 0.20) 0%, transparent 45%),
+                linear-gradient(180deg, #050811 0%, #09101e 50%, #050811 100%);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .heading-font {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        .login-panel {
+            background: linear-gradient(145deg, rgba(14, 24, 44, 0.96) 0%, rgba(8, 14, 26, 0.98) 100%);
+            border: 1px solid rgba(201, 162, 39, 0.22);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 20px rgba(201, 162, 39, 0.06);
+            transform: translateZ(0);
+        }
+
+        .login-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 10%;
+            right: 10%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #f3ca59, transparent);
+        }
+
+        .btn-gold-glow {
+            background: linear-gradient(135deg, #f3ca59 0%, #c9a227 50%, #9e7912 100%);
+            color: #050811;
+            box-shadow: 0 8px 20px rgba(201, 162, 39, 0.25);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+
+        .btn-gold-glow:hover {
+            background: linear-gradient(135deg, #ffd76b 0%, #d8ae2d 50%, #af8715 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(201, 162, 39, 0.38);
+        }
+    </style>
+</head>
+
+<body class="h-full flex items-center justify-center p-4 relative overflow-hidden">
+    <div class="relative z-10 w-full max-w-md my-auto">
+        <!-- Logo & Branding Header -->
+        <div class="text-center mb-8">
+            <div class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 text-slate-950 font-black shadow-xl shadow-amber-500/25 mb-4 border border-amber-300/40">
+                <i class="fas fa-plane-departure text-2xl"></i>
+            </div>
+            <p class="text-[10px] text-amber-400 font-bold tracking-[0.32em] uppercase mb-1">Flyway India</p>
+            <h1 class="heading-font text-4xl font-bold text-white tracking-wide leading-none">Executive Console</h1>
+            <p class="text-xs text-slate-400 font-medium tracking-[0.15em] uppercase mt-2.5">Enterprise Operations Workspace</p>
+        </div>
+
+        <!-- Login Card -->
+        <div class="login-panel relative rounded-3xl p-7 sm:p-9">
+            <div class="mb-6">
+                <h2 class="heading-font text-3xl font-bold text-white">Staff Sign In</h2>
+                <p class="text-xs text-slate-400 mt-1">Authorized personnel across all operational departments.</p>
+            </div>
+
+            <!-- Messages & Alerts -->
+            {% if messages %}
+                <div class="space-y-2 mb-6">
+                    {% for message in messages %}
+                        <div class="p-3.5 rounded-xl text-xs font-medium {% if message.tags == 'error' %}bg-rose-950/70 border border-rose-800/80 text-rose-300{% elif message.tags == 'success' %}bg-emerald-950/70 border border-emerald-800/80 text-emerald-300{% else %}bg-slate-900 border border-slate-700 text-slate-200{% endif %} flex items-center gap-2.5">
+                            <i class="fas {% if message.tags == 'error' %}fa-circle-exclamation text-rose-400{% elif message.tags == 'success' %}fa-circle-check text-emerald-400{% else %}fa-circle-info text-amber-400{% endif %}"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Login Form -->
+            <form method="post" action="{% url 'dashboard_login' %}" class="space-y-5">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+
+                <div>
+                    <label for="identifier" class="block text-[11px] font-bold text-slate-300 mb-1.5 uppercase tracking-wider">
+                        Email or Username
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-amber-400/80 text-sm">
+                            <i class="fas fa-user-tie"></i>
+                        </span>
+                        <input type="text"
+                               id="identifier"
+                               name="username"
+                               required
+                               autocomplete="username"
+                               placeholder="name@flyway.in or username"
+                               class="w-full pl-10 pr-4 py-3 bg-slate-950/80 border border-amber-400/20 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="password" class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider">
+                            Password
+                        </label>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-amber-400/80 text-sm">
+                            <i class="fas fa-shield-halved"></i>
+                        </span>
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               required
+                               autocomplete="current-password"
+                               placeholder="••••••••••••"
+                               class="w-full pl-10 pr-11 py-3 bg-slate-950/80 border border-amber-400/20 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition-all">
+                        <button type="button"
+                                onclick="togglePasswordVisibility()"
+                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-amber-400 transition-colors">
+                            <i id="eyeIcon" class="fas fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit"
+                            class="btn-gold-glow w-full py-3.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                        <i class="fas fa-arrow-right-to-bracket text-sm"></i>
+                        <span>Authenticate to Console</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6 pt-6 border-t border-slate-800/80 text-center">
+                <a href="{% url 'home' %}"
+                   class="text-xs text-slate-400 hover:text-amber-400 transition-colors inline-flex items-center gap-2 font-medium">
+                    <i class="fas fa-arrow-left text-[11px]"></i>
+                    <span>Return to Public Website</span>
+                </a>
+            </div>
+        </div>
+
+        <p class="text-center text-xs text-slate-500 mt-6 tracking-wide">&copy; Flyway India Pvt Ltd. Secure Internal Gateway.</p>
+    </div>
+
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        }
+    </script>
+</body>
+
+</html>

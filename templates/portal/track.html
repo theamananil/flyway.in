@@ -1,0 +1,930 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Track Your Enquiry | Flyway India Luxury Aviation & Travel{% endblock %}
+{% block meta_description %}Check real-time status, view assigned specialist notes, and communicate with the Flyway concierge team using your enquiry reference number.{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* =========================================================
+       FLYWAY INDIA - CUSTOMER PORTAL TRACKER STYLES
+       Quiet-Luxury Navy & Aurelia Gold aesthetic matching Home/Services
+       ========================================================= */
+
+    :root {
+        --flyway-navy: #1a2b4a;
+        --flyway-navy-dark: #0f1a2e;
+        --flyway-navy-deep: #0a1120;
+        --flyway-gold: #c9a227;
+        --flyway-gold-light: #e5c158;
+        --flyway-gold-glow: rgba(201, 162, 39, 0.25);
+        --flyway-bg-light: #f4f6fa;
+        --flyway-text-main: #2c3e50;
+        --flyway-text-muted: #6c757d;
+    }
+
+    /* ==============================
+       HERO SECTION — Split Left/Right
+       ============================== */
+    .portal-hero {
+        position: relative;
+        min-height: 88vh;
+        min-height: 88dvh;
+        overflow: hidden;
+        background: var(--flyway-navy-deep);
+        display: flex;
+        align-items: center;
+    }
+
+    .portal-hero .hs-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url("{% static 'images/portal/hero-1.png' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        transform: scale(1.06);
+        transition: transform 8s ease-out;
+        z-index: 0;
+    }
+
+    .portal-hero.hero-loaded .hs-bg {
+        transform: scale(1);
+    }
+
+    .portal-hero .hs-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg,
+                rgba(10, 17, 32, 0.96) 0%,
+                rgba(15, 26, 46, 0.88) 55%,
+                rgba(15, 26, 46, 0.65) 100%) !important;
+        z-index: 1;
+    }
+
+    .portal-hero .hs-overlay::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -80px;
+        width: 450px;
+        height: 450px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.12);
+        animation: floatPortalRing 14s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .portal-hero .hs-overlay::after {
+        content: '';
+        position: absolute;
+        bottom: -90px;
+        left: -70px;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.08);
+        animation: floatPortalRing 11s ease-in-out infinite reverse;
+        pointer-events: none;
+    }
+
+    @keyframes floatPortalRing {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-25px) rotate(6deg); }
+    }
+
+    .portal-hero .hs-content {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        padding-top: 100px;
+        padding-bottom: 60px;
+    }
+
+    .portal-hero-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 50px;
+        align-items: center;
+    }
+
+    /* Staggered entrance */
+    .portal-hero-text > * {
+        opacity: 0;
+        transform: translateY(22px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .portal-hero.hero-loaded .portal-hero-text > *:nth-child(1) {
+        transition-delay: 0.15s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .portal-hero.hero-loaded .portal-hero-text > *:nth-child(2) {
+        transition-delay: 0.30s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .portal-hero.hero-loaded .portal-hero-text > *:nth-child(3) {
+        transition-delay: 0.45s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .portal-hero.hero-loaded .portal-hero-text > *:nth-child(4) {
+        transition-delay: 0.60s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .hs-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(201, 162, 39, 0.08);
+        border: 1px solid rgba(201, 162, 39, 0.5);
+        color: var(--flyway-gold-light) !important;
+        padding: 8px 20px;
+        border-radius: 2px;
+        font-size: clamp(0.72rem, 1.8vw, 0.78rem);
+        font-weight: 600;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+    }
+
+    .hs-tag-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--flyway-gold);
+        display: inline-block;
+        box-shadow: 0 0 10px var(--flyway-gold);
+        animation: pulseGoldDot 2s infinite;
+    }
+
+    @keyframes pulseGoldDot {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.4); opacity: 0.6; }
+    }
+
+    .portal-hero-title {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: clamp(2.3rem, 5vw, 3.8rem);
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.15;
+        margin-bottom: 18px;
+        letter-spacing: 0.5px;
+    }
+
+    .portal-hero-title span {
+        background: linear-gradient(135deg, #c9a227 0%, #e5c158 50%, #dfb743 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        display: inline-block;
+    }
+
+    .portal-hero-desc {
+        font-size: clamp(0.95rem, 2vw, 1.12rem);
+        color: rgba(255, 255, 255, 0.75);
+        line-height: 1.75;
+        margin-bottom: 30px;
+        max-width: 580px;
+    }
+
+    .portal-hero-pillars {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-bottom: 30px;
+    }
+
+    .portal-pillar-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .portal-pillar-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(201, 162, 39, 0.12);
+        border: 1px solid rgba(201, 162, 39, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold-light);
+        font-size: 0.9rem;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .portal-pillar-text strong {
+        color: #ffffff;
+        font-size: 0.95rem;
+        display: block;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+
+    .portal-pillar-text p {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.85rem;
+        margin: 2px 0 0;
+        line-height: 1.5;
+    }
+
+    /* ==============================
+       LOOKUP CARD (Right Column)
+       ============================== */
+    .portal-glass-card {
+        background: #ffffff;
+        border-radius: 6px;
+        padding: 38px 34px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(201, 162, 39, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .portal-glass-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, #c9a227, #e5c158, #c9a227);
+    }
+
+    .portal-card-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--flyway-gold);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .portal-card-title {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 1.85rem;
+        color: var(--flyway-navy);
+        font-weight: 700;
+        margin-bottom: 6px;
+        line-height: 1.2;
+    }
+
+    .portal-card-subtitle {
+        color: var(--flyway-text-muted);
+        font-size: 0.88rem;
+        margin-bottom: 26px;
+        line-height: 1.5;
+    }
+
+    .portal-form-group {
+        margin-bottom: 20px;
+    }
+
+    .portal-form-group label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--flyway-navy);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+    }
+
+    .portal-form-group label span {
+        color: #e63946;
+    }
+
+    .portal-input-wrap {
+        position: relative;
+    }
+
+    .portal-input-icon {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--flyway-gold);
+        font-size: 0.95rem;
+        pointer-events: none;
+    }
+
+    .portal-input {
+        width: 100%;
+        background: #f8f9fc;
+        border: 1.5px solid #dbe2ea;
+        border-radius: 4px;
+        padding: 13px 16px 13px 44px;
+        font-size: 0.95rem;
+        color: var(--flyway-navy);
+        transition: all 0.3s ease;
+        outline: none;
+        font-family: 'Source Sans 3', sans-serif;
+    }
+
+    .portal-input:focus {
+        background: #ffffff;
+        border-color: var(--flyway-gold);
+        box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.2);
+    }
+
+    .font-mono {
+        font-family: 'Consolas', 'Courier New', monospace !important;
+        letter-spacing: 1px;
+    }
+
+    .portal-btn-gold {
+        width: 100%;
+        background: linear-gradient(135deg, #c9a227 0%, #d4a82a 50%, #b8912a 100%);
+        color: #0a1120;
+        border: none;
+        padding: 14px 28px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        border-radius: 3px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: all 0.35s ease;
+        box-shadow: 0 8px 24px rgba(201, 162, 39, 0.25);
+    }
+
+    .portal-btn-gold:hover {
+        background: linear-gradient(135deg, #e5bd38 0%, #dfb743 50%, #c9a227 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(201, 162, 39, 0.4);
+        color: #0a1120;
+    }
+
+    .portal-card-footer {
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid #edf2f7;
+        text-align: center;
+        font-size: 0.82rem;
+        color: var(--flyway-text-muted);
+    }
+
+    .portal-card-footer a {
+        color: var(--flyway-navy);
+        font-weight: 700;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .portal-card-footer a:hover {
+        color: var(--flyway-gold);
+    }
+
+    /* Flash Message Alert */
+    .portal-alert {
+        padding: 14px 18px;
+        border-radius: 4px;
+        font-size: 0.88rem;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .portal-alert-error {
+        background: #fdf2f2;
+        border: 1px solid #f8b4b4;
+        color: #9b1c1c;
+    }
+
+    .portal-alert-success {
+        background: #f3faf7;
+        border: 1px solid #84e1bc;
+        color: #03543f;
+    }
+
+    .portal-alert-info {
+        background: #f0f5ff;
+        border: 1px solid #c3ddfd;
+        color: #1e429f;
+    }
+
+    /* ==============================
+       SECTION 2: STEP WORKFLOW
+       ============================== */
+    .portal-workflow-section {
+        background: var(--flyway-bg-light);
+        padding: 85px 0;
+    }
+
+    .portal-step-card {
+        background: #ffffff;
+        border: 1px solid rgba(201, 162, 39, 0.15);
+        border-radius: 6px;
+        padding: 32px 24px;
+        height: 100%;
+        transition: all 0.35s ease;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .portal-step-card:hover {
+        transform: translateY(-6px);
+        border-color: var(--flyway-gold);
+        box-shadow: 0 16px 36px rgba(26, 43, 74, 0.08);
+    }
+
+    .portal-step-num {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: var(--flyway-gold);
+        line-height: 1;
+        margin-bottom: 14px;
+    }
+
+    .portal-step-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 10px;
+    }
+
+    .portal-step-desc {
+        color: var(--flyway-text-muted);
+        font-size: 0.88rem;
+        line-height: 1.65;
+        margin: 0;
+    }
+
+    /* ==============================
+       SECTION 3: IMAGE SHOWCASE
+       ============================== */
+    .portal-showcase-section {
+        background: #ffffff;
+        padding: 90px 0;
+    }
+
+    .portal-showcase-img-wrap {
+        position: relative;
+        border-radius: 6px;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
+        border: 1px solid rgba(201, 162, 39, 0.25);
+    }
+
+    .portal-showcase-img-wrap img {
+        width: 100%;
+        height: 440px;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.6s ease;
+    }
+
+    .portal-showcase-img-wrap:hover img {
+        transform: scale(1.03);
+    }
+
+    .portal-showcase-img-wrap::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        z-index: 2;
+    }
+
+    .portal-showcase-badge {
+        position: absolute;
+        bottom: 24px;
+        left: 24px;
+        background: rgba(15, 26, 46, 0.92);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(201, 162, 39, 0.35);
+        border-radius: 4px;
+        padding: 14px 20px;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 3;
+    }
+
+    .portal-showcase-badge i {
+        color: var(--flyway-gold);
+        font-size: 1.3rem;
+    }
+
+    /* ==============================
+       SECTION 4: FAQ ACCORDION
+       ============================== */
+    .portal-faq-section {
+        background: var(--flyway-bg-light);
+        padding: 85px 0;
+    }
+
+    .portal-faq-item {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        margin-bottom: 14px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .portal-faq-item:hover {
+        border-color: var(--flyway-gold);
+    }
+
+    .portal-faq-question {
+        padding: 20px 24px;
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--flyway-navy);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        user-select: none;
+    }
+
+    .portal-faq-question i {
+        color: var(--flyway-gold);
+        transition: transform 0.3s ease;
+    }
+
+    .portal-faq-answer {
+        padding: 0 24px 20px;
+        font-size: 0.92rem;
+        color: var(--flyway-text-muted);
+        line-height: 1.7;
+    }
+
+    /* Responsive */
+    @media (max-width: 991.98px) {
+        .portal-hero-grid {
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+
+        .portal-hero .hs-content {
+            padding-top: 85px;
+        }
+
+        .portal-glass-card {
+            padding: 30px 22px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- =========================================================================
+     1. HERO SECTION — Split View with Live Tracking Card
+     ========================================================================= -->
+<section class="portal-hero" id="portalHero">
+    <div class="hs-bg"></div>
+    <div class="hs-overlay"></div>
+
+    <div class="hs-content">
+        <div class="container">
+            <div class="portal-hero-grid">
+
+                <!-- Left Column: Editorial Headline & Value Pillars -->
+                <div class="portal-hero-text">
+                    <div>
+                        <div class="hs-tag">
+                            <span class="hs-tag-dot"></span>
+                            Customer Self-Service Concierge
+                        </div>
+                    </div>
+
+                    <h1 class="portal-hero-title">
+                        Track Your <span>Enquiry</span> & Booking Live
+                    </h1>
+
+                    <p class="portal-hero-desc">
+                        Access real-time dispatch progression, view custom quotations, review flight & hotel specifications, and message your assigned senior travel specialist anytime.
+                    </p>
+
+                    <div class="portal-hero-pillars">
+                        <div class="portal-pillar-item">
+                            <div class="portal-pillar-icon">
+                                <i class="fas fa-satellite-dish"></i>
+                            </div>
+                            <div class="portal-pillar-text">
+                                <strong>Live Dispatch & Allocation Lineage</strong>
+                                <p>Track every milestone from automated triage to dedicated executive specialist assignment.</p>
+                            </div>
+                        </div>
+
+                        <div class="portal-pillar-item">
+                            <div class="portal-pillar-icon">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                            <div class="portal-pillar-text">
+                                <strong>Encrypted Passwordless Access</strong>
+                                <p>Bank-grade tokenized session verification keeps your personal itineraries strictly confidential.</p>
+                            </div>
+                        </div>
+
+                        <div class="portal-pillar-item">
+                            <div class="portal-pillar-icon">
+                                <i class="fas fa-headset"></i>
+                            </div>
+                            <div class="portal-pillar-text">
+                                <strong>24/7 Dedicated Concierge Support</strong>
+                                <p>Submit real-time requirement modifications directly to your assigned handling desk.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Luxury Lookup Card -->
+                <div>
+                    <div class="portal-glass-card" data-aos="fade-left">
+                        <div class="portal-card-badge">
+                            <i class="fas fa-shield-halved"></i> Live Status Verification
+                        </div>
+                        <h2 class="portal-card-title">Enquiry Lookup</h2>
+                        <p class="portal-card-subtitle">
+                            Enter your reference number and registered email address below.
+                        </p>
+
+                        {% if messages %}
+                        <div>
+                            {% for message in messages %}
+                            <div class="portal-alert {% if message.tags == 'error' %}portal-alert-error{% elif message.tags == 'success' %}portal-alert-success{% else %}portal-alert-info{% endif %}">
+                                <i class="fas {% if message.tags == 'error' %}fa-circle-exclamation{% elif message.tags == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %}"></i>
+                                <span>{{ message }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        {% if tracking_disabled %}
+                        <div class="text-center py-4">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                                style="width: 56px; height: 56px; background: rgba(201, 162, 39, 0.15); color: var(--flyway-gold);">
+                                <i class="fas fa-lock fa-lg"></i>
+                            </div>
+                            <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.5rem; color: var(--flyway-navy); font-weight: 700; margin-bottom: 8px;">
+                                Tracking Desk Offline
+                            </h3>
+                            <p class="text-muted small mb-4">
+                                The customer self-service tracking portal is temporarily offline for scheduled system maintenance. Please contact our 24/7 concierge desk directly.
+                            </p>
+                            <a href="{% url 'contact' %}" class="portal-btn-gold text-decoration-none">
+                                <i class="fas fa-headset"></i> Contact Support Desk
+                            </a>
+                        </div>
+                        {% else %}
+                        <form method="POST" action="{% url 'portal_root' %}">
+                            {% csrf_token %}
+
+                            <div class="portal-form-group">
+                                <label for="id_ref_number">Enquiry Reference Number <span>*</span></label>
+                                <div class="portal-input-wrap">
+                                    <i class="fas fa-hashtag portal-input-icon"></i>
+                                    <input type="text" id="id_ref_number" name="ref_number" value="{{ ref_param|default:'' }}"
+                                        required placeholder="e.g. FLY-2026-1001" class="portal-input font-mono text-uppercase"
+                                        autocomplete="off" spellcheck="false">
+                                </div>
+                            </div>
+
+                            <div class="portal-form-group">
+                                <label for="id_email">Registered Email Address <span>*</span></label>
+                                <div class="portal-input-wrap">
+                                    <i class="fas fa-envelope portal-input-icon"></i>
+                                    <input type="email" id="id_email" name="email" required placeholder="name@example.com"
+                                        class="portal-input" autocomplete="email">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="portal-btn-gold mt-4">
+                                <i class="fas fa-magnifying-glass"></i>
+                                <span>Lookup Status</span>
+                            </button>
+                        </form>
+
+                        <div class="portal-card-footer">
+                            <p class="mb-0">
+                                Need to submit a new inquiry?
+                                <a href="{% url 'contact' %}" class="ms-1">Contact Concierge &rarr;</a>
+                            </p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- =========================================================================
+     2. WORKFLOW SECTION — How Our Priority Concierge Operates
+     ========================================================================= -->
+<section class="portal-workflow-section">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="text-uppercase fw-bold" style="color: var(--flyway-gold); font-size: 0.78rem; letter-spacing: 2.5px;">Transparent Operations</span>
+            <h2 class="section-title mt-2">How We Handle Your Travel Request</h2>
+            <div class="title-underline"></div>
+            <p class="section-subtitle">
+                From initial submission to departure, our multi-tier operations desk ensures precision, speed, and discretion.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Step 1 -->
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="portal-step-card">
+                    <div class="portal-step-num">01</div>
+                    <h3 class="portal-step-title">Enquiry Intake</h3>
+                    <p class="portal-step-desc">
+                        Your itinerary requirements are logged into our secure CRM and assigned a unique reference ID (#FLY-XXXX).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="portal-step-card">
+                    <div class="portal-step-num">02</div>
+                    <h3 class="portal-step-title">Specialist Allocation</h3>
+                    <p class="portal-step-desc">
+                        Our algorithm routes your case to a certified travel specialist based on destination, aircraft class, or visa domain.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="portal-step-card">
+                    <div class="portal-step-num">03</div>
+                    <h3 class="portal-step-title">Quotation & Review</h3>
+                    <p class="portal-step-desc">
+                        We negotiate negotiated fares and bespoke itineraries with airlines and hotels, presenting verified quotes in your portal.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="portal-step-card">
+                    <div class="portal-step-num">04</div>
+                    <h3 class="portal-step-title">Confirmed Dispatch</h3>
+                    <p class="portal-step-desc">
+                        Tickets and vouchers are issued with 24/7 on-ground concierge support throughout your journey.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- =========================================================================
+     3. EDITORIAL SHOWCASE — Luxury Concierge Standard
+     ========================================================================= -->
+<section class="portal-showcase-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6" data-aos="fade-right">
+                <div class="portal-showcase-img-wrap">
+                    <img src="{% static 'images/portal/vip.png' %}" alt="Flyway Luxury Concierge Fleet">
+                    <div class="portal-showcase-badge">
+                        <i class="fas fa-crown"></i>
+                        <div>
+                            <strong class="d-block" style="font-size: 0.95rem;">VIP Aviation Standard</strong>
+                            <span class="text-white-50 small">Certified IATA & DGCA Global Operations</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6" data-aos="fade-left">
+                <span class="text-uppercase fw-bold" style="color: var(--flyway-gold); font-size: 0.78rem; letter-spacing: 2.5px;">Bespoke Travel Solutions</span>
+                <h2 class="section-title text-start mt-2">Executive Discretion & Seamless Execution</h2>
+                <div class="title-underline title-underline-left"></div>
+                <p class="mt-4" style="color: var(--flyway-text-muted); line-height: 1.8; font-size: 1rem;">
+                    Flyway India combines decades of commercial aviation relationships with private jet chartering capabilities. Whether arranging urgent international flight connections, securing exclusive 5-star hotel suites, or managing diplomatic visa protocols, your journey is managed with absolute precision.
+                </p>
+
+                <div class="d-flex flex-column gap-3 mt-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fas fa-circle-check text-warning fs-5"></i>
+                        <span class="fw-semibold text-dark">Real-time status updates delivered via SMS and Email</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fas fa-circle-check text-warning fs-5"></i>
+                        <span class="fw-semibold text-dark">Direct messaging channel with your assigned senior consultant</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fas fa-circle-check text-warning fs-5"></i>
+                        <span class="fw-semibold text-dark">Full confidentiality and encrypted travel document storage</span>
+                    </div>
+                </div>
+
+                <div class="mt-5">
+                    <a href="{% url 'services' %}" class="btn-primary-custom">
+                        <i class="fas fa-compass"></i> Explore All Services
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- =========================================================================
+     4. FAQ SECTION — Customer Assistance
+     ========================================================================= -->
+<section class="portal-faq-section">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="text-uppercase fw-bold" style="color: var(--flyway-gold); font-size: 0.78rem; letter-spacing: 2.5px;">Common Queries</span>
+            <h2 class="section-title mt-2">Frequently Asked Questions</h2>
+            <div class="title-underline"></div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8" data-aos="fade-up">
+                <div class="portal-faq-item">
+                    <div class="portal-faq-question" onclick="toggleFaq(this)">
+                        <span>Where do I find my Enquiry Reference Number?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="portal-faq-answer">
+                        Your reference number (e.g. <code>#FLY-2026-1001</code>) was sent to your registered email address immediately upon submitting your booking request. It is also displayed on the confirmation screen.
+                    </div>
+                </div>
+
+                <div class="portal-faq-item">
+                    <div class="portal-faq-question" onclick="toggleFaq(this)">
+                        <span>How fast will a specialist respond to my inquiry?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="portal-faq-answer">
+                        Our SLA guarantee ensures that urgent charter and flight booking inquiries receive an initial review within 60 minutes, and general holiday packages within 4 business hours.
+                    </div>
+                </div>
+
+                <div class="portal-faq-item">
+                    <div class="portal-faq-question" onclick="toggleFaq(this)">
+                        <span>Can I change my travel dates after submitting?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="portal-faq-answer">
+                        Yes! Once you log into the Case Dashboard, simply use the <strong>"Send Update / Message"</strong> form to inform your assigned specialist of any passenger or date adjustments.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Hero entrance trigger
+        const hero = document.getElementById('portalHero');
+        if (hero) {
+            setTimeout(function () {
+                hero.classList.add('hero-loaded');
+            }, 100);
+        }
+    });
+
+    function toggleFaq(element) {
+        const answer = element.nextElementSibling;
+        const icon = element.querySelector('i');
+        if (answer.style.display === 'none' || answer.style.display === '') {
+            answer.style.display = 'block';
+            icon.classList.remove('fa-chevron-down');
+            icon.classList.add('fa-chevron-up');
+        } else {
+            answer.style.display = 'none';
+            icon.classList.remove('fa-chevron-up');
+            icon.classList.add('fa-chevron-down');
+        }
+    }
+</script>
+{% endblock %}

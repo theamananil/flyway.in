@@ -1,0 +1,39 @@
+{% extends 'emails/base_email.html' %}
+{% block email_title %}Enquiry Confirmation #{{ enquiry.enquiry_number }}{% endblock %}
+{% block email_content %}
+    <div class="badge badge-info">Reference Confirmed</div>
+    <h1 class="email-title">We have received your enquiry</h1>
+    <p>Dear {{ enquiry.full_name }},</p>
+    <p>Thank you for reaching out to Flyway India. We have received your request and our travel specialists are reviewing the details to prepare your personalized itinerary and pricing.</p>
+    <div class="info-box">
+        <div class="info-row">
+            <span class="info-label">Tracking Reference</span>
+            <span class="info-value"
+                  style="color: #fbbf24;
+                         font-family: monospace;
+                         font-weight: 700">{{ enquiry.enquiry_number }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Category</span>
+            <span class="info-value">{{ enquiry.get_enquiry_type_display }}</span>
+        </div>
+        {% if enquiry.destination %}
+            <div class="info-row">
+                <span class="info-label">Destination</span>
+                <span class="info-value">{{ enquiry.destination }}</span>
+            </div>
+        {% endif %}
+        {% if enquiry.travel_date %}
+            <div class="info-row">
+                <span class="info-label">Preferred Date</span>
+                <span class="info-value">{{ enquiry.travel_date }}</span>
+            </div>
+        {% endif %}
+        <div class="info-row">
+            <span class="info-label">Contact Phone</span>
+            <span class="info-value">{{ enquiry.phone }}</span>
+        </div>
+    </div>
+    <p>A dedicated aviation & travel concierge will contact you via phone or email within 4 business hours.</p>
+    <a href="{{ tracking_url }}" class="cta-button">View Enquiry Status</a>
+{% endblock %}

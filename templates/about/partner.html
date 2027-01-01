@@ -1,0 +1,998 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --flyway-navy: #1a2b4a;
+        --flyway-navy-dark: #0f1a2e;
+        --flyway-gold: #c9a227;
+        --flyway-gold-light: #e5c158;
+        --flyway-gold-glow: rgba(201, 162, 39, 0.25);
+        --flyway-bg-light: #f4f6fa;
+        --flyway-text-main: #2c3e50;
+        --flyway-text-muted: #6c757d;
+    }
+
+    /* ==============================
+       PARTNER HERO — Split Left/Right
+       (Matches About Page Hero UI)
+       ============================== */
+    /* ==============================
+       PARTNER HERO — Split Left/Right
+       ============================== */
+    .partner-hero {
+        position: relative;
+        min-height: 90vh;
+        min-height: 90dvh;
+        overflow: hidden;
+        background: var(--flyway-navy-dark);
+        display: flex;
+        align-items: center;
+    }
+
+    .partner-hero .hs-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url("{% static 'images/about/partner/hero-1.png' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        transform: scale(1.08);
+        transition: transform 8s ease-out;
+        z-index: 0;
+    }
+
+    .partner-hero.hero-loaded .hs-bg {
+        transform: scale(1);
+    }
+
+    .partner-hero .hs-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg,
+                rgba(10, 17, 32, 0.97) 0%,
+                rgba(15, 26, 46, 0.92) 50%,
+                rgba(15, 26, 46, 0.6) 100%);
+        z-index: 1;
+    }
+
+    /* decorative rings */
+    .partner-hero .hs-overlay::before {
+        content: '';
+        position: absolute;
+        bottom: -120px;
+        left: -80px;
+        width: 420px;
+        height: 420px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.07);
+        animation: partnerHeroFloat 13s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .partner-hero .hs-overlay::after {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -60px;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 39, 0.05);
+        animation: partnerHeroFloat 10s ease-in-out infinite reverse;
+        pointer-events: none;
+    }
+
+    @keyframes partnerHeroFloat {
+
+        0%,
+        100% {
+            transform: translateY(0) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-28px) rotate(5deg);
+        }
+    }
+
+    .partner-hero .hs-content {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        padding-top: 100px;
+        padding-bottom: 50px;
+        color: #fff;
+    }
+
+    /* split grid */
+    .partner-hero-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+        align-items: center;
+    }
+
+    /* ---- LEFT TEXT SIDE ---- */
+    .partner-hero-text .hs-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: transparent;
+        border: 1px solid rgba(201, 162, 39, 0.5);
+        color: var(--flyway-gold-light) !important;
+        padding: 8px 20px;
+        border-radius: 2px;
+        font-size: clamp(0.72rem, 1.8vw, 0.78rem);
+        font-weight: 600;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        margin-bottom: 1.2rem;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .partner-hero-text .hs-tag i {
+        font-size: 0.75rem;
+    }
+
+    .partner-hero-text h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2.2rem, 5vw, 3.8rem);
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.15;
+        letter-spacing: -0.5px;
+        margin-bottom: 1.2rem;
+    }
+
+    .partner-hero-text h1 span {
+        background: linear-gradient(135deg, var(--flyway-gold-light) 0%, var(--flyway-gold) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .partner-hero-text .hero-subtitle {
+        font-size: clamp(0.95rem, 2vw, 1.15rem);
+        color: rgba(255, 255, 255, 0.78);
+        line-height: 1.7;
+        max-width: 500px;
+        margin-bottom: 1.8rem;
+    }
+
+    /* breadcrumb */
+    .partner-hero-text .breadcrumb-nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.45);
+        margin-top: 1.5rem;
+        letter-spacing: 0.5px;
+    }
+
+    .partner-hero-text .breadcrumb-nav a {
+        color: var(--flyway-gold-light);
+        text-decoration: none;
+    }
+
+    .partner-hero-text .breadcrumb-nav a:hover {
+        color: #fff;
+    }
+
+    .partner-hero-text .breadcrumb-nav .bc-sep {
+        color: rgba(255, 255, 255, 0.22);
+        font-size: 0.65rem;
+    }
+
+    .partner-hero-text .breadcrumb-nav .bc-current {
+        color: rgba(255, 255, 255, 0.55);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.72rem;
+        font-weight: 600;
+    }
+
+    /* ---- RIGHT IMAGE SIDE ---- */
+    .partner-hero-image {
+        position: relative;
+    }
+
+    .partner-hero-img-wrap {
+        position: relative;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(201, 162, 39, 0.2);
+    }
+
+    .partner-hero-img-wrap img {
+        width: 100%;
+        height: 440px;
+        object-fit: cover;
+        display: block;
+        transition: transform 8s ease-out;
+        transform: scale(1.06);
+    }
+
+    .partner-hero.hero-loaded .partner-hero-img-wrap img {
+        transform: scale(1);
+    }
+
+    /* gold corner accent */
+    .partner-hero-img-wrap::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        z-index: 2;
+    }
+
+    /* floating stat card */
+    .partner-hero-stat {
+        position: absolute;
+        bottom: -20px;
+        left: -20px;
+        background: rgba(15, 26, 46, 0.92);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        border-radius: 4px;
+        padding: 16px 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 4;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .partner-hero-stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--flyway-gold-light);
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .partner-hero-stat-text span {
+        display: block;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--flyway-gold-light);
+        line-height: 1;
+    }
+
+    .partner-hero-stat-text p {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin: 3px 0 0;
+    }
+
+    /* second floating badge top-right */
+    .partner-hero-badge {
+        position: absolute;
+        top: -18px;
+        right: -18px;
+        background: var(--flyway-gold);
+        color: var(--flyway-navy-dark);
+        border-radius: 4px;
+        padding: 10px 16px;
+        text-align: center;
+        z-index: 4;
+        box-shadow: 0 8px 28px rgba(201, 162, 39, 0.35);
+    }
+
+    .partner-hero-badge span {
+        display: block;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .partner-hero-badge p {
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin: 3px 0 0;
+    }
+
+    /* Staggered entrance */
+    .partner-hero-text>* {
+        opacity: 0;
+        transform: translateY(25px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .partner-hero.hero-loaded .partner-hero-text>*:nth-child(1) {
+        transition-delay: 0.15s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .partner-hero.hero-loaded .partner-hero-text>*:nth-child(2) {
+        transition-delay: 0.3s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .partner-hero.hero-loaded .partner-hero-text>*:nth-child(3) {
+        transition-delay: 0.45s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .partner-hero.hero-loaded .partner-hero-text>*:nth-child(4) {
+        transition-delay: 0.6s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .partner-hero.hero-loaded .partner-hero-text>*:nth-child(5) {
+        transition-delay: 0.75s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .partner-hero.hero-loaded .partner-hero-text>*:nth-child(6) {
+        transition-delay: 0.9s;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* right image entrance */
+    .partner-hero-image {
+        opacity: 0;
+        transform: translateX(30px);
+        transition: opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s;
+    }
+
+    .partner-hero.hero-loaded .partner-hero-image {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    /* Hero CTA button */
+    .partner-hero .hs-btns {
+        margin-top: 1.8rem;
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .partner-hero .hs-btns .btn-primary-custom {
+        padding: 14px 34px;
+        color: #ffffff;
+        min-height: 44px;
+    }
+
+    /* responsive */
+    @media (max-width: 991.98px) {
+        .partner-hero {
+            min-height: auto;
+            height: auto;
+            padding: 40px 0 50px;
+        }
+
+        .partner-hero-grid {
+            grid-template-columns: 1fr;
+            gap: 36px;
+        }
+
+        .partner-hero .hs-content {
+            padding-top: 40px;
+            padding-bottom: 30px;
+        }
+
+        .partner-hero-image {
+            order: 2;
+        }
+
+        .partner-hero-text {
+            order: 1;
+        }
+
+        .partner-hero-img-wrap img {
+            height: 300px;
+        }
+
+        .partner-hero-stat {
+            bottom: -16px;
+            left: 10px;
+            padding: 12px 16px;
+        }
+
+        .partner-hero-badge {
+            top: -14px;
+            right: 10px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .partner-hero {
+            padding: 20px 0 35px;
+        }
+
+        .partner-hero .hs-btns {
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .partner-hero .hs-btns .btn-primary-custom {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .partner-hero-img-wrap img {
+            height: 240px;
+        }
+
+        .partner-form-card {
+            padding: 24px 18px;
+        }
+
+        /* Prevent iOS Safari viewport zoom on text inputs */
+        .partner-form-card .form-control,
+        .partner-form-card select,
+        .partner-form-card textarea {
+            font-size: 16px !important;
+        }
+    }
+
+    @media (max-width: 374.98px) {
+        .partner-hero-stat {
+            padding: 8px 12px;
+            left: 6px;
+            bottom: -10px;
+        }
+
+        .partner-hero-stat-icon {
+            width: 34px;
+            height: 34px;
+            font-size: 0.9rem;
+        }
+
+        .partner-hero-badge {
+            display: none;
+        }
+    }
+
+    /* ==============================
+       PARTNER OPTIONS (5 WAYS)
+       ============================== */
+    .partner-option {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        padding: 36px 28px;
+        text-align: center;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .partner-option::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+    }
+
+    .partner-option:hover::before {
+        transform: scaleX(1);
+    }
+
+    .partner-option:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 45px rgba(10, 17, 32, 0.07);
+        border-color: var(--flyway-gold);
+    }
+
+    .partner-option .icon-wrap {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(201, 162, 39, 0.4);
+        background: transparent;
+        color: var(--flyway-navy);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        margin: 0 auto 22px;
+        transition: all 0.4s ease;
+    }
+
+    .partner-option:hover .icon-wrap {
+        background: var(--flyway-navy-dark);
+        color: var(--flyway-gold-light);
+        border-color: var(--flyway-navy-dark);
+    }
+
+    .partner-option h4 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 10px;
+    }
+
+    .partner-option p {
+        color: var(--flyway-text-muted);
+        font-size: 0.93rem;
+        line-height: 1.65;
+        margin: 0;
+    }
+
+    /* ==============================
+       JOURNEY STEPS
+       ============================== */
+    .partner-step {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        padding: 36px 28px;
+        height: 100%;
+        transition: all 0.4s ease;
+        position: relative;
+    }
+
+    .partner-step:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 45px rgba(10, 17, 32, 0.07);
+        border-color: rgba(201, 162, 39, 0.3);
+    }
+
+    .partner-step .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--flyway-bg-light);
+        border: 1px solid rgba(201, 162, 39, 0.3);
+        color: var(--flyway-gold);
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .partner-step h4 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 10px;
+    }
+
+    .partner-step p {
+        color: var(--flyway-text-muted);
+        font-size: 0.95rem;
+        line-height: 1.65;
+        margin: 0;
+    }
+
+    /* ==============================
+       FORM SECTION
+       ============================== */
+    .partner-form-section {
+        background: var(--flyway-bg-light);
+        padding: 100px 0;
+        position: relative;
+    }
+
+    .partner-form-card {
+        background: #ffffff;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 3px;
+        padding: 48px 40px;
+        box-shadow: 0 12px 40px rgba(10, 17, 32, 0.05);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .partner-form-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--flyway-gold), var(--flyway-gold-light));
+    }
+
+    .partner-form-card .form-label {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 8px;
+    }
+
+    .partner-form-card .form-control {
+        padding: 13px 16px;
+        border: 1.5px solid rgba(26, 43, 74, 0.14);
+        border-radius: 2px;
+        font-size: 0.95rem;
+        color: var(--flyway-text-main);
+        background: #ffffff;
+        transition: all 0.3s ease;
+    }
+
+    .partner-form-card .form-control:focus {
+        border-color: var(--flyway-gold);
+        box-shadow: 0 0 0 4px rgba(201, 162, 39, 0.1);
+        outline: none;
+    }
+
+    .partner-form-card fieldset {
+        border: 1.5px solid rgba(26, 43, 74, 0.14) !important;
+        border-radius: 2px;
+        padding: 20px !important;
+    }
+
+    .partner-form-card legend {
+        color: var(--flyway-navy);
+        font-family: 'Source Sans 3', sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+    }
+
+    .partner-form-card fieldset label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border: 1px solid rgba(26, 43, 74, 0.1);
+        border-radius: 2px;
+        background: #fff;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+        color: var(--flyway-text-main);
+        margin-bottom: 0;
+    }
+
+    .partner-form-card fieldset label:hover {
+        background: rgba(201, 162, 39, 0.05);
+        border-color: var(--flyway-gold);
+    }
+
+    .partner-form-card fieldset input[type="radio"] {
+        accent-color: var(--flyway-gold);
+    }
+
+    .partner-info-panel h2 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2.4rem;
+        font-weight: 700;
+        color: var(--flyway-navy);
+        margin-bottom: 1rem;
+        line-height: 1.2;
+    }
+
+    .partner-info-panel p {
+        color: var(--flyway-text-muted);
+        font-size: 1.05rem;
+        line-height: 1.8;
+        margin-bottom: 2rem;
+    }
+
+    .partner-info-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .partner-info-list li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+        font-weight: 600;
+        color: var(--flyway-navy);
+        font-size: 0.95rem;
+    }
+
+    .partner-info-list i {
+        color: var(--flyway-gold);
+        font-size: 1.1rem;
+    }
+
+    @media (max-width: 991.98px) {
+        .partner-form-card {
+            padding: 32px 24px;
+        }
+
+        .partner-info-panel {
+            margin-bottom: 40px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block title %}Partner With Us | Flyway India{% endblock %}
+
+{% block content %}
+
+{% if messages %}
+<div class="container mt-5 pt-4">
+    {% for message in messages %}
+    <div class="alert alert-success"
+        style="background: #f0f8f3; border: 1px solid rgba(25, 135, 84, 0.2); color: #198754; padding: 16px 20px; border-radius: 2px; display: flex; align-items: center; gap: 10px;">
+        <i class="fas fa-check-circle"></i> {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- HERO SECTION — Split Left Text / Right Image (Matches About Page) -->
+<section class="partner-hero" id="partnerHero">
+    <div class="hs-bg"></div>
+    <div class="hs-overlay"></div>
+
+    <div class="hs-content">
+        <div class="container">
+            <div class="partner-hero-grid">
+
+                <!-- LEFT: Text -->
+                <div class="partner-hero-text">
+                    <div class="hs-tag"><i class="fas fa-handshake"></i> Flyway Partner Network</div>
+                    <h1>Better Journeys Are Built <span>Together.</span></h1>
+                    <p class="hero-subtitle">
+                        Join a trusted network connecting travellers, businesses, and aviation partners across India and
+                        beyond. Let's redefine travel, together.
+                    </p>
+                    <div class="hs-btns">
+                        <a href="#partner-contact" class="btn-primary-custom">Start a Conversation</a>
+                    </div>
+                    <div class="breadcrumb-nav">
+                        <a href="{% url 'home' %}">Home</a>
+                        <span class="bc-sep"><i class="fas fa-chevron-right"></i></span>
+                        <a href="{% url 'about' %}">About Us</a>
+                        <span class="bc-sep"><i class="fas fa-chevron-right"></i></span>
+                        <span class="bc-current">Partner</span>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Image + Floating Elements -->
+                <div class="partner-hero-image">
+                    <div class="partner-hero-img-wrap">
+                        <img src="{% static 'images/about/partner/hero-1.1.png' %}"
+                            alt="Flyway India — Partnership">
+                    </div>
+                    <!-- floating stat card -->
+                    <div class="partner-hero-stat">
+                        <div class="partner-hero-stat-icon">
+                            <i class="fas fa-award"></i>
+                        </div>
+                        <div class="partner-hero-stat-text">
+                            <span>15+</span>
+                            <p>Years in Travel</p>
+                        </div>
+                    </div>
+                    <!-- floating badge top-right -->
+                    <div class="partner-hero-badge">
+                        <span>50+</span>
+                        <p>Countries</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FIVE WAYS TO WORK WITH FLYWAY -->
+<section class="section-padding">
+    <div class="container text-center">
+        <p style="color: var(--flyway-gold); font-weight: 600; letter-spacing: 2px; text-transform: uppercase; font-size: 0.85rem;"
+            data-aos="fade-down">Choose your path</p>
+        <h2 class="section-title" data-aos="fade-up">Five Ways to Work With Flyway</h2>
+        <div class="title-underline" data-aos="fade-up"></div>
+        <p class="section-subtitle" data-aos="fade-up">Explore the partnership that fits your organisation, then send us
+            your details below.</p>
+
+        <div class="row g-4 text-start mt-2">
+            <div class="col-lg col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="partner-option">
+                    <div class="icon-wrap"><i class="fas fa-plane"></i></div>
+                    <h4>Airlines</h4>
+                    <p>Build route, fare and charter collaborations with our aviation specialists.</p>
+                </div>
+            </div>
+            <div class="col-lg col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="partner-option">
+                    <div class="icon-wrap"><i class="fas fa-hotel"></i></div>
+                    <h4>Hotels</h4>
+                    <p>Put your stays in front of holiday and corporate travel customers.</p>
+                </div>
+            </div>
+            <div class="col-lg col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="partner-option">
+                    <div class="icon-wrap"><i class="fas fa-building"></i></div>
+                    <h4>Corporate</h4>
+                    <p>Create a streamlined, responsive travel programme for your team.</p>
+                </div>
+            </div>
+            <div class="col-lg col-md-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="partner-option">
+                    <div class="icon-wrap"><i class="fas fa-handshake"></i></div>
+                    <h4>Agencies</h4>
+                    <p>Extend your offering with dependable travel and fulfilment support.</p>
+                </div>
+            </div>
+            <div class="col-lg col-md-6" data-aos="fade-up" data-aos-delay="500">
+                <div class="partner-option">
+                    <div class="icon-wrap"><i class="fas fa-box"></i></div>
+                    <h4>Logistics</h4>
+                    <p>Coordinate efficient air-cargo solutions with an experienced team.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PARTNERSHIP JOURNEY -->
+<section class="section-padding" style="background: var(--flyway-bg-light);">
+    <div class="container">
+        <div class="text-center mb-5">
+            <p style="color: var(--flyway-gold); font-weight: 600; letter-spacing: 2px; text-transform: uppercase; font-size: 0.85rem;"
+                data-aos="fade-down">How It Works</p>
+            <h2 class="section-title" data-aos="fade-up">A Simple Partnership Journey</h2>
+            <div class="title-underline" data-aos="fade-up"></div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="partner-step">
+                    <span class="step-num">01</span>
+                    <h4>Tell Us Your Goals</h4>
+                    <p>Share your organisation, market and the kind of relationship you have in mind.</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="partner-step">
+                    <span class="step-num">02</span>
+                    <h4>Meet the Right Team</h4>
+                    <p>We connect you with a relevant Flyway partnerships specialist.</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="partner-step">
+                    <span class="step-num">03</span>
+                    <h4>Build for Growth</h4>
+                    <p>Agree a practical plan, launch together and keep improving the experience.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PARTNER FORM SECTION -->
+<section class="partner-form-section" id="partner-contact">
+    <div class="container">
+        <div class="row g-5 align-items-center">
+
+            <!-- Left Info Column -->
+            <div class="col-lg-5 partner-info-panel" data-aos="fade-right">
+                <p
+                    style="color: var(--flyway-gold); font-weight: 600; letter-spacing: 2px; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 0.5rem;">
+                    Partnership Contact</p>
+                <h2>Let's start with the essentials.</h2>
+                <p>Choose your partnership type and give our team enough context to make the first conversation useful.
+                </p>
+
+                <ul class="partner-info-list">
+                    <li><i class="fas fa-check-circle"></i> Dedicated partnership manager</li>
+                    <li><i class="fas fa-check-circle"></i> Transparent revenue sharing</li>
+                    <li><i class="fas fa-check-circle"></i> Access to proprietary booking systems</li>
+                    <li><i class="fas fa-check-circle"></i> 24/7 operational support</li>
+                </ul>
+            </div>
+
+            <!-- Right Form Column -->
+            <div class="col-lg-7" data-aos="fade-left">
+                <div class="partner-form-card">
+                    <form method="post" action="{% url 'submit_partner_enquiry' %}">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Company name <span style="color: #e74c3c;">*</span></label>
+                                <input class="form-control" name="company_name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Your name <span style="color: #e74c3c;">*</span></label>
+                                <input class="form-control" name="contact_name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Business email <span style="color: #e74c3c;">*</span></label>
+                                <input class="form-control" type="email" name="email" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone number <span style="color: #e74c3c;">*</span></label>
+                                <input class="form-control" name="phone" required>
+                            </div>
+                            <div class="col-12">
+                                <fieldset>
+                                    <legend class="float-none w-auto px-2">Partnership type <span
+                                            style="color: #e74c3c;">*</span></legend>
+                                    <div class="row g-2">
+                                        <div class="col-md-4"><label><input type="radio" name="partnership_type"
+                                                    value="Airline" required> Airline</label></div>
+                                        <div class="col-md-4"><label><input type="radio" name="partnership_type"
+                                                    value="Hotel / Accommodation"> Hotel</label></div>
+                                        <div class="col-md-4"><label><input type="radio" name="partnership_type"
+                                                    value="Corporate Travel"> Corporate</label></div>
+                                        <div class="col-md-4"><label><input type="radio" name="partnership_type"
+                                                    value="Travel Agency"> Travel agency</label></div>
+                                        <div class="col-md-4"><label><input type="radio" name="partnership_type"
+                                                    value="Logistics"> Logistics</label></div>
+                                        <div class="col-md-4"><label><input type="radio" name="partnership_type"
+                                                    value="Other"> Other</label></div>
+                                    </div>
+                                </fieldset>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">How can we work together? <span
+                                        style="color: #e74c3c;">*</span></label>
+                                <textarea class="form-control" name="message" rows="5" required
+                                    placeholder="Tell us about your organisation, audience and partnership idea."></textarea>
+                            </div>
+                            <div class="col-12 mt-4">
+                                <button class="btn-primary-custom" type="submit">
+                                    <i class="fas fa-paper-plane me-2"></i>Send Partnership Enquiry
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        try {
+            var partnerHero = document.getElementById('partnerHero');
+            if (partnerHero) {
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        partnerHero.classList.add('hero-loaded');
+                    });
+                });
+            }
+        } catch (error) {
+            console.debug("Partner page animation skipped", error);
+        }
+    });
+</script>
+{% endblock extra_js %}

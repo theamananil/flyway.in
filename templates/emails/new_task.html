@@ -1,0 +1,28 @@
+{% extends 'emails/base_email.html' %}
+{% block email_title %}New Task: {{ task_title }}{% endblock %}
+{% block email_content %}
+    <div class="badge badge-warning">Task Assigned</div>
+    <h1 class="email-title">You have a new duty assignment</h1>
+    <p>Hello {{ assigned_to.get_full_name|default:assigned_to.username }},</p>
+    <p>A new task has been created and assigned to you{% if assigned_by %} by <strong>{{ assigned_by.get_full_name|default:assigned_by.username }}</strong>{% endif %}.</p>
+    <div class="info-box">
+        <div class="info-row">
+            <span class="info-label">Task Title</span>
+            <span class="info-value" style="color: #ffffff; font-weight: 700;">{{ task_title }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Priority Level</span>
+            <span class="info-value" style="color: #fbbf24;">{{ priority|upper }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Due Date</span>
+            <span class="info-value">{{ due_date|default:"Immediate / Ongoing" }}</span>
+        </div>
+    </div>
+    <p>
+        <strong>Task Description:</strong>
+        <br>
+        {{ task_description }}
+    </p>
+    <a href="{{ action_url }}" class="cta-button">View Tasks Hub</a>
+{% endblock %}

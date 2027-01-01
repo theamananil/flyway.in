@@ -1,0 +1,240 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Security & Compliance Audit Trail{% endblock %}
+
+{% block breadcrumbs %}
+    <span class="text-slate-600">/</span>
+    <span class="text-white font-medium">Security Audit Trail</span>
+{% endblock %}
+
+{% block content %}
+    <div class="space-y-6 max-w-7xl mx-auto pb-12">
+        <!-- Header Ribbon -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="heading-font text-3xl font-bold text-white flex items-center gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-400 text-base">
+                        <i class="fas fa-shield-halved"></i>
+                    </span>
+                    <span>Security & Operational Audit Vault</span>
+                </h1>
+                <p class="text-xs text-slate-400 mt-1">Cryptographically immutable system events, role permissions, state mutations, and SLA reallocations.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="?action_type={{ current_action }}&model_type={{ current_model }}&user_id={{ current_user }}&range={{ current_range }}&q={{ search_query }}&export=csv"
+                   class="btn-glass px-4 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:text-white border-amber-400/30 shadow-md">
+                    <i class="fas fa-file-csv text-emerald-400"></i>
+                    <span>Export Audit CSV</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 4-Stat Metric Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="surface-card metric-card p-4 rounded-2xl">
+                <span class="text-[10px] uppercase font-bold text-slate-400 block">Total Audit Trail</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <span class="text-2xl font-black text-white mono-font">{{ total_logs }}</span>
+                    <span class="text-[10px] text-slate-400">events logged</span>
+                </div>
+            </div>
+            <div class="surface-card metric-card p-4 rounded-2xl">
+                <span class="text-[10px] uppercase font-bold text-sky-400 block">Security & Access</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <span class="text-2xl font-black text-sky-400 mono-font">{{ security_count }}</span>
+                    <span class="text-[10px] text-slate-400">sessions</span>
+                </div>
+            </div>
+            <div class="surface-card metric-card p-4 rounded-2xl">
+                <span class="text-[10px] uppercase font-bold text-amber-400 block">Case Allocations</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <span class="text-2xl font-black text-amber-400 mono-font">{{ assignment_count }}</span>
+                    <span class="text-[10px] text-slate-400">dispatches</span>
+                </div>
+            </div>
+            <div class="surface-card metric-card p-4 rounded-2xl">
+                <span class="text-[10px] uppercase font-bold text-purple-400 block">Transfers & Mutations</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <span class="text-2xl font-black text-purple-400 mono-font">{{ transfer_count|add:admin_count }}</span>
+                    <span class="text-[10px] text-slate-400">actions</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="surface-card p-5 rounded-3xl space-y-4">
+            <form method="get" class="grid grid-cols-1 sm:grid-cols-5 gap-3.5">
+                <div class="sm:col-span-2">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Search Keywords</label>
+                    <input type="text"
+                           name="q"
+                           value="{{ search_query }}"
+                           placeholder="Search action descriptions, reasons, delta diffs, actor..."
+                           class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Action Type</label>
+                    <select name="action_type"
+                            class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        <option value="">All Action Types</option>
+                        {% for act in action_types %}
+                            <option value="{{ act }}" {% if current_action == act %}selected{% endif %}>{{ act }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Target Object</label>
+                    <select name="model_type"
+                            class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        <option value="">All Object Classes</option>
+                        {% for mt in model_types %}
+                            <option value="{{ mt }}" {% if current_model == mt %}selected{% endif %}>{{ mt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Actor Account</label>
+                    <select name="user_id"
+                            class="w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                        <option value="">All Users / System</option>
+                        {% for u in all_users %}
+                            <option value="{{ u.id }}" {% if current_user == u.id|stringformat:"s" %}selected{% endif %}>{{ u.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="sm:col-span-5 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80 text-xs">
+                    <div class="flex items-center gap-2 overflow-x-auto py-1">
+                        <a href="?range=all{% if current_action %}&action_type={{ current_action }}{% endif %}"
+                           class="px-3 py-1 rounded-lg font-bold transition {% if current_range == 'all' or not current_range %}bg-amber-400/20 text-amber-400 border border-amber-400/30{% else %}text-slate-400 hover:text-white{% endif %}">
+                            All Time
+                        </a>
+                        <a href="?range=30d{% if current_action %}&action_type={{ current_action }}{% endif %}"
+                           class="px-3 py-1 rounded-lg font-bold transition {% if current_range == '30d' %}bg-amber-400/20 text-amber-400 border border-amber-400/30{% else %}text-slate-400 hover:text-white{% endif %}">
+                            Last 30 Days
+                        </a>
+                        <a href="?range=7d{% if current_action %}&action_type={{ current_action }}{% endif %}"
+                           class="px-3 py-1 rounded-lg font-bold transition {% if current_range == '7d' %}bg-amber-400/20 text-amber-400 border border-amber-400/30{% else %}text-slate-400 hover:text-white{% endif %}">
+                            Last 7 Days
+                        </a>
+                        <a href="?range=today{% if current_action %}&action_type={{ current_action }}{% endif %}"
+                           class="px-3 py-1 rounded-lg font-bold transition {% if current_range == 'today' %}bg-amber-400/20 text-amber-400 border border-amber-400/30{% else %}text-slate-400 hover:text-white{% endif %}">
+                            Today
+                        </a>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="submit"
+                                class="btn-gold px-5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider">
+                            Apply Filter
+                        </button>
+                        {% if current_action or current_model or current_user or search_query or current_range != 'all' %}
+                            <a href="{% url 'dashboard_audit_logs' %}"
+                               class="btn-glass px-3.5 py-2 rounded-xl text-xs font-bold text-rose-400 hover:border-rose-800">
+                                Reset
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Audit Records Table -->
+        <div class="surface-card rounded-3xl overflow-hidden shadow-2xl">
+            <div class="p-5 border-b border-slate-800/80 flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Security Log</span>
+                    <h3 class="heading-font text-2xl font-bold text-white">Chronological Audit Events ({{ logs|length }} shown)</h3>
+                </div>
+                <span class="mono-font px-3 py-1 rounded-md text-xs font-bold bg-amber-400/10 text-amber-400 border border-amber-400/30">
+                    Tamper Evident
+                </span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Actor / Operator</th>
+                            <th>Action Type</th>
+                            <th>Target Object</th>
+                            <th>Event Description & Delta Payload</th>
+                            <th class="text-right">IP Address</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/60">
+                        {% for log in logs %}
+                            <tr class="hover:bg-slate-900/40 transition-colors">
+                                <td class="whitespace-nowrap mono-font text-[11px] text-slate-400">
+                                    <span class="text-slate-200 block font-bold">{{ log.created_at|date:"M d, Y" }}</span>
+                                    <span>{{ log.created_at|date:"H:i:s" }}</span>
+                                </td>
+                                <td class="whitespace-nowrap">
+                                    {% if log.user %}
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-7 h-7 rounded-lg bg-slate-900 border border-amber-400/25 flex items-center justify-center text-[10px] text-amber-400 font-bold">
+                                                {{ log.user.username|slice:":2"|upper }}
+                                            </div>
+                                            <span class="font-bold text-white">{{ log.user.username }}</span>
+                                        </div>
+                                    {% else %}
+                                        <span class="mono-font text-amber-400/80 italic">Autonomous Engine</span>
+                                    {% endif %}
+                                </td>
+                                <td class="whitespace-nowrap">
+                                    <span class="px-2.5 py-0.5 rounded-md mono-font text-[10px] font-bold uppercase tracking-wider {% if 'LOGIN' in log.action or 'AUTH' in log.action %}bg-sky-950/70 text-sky-400 border border-sky-800{% elif 'ASSIGN' in log.action or 'TRANSFER' in log.action %}bg-amber-950/70 text-amber-400 border border-amber-800{% elif 'CREATE' in log.action %}bg-emerald-950/70 text-emerald-400 border border-emerald-800{% elif 'DELETE' in log.action %}bg-rose-950/70 text-rose-400 border border-rose-800{% else %}bg-slate-900 text-slate-300 border border-slate-700{% endif %}">
+                                        {{ log.action }}
+                                    </span>
+                                </td>
+                                <td class="whitespace-nowrap">
+                                    {% if log.target_model %}
+                                        <span class="mono-font text-slate-200 text-[11px] block font-semibold">{{ log.target_model }}</span>
+                                        {% if log.target_id %}
+                                            <span class="text-[10px] text-amber-400/80 mono-font">#{{ log.target_id }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-slate-600">—</span>
+                                    {% endif %}
+                                </td>
+                                <td class="max-w-md">
+                                    <p class="text-slate-200 font-medium leading-relaxed">{{ log.description|default:"—" }}</p>
+                                    {% if log.previous_value or log.new_value %}
+                                        <div class="mt-2 p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 text-[11px] mono-font space-y-1">
+                                            {% if log.previous_value %}
+                                                <div class="text-rose-400 flex items-baseline gap-1.5">
+                                                    <span class="text-[9px] uppercase font-bold text-slate-500">Previous:</span>
+                                                    <span class="truncate">{{ log.previous_value }}</span>
+                                                </div>
+                                            {% endif %}
+                                            {% if log.new_value %}
+                                                <div class="text-emerald-400 flex items-baseline gap-1.5">
+                                                    <span class="text-[9px] uppercase font-bold text-slate-500">Modified:</span>
+                                                    <span class="truncate">{{ log.new_value }}</span>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                    {% if log.reason %}
+                                        <div class="mt-1.5 text-[11px] text-amber-400/90 italic flex items-center gap-1.5">
+                                            <i class="fas fa-quote-left text-[9px] text-amber-400/50"></i>
+                                            <span>{{ log.reason }}</span>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td class="text-right whitespace-nowrap mono-font text-[11px] text-slate-400">
+                                    {{ log.ip_address|default:"127.0.0.1 (Internal)" }}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="py-12 text-center text-slate-500 italic">
+                                    <i class="fas fa-shield-halved text-3xl mb-2 block opacity-40 text-amber-400"></i>
+                                    <span>No audit log records found matching your filters.</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
